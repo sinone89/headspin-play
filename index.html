@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<script>window.I3BUNDLE = 1;</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- v0.36 a touch screen (phone, tablet) is landscape only. Turned sideways the page is laid out 1180 px wide, so the PC layout
+     (a54.css) comes on and the browser shows it at the screen's width; held upright a note asks to turn it (#turnNote).
+     A mouse screen is left alone. Where the browser allows it (Android), the first tap goes full screen and holds landscape. -->
+<script>
+(function () {
+  var mq = window.matchMedia;
+  if (!mq || !mq('(hover: none) and (pointer: coarse)').matches) return;
+  var de = document.documentElement, vp = document.querySelector('meta[name="viewport"]'), fsTried = false;
+  de.classList.add('touchDev');
+  function land() {
+    var o = screen.orientation && screen.orientation.type;
+    return o ? o.indexOf('landscape') === 0 : mq('(orientation: landscape)').matches;
+  }
+  function fit() {
+    var L = land(), c = L && Math.max(screen.width, screen.height) < 1180 ? 'width=1180, user-scalable=no' : 'width=device-width, initial-scale=1';
+    de.classList.toggle('touchLand', L);
+    de.classList.toggle('touchPort', !L);
+    if (vp && vp.getAttribute('content') !== c) vp.setAttribute('content', c);
+  }
+  fit();
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', fit);
+  window.addEventListener('orientationchange', fit);
+  window.addEventListener('resize', fit);
+  document.addEventListener('click', function () {
+    if (fsTried || !land() || !document.fullscreenEnabled || document.fullscreenElement) return;
+    fsTried = true;
+    var p = de.requestFullscreen({ navigationUI: 'hide' });
+    if (p && p.then) p.then(function () {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+    }).catch(function () {});
+  }, true);
+})();
+</script>
+<title>Headspin</title>
+<!-- v0.67.0 the tab and app icons (v0.82.1 style E batch 5, docs/art-e-handoff.md 7: the wheel and ruby on dark felt) -->
+<link rel="icon" type="image/png" sizes="32x32" href="art/e/icon/app_32.png?h=5d06118fc5">
+<link rel="apple-touch-icon" href="art/e/icon/app_180.png?h=e9f09433e1">
+<!-- v0.84.0 the one game font (fonts/README.md): fetch it with the page, not after the CSS asks for it.
+     v0.87.18 (T-1211-01) the preload and the @font-face are here side by side with one address: ?h= is the file's own hash,
+     and tools/font-subset.py writes it into both whenever it makes the font again (test/font.test.js checks). -->
+<link rel="preload" href="fonts/i3-signboard.woff2?h=d79904b439" as="font" type="font/woff2" crossorigin>
+<style>@font-face { font-family: "I3 Signboard"; src: url(fonts/i3-signboard.woff2?h=d79904b439) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }</style>
+<link rel="stylesheet" href="style.css?v=0.87.18">
+<!-- v0.20 the stage (src/stage.js). v0.87.44 (T-1211-23) the win show B: the wheel's lights, the money popped out of the band, the fans at the climax -->
+<link rel="stylesheet" href="stage.css?v=0.87.48">
+<!-- v0.26.0 the desktop layout A5-4 (one 640 x 400 frame, everything fixed in it); below 1180px wide it does nothing -->
+<link rel="stylesheet" href="a54.css?v=0.88.0&h=6657045c16">
+<!-- v0.48 the character stands: mood pictures, breathing and moves (src/stand.js) -->
+<link rel="stylesheet" href="stand.css?v=0.87.29">
+<!-- v0.57 art batch 1 (art/ui): dice faces, the tray, slots, tags, counters, the debt bar, buttons, the spin button -->
+<link rel="stylesheet" href="skin.css?v=0.87.91&h=2fd523a6ec">
+<!-- v0.81.0 style E batch 3: the pressure stages (smoke, stains, the beating edge) over the room (src/press.js) -->
+<link rel="stylesheet" href="press.css?v=0.88.0&h=0949687a2d">
+<!-- v0.86.0 the title and the character select screen (ui.js buildTitle · buildSelect) -->
+<link rel="stylesheet" href="title.css?v=0.87.93&h=fa3ce664d9">
+<!-- v0.87.21 the new wheel (T-1210-17; ui.js CV5, body.cv5): its plates, painted words and the room made way for it. Every rule
+     asks for body.cv3 / .cv5 or the wheel's own svg, so ?cellv=0 (the old wheel) is untouched by it -->
+<link rel="stylesheet" href="cellv3.css?v=0.87.44">
+<!-- v0.87.30 (T-1211-13) the speech bubbles drawn as one path with their tails, admin pick A + C (src/bubble.js) -->
+<link rel="stylesheet" href="bubble.css?v=0.87.30">
+<!-- v0.87.53 the opening comic, four panels before the first select screen (src/comic.js, dev 2's v0.87.52; docs/comic-e.md) -->
+<link rel="stylesheet" href="comic.css?v=0.87.55">
+<!-- v0.87.60 (T-1211-29) the tutorial's hint bands (src/tutorial.js, dev 2's v0.87.57 · v0.87.58; docs/tutorial-plan.md) -->
+<link rel="stylesheet" href="tutorial.css?v=0.87.95">
+<!-- v0.87.51 (T-1211-26) the player's settings pop-up behind the gear, the top row's one button (ui.js stBuild; the art lead's
+     A-1211-16). Last, so its hiding of the other buttons wins -->
+<link rel="stylesheet" href="settings.css?v=0.87.53&h=85d0dd935f">
+</head>
+<body>
+<!-- v0.36 a touch screen held upright: the game is landscape only (the script in the head, style.css #turnNote) -->
+<div id="turnNote" aria-live="polite"><i class="tnPhone" aria-hidden="true"></i><b>가로로 돌려 줘</b></div>
+<header id="top">
+  <h1 id="logo"><span class="lgMark" aria-hidden="true">♦</span><span class="lgText">HEADSPIN</span></h1>
+  <div id="rounds"></div>
+  <div id="tools">
+    <details class="pop" id="logPop">
+      <summary title="스핀 기록">기록</summary>
+      <div class="popBody"><button type="button" class="popX" aria-label="닫기">×</button><h2>스핀 기록</h2><ol id="log"></ol></div>
+    </details>
+    <details class="pop drawer" id="settings">
+      <summary title="설정">⚙</summary>
+      <div class="popBody">
+        <button type="button" class="popX" aria-label="닫기">×</button>
+        <h2>개발용 <span class="muted">시험값 바꿔 보기 · 새 게임부터 적용</span></h2>
+        <div id="setForm"></div>
+        <p class="ver">I-0003 게임 A v0.88.1 ·회색 박스 · 숫자는 모두 임시 · 게임 안 화폐만 씀 (현금 도박 없음)</p>
+      </div>
+    </details>
+    <!-- v0.16 help: hover or click opens #helpPop (rules, how to read the board, keys). v0.27.3 it moved from the wheel's corner
+         into this row, last (ui.js puts the sound button before it) -->
+    <button id="helpBtn" type="button" aria-label="도움말" aria-haspopup="dialog" aria-controls="helpPop" aria-expanded="false">?</button>
+  </div>
+</header>
+<!-- v0.13 stage: the dealer (left) and the player character (right) talk across the stat card -->
+<section id="stage">
+  <div class="port npc" id="npcPort"></div>
+  <div class="talk npc" id="npcSay" aria-live="polite"></div>
+  <!-- v0.54 desktop: the round's spins as candles on the table, one goes out a spin (ui.js renderCandles).
+       v0.78.0 style E: an ivory ball a spin in a brass rack on the shelf (입체 판), one flies into the wheel a spin (#rkFly) -->
+  <div id="candles" class="off" role="img"></div>
+  <i id="rkFly" aria-hidden="true"></i>
+  <!-- v0.55 desktop: Odel's display shelf of pawned heads, the player's lit in the middle (ui.js renderShelf).
+       v0.78.0 style E: Odel's mask display on the shelf's left (입체 판) -->
+  <div id="headShelf" class="off" role="img"></div>
+  <!-- v0.78.0 desktop: the chalk board over the player's head on two chains: debt, money, the gauge, the rounds (ui.js renderSlate) -->
+  <div id="slate"></div>
+  <!-- v0.56 desktop 입체 판: the dealer across the table, cut at the chest, arms and hands on the felt (ui.js renderDealer, dealerAct).
+       v0.58 one whole pose at a time (art/dealer/v2) -->
+  <div id="dealer" class="off" aria-hidden="true"><i class="dlPose"></i></div>
+  <div id="stat" class="panel"></div>
+  <div class="talk me" id="mySay" aria-live="polite"></div>
+  <div class="port me" id="myPort"></div>
+</section>
+<main id="main">
+  <section id="side">
+    <!-- v0.15.1 desktop: the side column is always a narrow rail (counts + the piece shop) so the board and the wheel keep the middle;
+         the cards open as a drawer over the board (#sideDrawer) -->
+    <button id="sideFold" type="button" aria-controls="sideDrawer"></button>
+    <div id="sideRail"></div>
+    <!-- v0.18 desktop HUD (ui.js renderStrips, renderShop): an icon strip as tall as the board (v0.28: the cards picked so far;
+         the relic strip is hidden), effects in the tooltips; under it the block 빼기, 모두 빼기 -->
+    <div id="hudStrips"><div class="strip" id="augStrip"></div><div class="strip" id="relStrip" hidden></div></div>
+    <div id="lvBlock"></div>
+    <!-- v0.54 desktop: 다시 굴리기 and 강화 (ui.js renderSinks), right of the dice; the narrow tray has them in its bar -->
+    <div id="sinkBlock"></div>
+    <div id="sideTop">
+      <div class="panel" id="augPanel"><h2>카드</h2><div id="augs"></div></div>
+    </div>
+    <div class="panel" id="relicPanel" hidden><h2>유물 <span class="muted" id="relicHead"></span></h2><div id="relics"></div></div>
+    <div class="panel" id="shopDock">
+      <div class="shopRow" id="relicRow" hidden>
+        <div class="shopHead"><h2>유물 상점</h2><div class="shopBtns" id="relicBar"></div></div>
+        <div id="relicShop"></div>
+      </div>
+      <div class="shopRow" id="pieceRow">
+        <div class="shopHead" id="shopSide"><h2><span>주사위</span><span class="slotPips" id="shopPips"></span></h2><div class="shopBtns" id="shopBar"></div></div>
+        <div id="shop"></div>
+      </div>
+    </div>
+  </section>
+  <!-- v0.15.1 the info drawer (desktop only): ui.js placeSide moves #sideTop, #relicPanel and #relicRow in here and back -->
+  <div id="sideDrawer" role="region" aria-label="정보 창"><div id="drawerIn"><div class="panel" id="drawerShop"></div></div></div>
+  <!-- v0.27.5 the board and the debt meter in one column, so the meter stays right under the wheel whatever the right column does.
+       The meter: the money, a bar filling toward the debt, the debt (ui.js renderHud). On the desktop both are fixed (a54.css) -->
+  <div id="boardCol">
+  <div id="boardWrap"><div id="board" class="board" aria-label="룰렛"></div></div>
+  <div id="meter"></div>
+  </div>
+  <div class="panel" id="benchPanel" hidden><h2>대기석 <span class="muted" id="benchHead"></span></h2><div id="bench"></div><div id="merges"></div></div>
+  <section id="play">
+    <div id="wheelBox"><div id="wheelWrap">
+      <svg id="wheel" viewBox="-170 -170 340 340" aria-label="룰렛"></svg>
+      <div id="result"></div>
+      <!-- v0.19 the jackpot (top) and the hit chance (bottom) sit inside the wheel's centre circle, around #result (ui.js renderBadges).
+           v0.28 the top one is Odel's jackpot -->
+      <div class="hChip pot" id="potBadge" hidden></div>
+      <div class="hChip hit" id="hitBadge"></div>
+    </div></div>
+    <!-- v0.16 the spin bar under the wheel (as tall as the bench on desktop). v0.17.1: the boss round on top (only while bosses are on),
+         then the buttons side by side at one size; the hint is gone (its notices moved onto the buttons' small lines and the cards).
+         On desktop ui.js placeSide moves #selPanel into the body (fixed): v0.18 a chip over the picked piece.
+         v0.27.2 the hover peek beside the board is gone: a small tip beside the mouse says what a cell or piece does. -->
+    <div id="dock">
+      <div id="boss" hidden></div>
+      <!-- v0.20.1 cheats for testing (설정 > 치트 버튼 hides them): money, and a spin forced onto a win, a miss, an overlapped cell or
+           the jackpot. v0.20.2 the tag opens #cheatMore above the row: spin +1, round end, the jackpot on the most overlapped cell -->
+      <div id="cheatRow"><button id="chMore" class="chTag" type="button" aria-expanded="false" aria-controls="cheatMore" data-tip="치트 더 보기&#10;스핀 +1 · 라운드 끝 · 겹친 잭팟 · 특수 칸&#10;Esc 또는 한 번 더 누르면 닫혀">치트 +</button><button id="chMoney" type="button" data-tip="칩&#10;칩 + 이번 라운드 소원값 (적어도 20)">칩</button><button id="chWin" type="button" data-tip="당첨&#10;지금 칩을 주는 칸 하나로 바로 돌려 (무작위)&#10;Shift 를 누르고 누르면 가장 많이 주는 칸">당첨</button><button id="chMiss" type="button" data-tip="꽝&#10;아무 주사위도 베팅 안 한 칸으로 바로 돌려">꽝</button><button id="chMove" type="button" data-tip="겹침&#10;주사위가 겹친 칸으로 바로 돌려">겹침</button><button id="chCheck" type="button" data-tip="잭팟&#10;잭팟 칸을 베팅한 칸으로 옮기고 바로 돌려">잭팟</button>
+        <div id="cheatMore" role="group" aria-label="치트 더 보기" hidden>
+          <div class="chLine"><span class="chSub">룰렛</span><button id="chSpin" type="button" data-tip="스핀 +1&#10;이번 라운드에 쓴 스핀 하나를 되돌려 (한 번 더 돌릴 수 있어)">스핀 +1</button><button id="chEnd" type="button" data-tip="라운드 끝&#10;이번 라운드 소원값을 바로 치르고 라운드를 끝내&#10;오델의 서비스가 열려">라운드 끝</button><button id="chBoss" type="button" hidden data-tip="보스 앞으로">보스 앞으로</button><button id="chMate" type="button" data-tip="겹친 잭팟&#10;잭팟 칸을 가장 많이 겹친 칸으로 옮기고 바로 돌려">겹친 잭팟</button></div>
+          <div class="chLine"><span class="chSub">칸</span><button id="chGold" type="button" data-tip="금 칸&#10;금 칸으로 바로 돌려 (없으면 하나 만들고)">금 칸</button><button id="chCoin" type="button" data-tip="동전 칸&#10;동전 칸으로 바로 돌려 (없으면 하나 만들고)">동전</button><button id="chRe" type="button" data-tip="다시 칸&#10;다시 칸으로 바로 돌려 (없으면 하나 만들고)">다시</button><button id="chSj" type="button" data-tip="작은 잭팟&#10;베팅한 작은 잭팟으로 바로 돌려 (없으면 베팅한 칸 하나를 바꾸고)">작은 잭팟</button></div>
+          <div class="chLine" hidden><span class="chSub">받기</span><button id="chLevel" type="button" hidden>레벨업</button><button id="chShop" type="button" hidden>상점 새로</button><button id="chRelic" type="button" hidden>유물</button></div>
+        </div></div>
+      <div id="spinRow"><button id="spinBtn" type="button">돌리기</button></div>
+      <div class="panel" id="selPanel"><h2 id="selHead">꺼낸 주사위</h2><div id="selbox"></div></div>
+    </div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<div id="tip" role="tooltip" hidden></div>
+<div id="helpPop" role="dialog" aria-label="도움말" hidden></div>
+<!-- v0.86.0 (T-1210-08) the title and the character select screen, full screen over the table, under the tips and the toast
+     (ui.js buildTitle · buildSelect, title.css); #scrVeil the dark between screens -->
+<section id="titleScr" class="scr" aria-label="타이틀" hidden></section>
+<section id="selScr" class="scr" aria-label="캐릭터 선택" hidden></section>
+<div id="scrVeil" aria-hidden="true"></div>
+<div id="overlay" hidden><div id="ovBox"></div></div>
+<!-- v0.19 desktop side margins (ui.js initDeco, renderDeco): a hanging scroll on each side that unrolls with the result, bulb rows -->
+<div id="decoL" class="deco l" aria-hidden="true"></div>
+<div id="decoR" class="deco r" aria-hidden="true"></div>
+<!-- ?v= : raise it with each version so browsers do not keep an old copy. v0.87.42 the pictures' addresses carry their
+     own hash (?h=, tools/art-stamp.py); the scripts ask the hash map (artv.js) for them, so it comes first -->
+<script src="src/artv.js?h=91df6f434e"></script>
+<!-- v0.88.0 the gate for pictures the title does not need (window.I3LATER; after artv.js, before everything that asks it) -->
+<script src="src/later.js?v=0.88.0"></script>
+<script src="src/data.js?v=0.87.90"></script>
+<!-- v0.87.60 the hint bands (window.I3TUT; reads I3UI · I3FX · I3COMIC as it goes; ui.js tells it when) -->
+<script src="src/tutorial.js?v=0.87.95"></script>
+<!-- v0.87.53 the opening comic (window.I3COMIC, after data.js for its words and pictures, before ui.js, which plays it) -->
+<script src="src/comic.js?v=0.87.54"></script>
+<!-- v0.75.0 the dice bag (core.js S.own, data.js DICE · CHARS deck): docs/deckbuild-plan.md step 1 -->
+<script src="src/core.js?v=0.87.90"></script>
+<script src="src/fx.js?v=0.87.54"></script>
+<script src="src/music.js?v=0.87.22"></script>
+<!-- v0.81.0 the pressure stages' layer (window.I3PRS, before ui.js, which works the stage out) -->
+<script src="src/press.js?v=0.87.42"></script>
+<!-- v0.87.17 (T-1210-22) the beat props, plan B: marquee pillars, curtains and lamps on the beat (window.I3PROPS, before ui.js) -->
+<script src="src/props.js?v=0.87.44"></script>
+<script src="src/stage.js?v=0.88.0"></script>
+<!-- v0.46 the board in depth (입체 판): the bowl's side, the dice and the ball as piles of layers on two WebGL canvases -->
+<!-- v0.60 the wheel itself as a lit 3D model (window.I3W3D, before board3d.js, which places it and asks it to draw) -->
+<script src="src/wheel3d.js?v=0.88.0"></script>
+<script src="src/board3d.js?v=0.88.0"></script>
+<!-- v0.70.0 the ball's run as a physics simulation (window.I3BALL, before ui.js, which plays it back) -->
+<script src="src/ballsim.js?v=0.74.0"></script>
+<!-- v0.48 the character stands' moods and motion (window.I3STAND, before ui.js) -->
+<script src="src/stand.js?v=0.88.0"></script>
+<!-- v0.86.0 which screen comes after which, and their keys (window.I3FLOW, before ui.js) -->
+<script src="src/flow.js?v=0.86.0"></script>
+<!-- v0.87.30 the speech bubbles: paper, ink and the tail aimed at the head (window.I3BUBBLE, after stand.js, before ui.js) -->
+<script src="src/bubble.js?v=0.87.30"></script>
+<script src="src/ui.js?v=0.88.1"></script>
+</body>
+</html>

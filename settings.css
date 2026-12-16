@@ -1,0 +1,112 @@
+/* I-0003 game A: the player's settings pop-up (v0.87.49, T-1211-26; the art lead's A-1211-16 draft
+   proto/art-lead/settings/settings.css, admin "이대로 넣기"; docs/art-settings-1211.md). ui.js stOpen builds and drives it.
+   The game screen keeps one button, the gear, where the ? stood; the log, sound and ? buttons and the cheat row are hidden
+   (the log, the help and the sound live in the pop-up; the cheats and the old drawer only with ?dev=1, body.stDev).
+   The pop-up sits in the middle on a darkened room, in the game's own art: art/e/ui window (brass frame), brush_band (the
+   title), button / big_button. Its sizes are 1280 x 720 pixels times --sp, so 2000 x 993 is the same picture larger. */
+
+/* ---------- the top row: the gear alone (its own picture, a little larger), where the ? was */
+html body #soundBtn, html body #helpBtn { display: none !important; }
+html body #logPop > summary { visibility: hidden !important; pointer-events: none; }
+html body #settings > summary { transform: scale(1.12); }
+html body:not(.stDev) #cheatRow { display: none !important; }
+html body:not(.stDev) #settings > .popBody { display: none !important; }
+/* ?dev=1: the old drawer (now the developer's) opens from a small dashed tag left of the gear */
+#stDevTag { display: none; }
+html body.stDev #stDevTag { display: inline-flex; align-items: center; height: calc(14 * var(--u, 1.6px)); padding: 0 calc(4 * var(--u, 1.6px)); margin-right: calc(2 * var(--u, 1.6px));
+  font: calc(7 * var(--u, 1.6px)) / 1 "I3 Signboard", sans-serif; color: #ffb15a; background: rgba(30, 10, 14, .85);
+  border: 1.5px dashed #ffb15a; border-radius: 3px; cursor: pointer; }
+
+/* ---------- the room goes dark behind the pop-up */
+#stBack { --sp: min(calc(100vw / 1280), calc(100vh / 720)); --stInk: #1a0a0c; --stCream: #f3e3cf; --stGold: #e2a548; --stGoldHi: #f7cf78;
+  position: fixed; inset: 0; z-index: 9000; display: none; background: rgba(10, 3, 7, .74); font-family: "I3 Signboard", sans-serif; }
+#stBack.on { display: block; animation: stFade .16s ease-out both; }
+@keyframes stFade { from { opacity: 0; } to { opacity: 1; } }
+#stWin, #stAsk { position: absolute; left: 50%; top: 50%; box-sizing: border-box; transform: translate(-50%, -50%);
+  border: 0 solid transparent; border-image: url(art/e/ui/window.webp?h=a3114072cd) 107 fill / calc(38 * var(--sp)) stretch;
+  filter: drop-shadow(0 calc(14 * var(--sp)) calc(26 * var(--sp)) rgba(0, 0, 0, .7)); color: var(--stCream); }
+#stBack.on #stWin { animation: stPop .2s cubic-bezier(.3, 1.4, .6, 1) both; }
+@keyframes stPop { from { transform: translate(-50%, -48%) scale(.94); opacity: 0; } to { transform: translate(-50%, -50%); opacity: 1; } }
+#stWin { width: calc(548 * var(--sp)); padding: calc(30 * var(--sp)) calc(46 * var(--sp)) calc(34 * var(--sp)); }
+
+/* the title on the red brush band, as the round box's */
+.stHead { display: block; width: fit-content; margin: calc(-4 * var(--sp)) auto calc(14 * var(--sp)); padding: calc(8 * var(--sp)) calc(54 * var(--sp)) calc(10 * var(--sp));
+  font-size: calc(30 * var(--sp)); font-weight: normal; line-height: 1; color: #f6e8c4; letter-spacing: .06em; border: 0 solid transparent;
+  border-image: url(art/e/ui/brush_band.webp?h=ebaf966f7d) 0 64 fill / 0 calc(32 * var(--sp)) stretch; }
+
+/* the close: a small square of the title buttons' brass */
+.stX { position: absolute; right: calc(22 * var(--sp)); top: calc(22 * var(--sp)); width: calc(40 * var(--sp)); height: calc(40 * var(--sp)); padding: 0;
+  font: calc(26 * var(--sp)) / 1 "I3 Signboard", sans-serif; color: #2a1418; cursor: pointer; background: none;
+  border: 0 solid transparent; border-image: url(art/e/ui/button.webp?h=d20664c6bd) 42 fill / calc(12 * var(--sp)) stretch; }
+
+/* the rows: a word, its control, its number */
+.stRows { display: grid; grid-template-columns: calc(132 * var(--sp)) 1fr calc(50 * var(--sp)); align-items: center; row-gap: calc(12 * var(--sp)); column-gap: calc(14 * var(--sp)); }
+.stRows > b { font-weight: normal; font-size: calc(22 * var(--sp)); line-height: 1.1; white-space: nowrap; }
+.stRows > output { font-size: calc(19 * var(--sp)); color: var(--stGoldHi); text-align: right; }
+.stRows > .stSw, .stRows > .stB { grid-column: 2 / span 2; justify-self: end; }
+.stLine { grid-column: 1 / -1; height: calc(2 * var(--sp)); margin: calc(2 * var(--sp)) 0; background: #a56122; box-shadow: 0 calc(1.5 * var(--sp)) 0 rgba(0, 0, 0, .55); }
+
+/* the slider: a dark groove in ink, brass where it is filled (--v), a round two-tone knob, larger while held */
+.stSl { -webkit-appearance: none; appearance: none; width: 100%; height: calc(34 * var(--sp)); margin: 0; background: none; cursor: pointer; --v: 50%; }
+.stSl:focus { outline: none; }
+.stSl::-webkit-slider-runnable-track { height: calc(16 * var(--sp)); box-sizing: border-box; border: calc(3 * var(--sp)) solid var(--stInk); border-radius: calc(9 * var(--sp));
+  background: linear-gradient(var(--stGoldHi) 0 38%, var(--stGold) 38% 100%) 0 0 / var(--v) 100% no-repeat, #2b1219; }
+.stSl::-webkit-slider-thumb { -webkit-appearance: none; width: calc(32 * var(--sp)); height: calc(32 * var(--sp)); margin-top: calc(-11 * var(--sp)); box-sizing: border-box;
+  border: calc(3 * var(--sp)) solid var(--stInk); border-radius: 50%; background: linear-gradient(#fbe2bd 0 50%, #e0a65e 50% 100%);
+  box-shadow: 0 calc(2 * var(--sp)) 0 rgba(0, 0, 0, .45); transition: transform .08s; }
+.stSl::-moz-range-track { height: calc(10 * var(--sp)); border: calc(3 * var(--sp)) solid var(--stInk); border-radius: calc(9 * var(--sp));
+  background: linear-gradient(var(--stGoldHi) 0 38%, var(--stGold) 38% 100%) 0 0 / var(--v) 100% no-repeat, #2b1219; }
+.stSl::-moz-range-thumb { width: calc(26 * var(--sp)); height: calc(26 * var(--sp)); border: calc(3 * var(--sp)) solid var(--stInk); border-radius: 50%;
+  background: linear-gradient(#fbe2bd 0 50%, #e0a65e 50% 100%); }
+.stSl:active::-webkit-slider-thumb, .stSl.drag::-webkit-slider-thumb { transform: scale(1.14); background: linear-gradient(#fff1d8 0 50%, #f0b86c 50% 100%); }
+.stSl:disabled { cursor: default; filter: saturate(.25) brightness(.7); }
+
+/* the switch: on = brass with the knob right, off = dark plum with the knob left; the word on the free side */
+.stSw { position: relative; width: calc(96 * var(--sp)); height: calc(38 * var(--sp)); padding: 0; box-sizing: border-box; cursor: pointer;
+  border: calc(3 * var(--sp)) solid var(--stInk); border-radius: calc(19 * var(--sp)); background: #3a1a24;
+  font: calc(17 * var(--sp)) / 1 "I3 Signboard", sans-serif; color: rgba(243, 227, 207, .72); box-shadow: 0 calc(2 * var(--sp)) 0 rgba(0, 0, 0, .45); transition: background .12s; }
+.stSw::before { content: "끔"; position: absolute; right: calc(14 * var(--sp)); top: 50%; transform: translateY(-50%); }
+.stSw::after { content: ""; position: absolute; left: calc(3 * var(--sp)); top: calc(3 * var(--sp)); width: calc(26 * var(--sp)); height: calc(26 * var(--sp)); box-sizing: border-box;
+  border: calc(2.5 * var(--sp)) solid var(--stInk); border-radius: 50%; background: linear-gradient(#fbe2bd 0 50%, #e0a65e 50% 100%); transition: left .12s; }
+.stSw[aria-checked="true"] { background: linear-gradient(var(--stGoldHi) 0 40%, var(--stGold) 40% 100%); color: #2a1418; }
+.stSw[aria-checked="true"]::before { content: "켬"; right: auto; left: calc(15 * var(--sp)); }
+.stSw[aria-checked="true"]::after { left: calc(100% - 29 * var(--sp)); }
+.stSw:active { transform: translateY(calc(1 * var(--sp))); box-shadow: none; }
+.stSw:disabled { cursor: default; filter: saturate(.25) brightness(.7); }
+
+/* the buttons: the title menu's brass (button / button_down), the big one for the last word (big_button / _down) */
+.stBtns { display: flex; justify-content: center; gap: calc(18 * var(--sp)); margin-top: calc(22 * var(--sp)); }
+.stB, .stGo { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: calc(8 * var(--sp)); margin: 0; cursor: pointer;
+  font: calc(20 * var(--sp)) / 1 "I3 Signboard", sans-serif; color: #2a1418; background: none; border: 0 solid transparent; }
+.stB { min-width: calc(168 * var(--sp)); height: calc(46 * var(--sp)); padding: 0 calc(18 * var(--sp)); border-image: url(art/e/ui/button.webp?h=d20664c6bd) 42 fill / calc(12 * var(--sp)) stretch; }
+.stB:active, .stB.down { border-image-source: url(art/e/ui/button_down.webp?h=3dc64b6e04); }
+.stB i { width: calc(26 * var(--sp)); height: calc(26 * var(--sp)); background: center / contain no-repeat; }
+.stB .iLog { background-image: url(art/d3/icon/tool_log.webp?h=8431be405a); }
+.stB .iHelp { background-image: url(art/d3/icon/tool_help.webp?h=849c22d382); }
+.stB.quiet { min-width: calc(150 * var(--sp)); font-size: calc(18 * var(--sp)); }
+/* v0.87.53 a row's own small button (처음 이야기 [다시 보기]): the switches' height */
+.stB.sm { min-width: calc(118 * var(--sp)); height: calc(38 * var(--sp)); padding: 0 calc(14 * var(--sp)); font-size: calc(17 * var(--sp)); }
+.stGo { min-width: calc(220 * var(--sp)); height: calc(58 * var(--sp)); padding: 0 calc(30 * var(--sp)); font-size: calc(25 * var(--sp));
+  background: linear-gradient(#f9cda0, #f9cda0) center / calc(100% - 20 * var(--sp)) calc(100% - 20 * var(--sp)) no-repeat;
+  border-image: url(art/e/ui/big_button.webp?h=b0e52534eb) 53 fill / calc(22 * var(--sp)) stretch; }
+.stGo:active, .stGo.down { border-image-source: url(art/e/ui/big_button_down.webp?h=7fa63add30); }
+.stB:hover, .stGo:hover, .stX:hover { filter: brightness(1.12) drop-shadow(0 0 calc(6 * var(--sp)) rgba(255, 196, 120, .45)); }
+.stB:focus-visible, .stGo:focus-visible, .stX:focus-visible, .stSw:focus-visible, .stSl:focus-visible { outline: calc(2 * var(--sp)) solid #ffd98a; outline-offset: calc(3 * var(--sp)); }
+.stFoot { display: flex; justify-content: space-between; align-items: center; margin-top: calc(18 * var(--sp)); }
+/* on the title: no back-to-title, no log or help (the title has its own); the big button closes */
+#stBack.title .stInRun { display: none; }
+#stBack.title .stFoot { justify-content: center; }
+
+/* ---------- back to the title asks once, in a smaller window over the pop-up (which dims) */
+#stAsk { display: none; width: calc(400 * var(--sp)); padding: calc(34 * var(--sp)) calc(40 * var(--sp)) calc(32 * var(--sp)); text-align: center; border-image-width: calc(30 * var(--sp)); }
+#stBack.ask #stWin { filter: brightness(.45) drop-shadow(0 calc(14 * var(--sp)) calc(26 * var(--sp)) rgba(0, 0, 0, .7)); pointer-events: none; }
+#stBack.ask #stAsk { display: block; animation: stPop .18s cubic-bezier(.3, 1.4, .6, 1) both; }
+#stAsk p { margin: 0; font-size: calc(26 * var(--sp)); line-height: 1.2; }
+#stAsk small { display: block; margin-top: calc(10 * var(--sp)); font-size: calc(18 * var(--sp)); color: rgba(243, 227, 207, .8); }
+#stAsk .stBtns { margin-top: calc(24 * var(--sp)); }
+#stAsk .stB { min-width: calc(140 * var(--sp)); }
+
+@media (prefers-reduced-motion: reduce) {
+  #stBack.on, #stBack.on #stWin, #stBack.ask #stAsk { animation: none; }
+  .stSw, .stSw::after, .stSl::-webkit-slider-thumb { transition: none; }
+}

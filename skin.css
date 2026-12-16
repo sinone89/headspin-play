@@ -1,0 +1,1388 @@
+/* I-0003 game A v0.57.0 - art batch 1 (docs/art-gen-plan.md batch 1: L1 L3-L9 L11 L13, the pictures in art/ui).
+   Only the look: every place and size stays as style.css and a54.css set them; this file is loaded last and takes over
+   their backgrounds, borders and shadows. The plates are nine-slice pictures (border-image, corners as docs/art-gen-log.md);
+   a plate's corner is drawn at a fixed size in frame units (--u) so it looks the same on every plate of that kind.
+   Dice faces are drawn everywhere; the rest only on the a54 frame (min-width 1180px, as a54.css).
+   v0.62.0 (admin "D3로 화풍통일하자"): the same 22 pictures redrawn in noir D3 by the image session (D3-1, art/d3/ui, the same
+   names and sizes; corners as docs/art-gen-log.md "D3-1"); a corner keeps the old batch's size in frame units per picture px
+   v0.64.0: D3-2 (art/d3/wheel, B1-B7): the pockets' four tiles (charcoal velvet, black lacquer, worn gold leaf, red velvet;
+   the old names, no longer wood), the sun, the moon and the gem. The rim, the dividers, the deflectors, the bowl's side and
+   the hub (B8-B11) are not redrawn: the 3D wheel draws them; the flat board keeps the old pictures
+   v0.66.0: D3-4 (art/d3/coin, contract, shelf: D1-D8, K1-K12). v0.67.0: D3-5 (art/d3/icon: the cards, the sinks, the top
+   tools, the logo; the abilities' path is ui.js's). v0.68.0: D3-6 (art/d3/ui, the rest of the UI: the boxes, their titles,
+   big buttons, sums and rows, the cards' frames, plates and tags, the slots, the contract's boxes, the speech, the names,
+   the toast and the tips, the sockets, the hub's pill and dots; the dice's side grain is board3d.js's). v0.69.0: D3-7
+   (art/d3/fx, icon, table: the end crests and the boxes' icons with ui.js, the end boxes' tiles, the fans, the chip medal,
+   the step stamps, the cut-in band, the side scrolls and their ornament)
+   v0.78.0 (style E, admin's pick; docs/art-e-handoff.md 2, 4): the UI pictures of style E batches 1 and 2 (art/e/ui, dice,
+   board, mask, rack): the same places, the new pictures and corners; the seven dice kinds drawn (no tint, no mark); the
+   chalk board over my head (the meter and the contract go on the board in depth), Odel's mask display (the jars go) and the
+   ivory ball rack (the candles go). Retired pictures lose their references only (the files stay till the art lead's call).
+   Batches 3-5 (effects, the windows' insides, the cover) are not drawn yet: those places keep art/d3 */
+
+/* ---- L1 dice faces: every die ui.js dieHtml draws (a 3x3 grid of spans, kept for the size only) shows its face picture.
+   The die's own gradient, rounding and inset shadow go (they would show round the picture's corners or over its foot).
+   v0.78.0 style E: a picture per kind and face (art/e/dice/<kind>_<face>, base = the plain ivory die), so the code tint and
+   the kind's letter mark (v0.75) go */
+html body .die { border-radius: 0; box-shadow: none !important; }
+html body .die > i, html body .die > b { visibility: hidden; }
+html body .die.f1 { background: url(art/e/dice/base_1.webp?h=92d6266609) center / 100% 100% no-repeat !important; }
+html body .die.f2 { background: url(art/e/dice/base_2.webp?h=44076485ad) center / 100% 100% no-repeat !important; }
+html body .die.f3 { background: url(art/e/dice/base_3.webp?h=af03e0340d) center / 100% 100% no-repeat !important; }
+html body .die.f4 { background: url(art/e/dice/base_4.webp?h=049cbe00b7) center / 100% 100% no-repeat !important; }
+html body .die.f5 { background: url(art/e/dice/base_5.webp?h=259289e030) center / 100% 100% no-repeat !important; }
+html body .die.f6 { background: url(art/e/dice/base_6.webp?h=fd4ddbdac6) center / 100% 100% no-repeat !important; }
+html body .die.kd-low.f1 { background-image: url(art/e/dice/low_1.webp?h=f476de335d) !important; }
+html body .die.kd-low.f2 { background-image: url(art/e/dice/low_2.webp?h=bc77ce880c) !important; }
+html body .die.kd-low.f3 { background-image: url(art/e/dice/low_3.webp?h=724c4eb735) !important; }
+html body .die.kd-low.f4 { background-image: url(art/e/dice/low_4.webp?h=eabd59fd3b) !important; }
+html body .die.kd-low.f5 { background-image: url(art/e/dice/low_5.webp?h=d38a6fb144) !important; }
+html body .die.kd-low.f6 { background-image: url(art/e/dice/low_6.webp?h=69645df2ad) !important; }
+html body .die.kd-high.f1 { background-image: url(art/e/dice/high_1.webp?h=9549674e64) !important; }
+html body .die.kd-high.f2 { background-image: url(art/e/dice/high_2.webp?h=4ca09513cf) !important; }
+html body .die.kd-high.f3 { background-image: url(art/e/dice/high_3.webp?h=731eab7a48) !important; }
+html body .die.kd-high.f4 { background-image: url(art/e/dice/high_4.webp?h=7405454ebf) !important; }
+html body .die.kd-high.f5 { background-image: url(art/e/dice/high_5.webp?h=3e9c55aab6) !important; }
+html body .die.kd-high.f6 { background-image: url(art/e/dice/high_6.webp?h=1b143775e0) !important; }
+html body .die.kd-coin.f1 { background-image: url(art/e/dice/coin_1.webp?h=8d4ac4075a) !important; }
+html body .die.kd-coin.f2 { background-image: url(art/e/dice/coin_2.webp?h=8205931f85) !important; }
+html body .die.kd-coin.f3 { background-image: url(art/e/dice/coin_3.webp?h=60c585bfe8) !important; }
+html body .die.kd-coin.f4 { background-image: url(art/e/dice/coin_4.webp?h=bd037dbf0b) !important; }
+html body .die.kd-coin.f5 { background-image: url(art/e/dice/coin_5.webp?h=bb37230059) !important; }
+html body .die.kd-coin.f6 { background-image: url(art/e/dice/coin_6.webp?h=94964c5719) !important; }
+html body .die.kd-fixed.f1 { background-image: url(art/e/dice/fixed_1.webp?h=84e3578a31) !important; }
+html body .die.kd-fixed.f2 { background-image: url(art/e/dice/fixed_2.webp?h=c7f9d3c55a) !important; }
+html body .die.kd-fixed.f3 { background-image: url(art/e/dice/fixed_3.webp?h=07a603ff64) !important; }
+html body .die.kd-fixed.f4 { background-image: url(art/e/dice/fixed_4.webp?h=65a7ef391b) !important; }
+html body .die.kd-fixed.f5 { background-image: url(art/e/dice/fixed_5.webp?h=560ec6d22f) !important; }
+html body .die.kd-fixed.f6 { background-image: url(art/e/dice/fixed_6.webp?h=56be0af513) !important; }
+/* v0.87.31 (T-1211-11) the odd (day) and even (night) dice in the twin die's place. v0.87.33 (T-1211-14 step 2) their own
+   faces are the art lead's (art/e/dice/odd_1 3 5, even_2 4 6, e1397f4). v0.87.38 (A-1211-08, a05c322) so are the faces a
+   face card may add (odd 2 4 6, even 1 3 5; were board3d.js's recoloured twin pictures). No link sign */
+html body .die.kd-odd.f1 { background-image: url(art/e/dice/odd_1.webp?h=ce0d70889c) !important; }
+html body .die.kd-odd.f2 { background-image: url(art/e/dice/odd_2.webp?h=55aa3e6b93) !important; }
+html body .die.kd-odd.f3 { background-image: url(art/e/dice/odd_3.webp?h=36933dbfb9) !important; }
+html body .die.kd-odd.f4 { background-image: url(art/e/dice/odd_4.webp?h=8d65faf3b4) !important; }
+html body .die.kd-odd.f5 { background-image: url(art/e/dice/odd_5.webp?h=ae76e286fc) !important; }
+html body .die.kd-odd.f6 { background-image: url(art/e/dice/odd_6.webp?h=741337f005) !important; }
+html body .die.kd-even.f1 { background-image: url(art/e/dice/even_1.webp?h=95d151fea4) !important; }
+html body .die.kd-even.f2 { background-image: url(art/e/dice/even_2.webp?h=97ac2aa577) !important; }
+html body .die.kd-even.f3 { background-image: url(art/e/dice/even_3.webp?h=b4ab8303ee) !important; }
+html body .die.kd-even.f4 { background-image: url(art/e/dice/even_4.webp?h=60414aa878) !important; }
+html body .die.kd-even.f5 { background-image: url(art/e/dice/even_5.webp?h=2621bb78ea) !important; }
+html body .die.kd-even.f6 { background-image: url(art/e/dice/even_6.webp?h=b4e6a204e8) !important; }
+html body .die.kd-jack.f1 { background-image: url(art/e/dice/jack_1.webp?h=5541796417) !important; }
+html body .die.kd-jack.f2 { background-image: url(art/e/dice/jack_2.webp?h=27f5d64223) !important; }
+html body .die.kd-jack.f3 { background-image: url(art/e/dice/jack_3.webp?h=3226eb8fba) !important; }
+html body .die.kd-jack.f4 { background-image: url(art/e/dice/jack_4.webp?h=61050e5518) !important; }
+html body .die.kd-jack.f5 { background-image: url(art/e/dice/jack_5.webp?h=a65c660164) !important; }
+html body .die.kd-jack.f6 { background-image: url(art/e/dice/jack_6.webp?h=289c866d35) !important; }
+/* v0.87.33 (T-1211-14 step 2, admin 12-11 "A + 눈으로", docs/art-dice-1211.md 6): a die drawn as a thing (ui.js die3, .d3:
+   the tray, the bag window and the shop's, the service card, the zoom, the start deck) is the art lead's three-face cube
+   (art/e/dice/3f): rolled, the face it rolled in front and the two others it can roll on the narrow sides; not rolled
+   (.idle), the kind's idle picture (a fixed die its own n). It grows past its box by scale, the box keeps its size: 1.10
+   in the tray and on the service card, 1.08 elsewhere (--d3s). v0.87.38 (T-1211-14 follow-up 1, art A-1211-08 a05c322,
+   docs/art-dice-1211.md 7) a face a face card put on a die its kind cannot roll has its own file too (small 4~6, big 1~3,
+   odd 2 4 6, even 1 3 5, coin 2~5: that face in front, the kind's first two faces on the sides), so every kind x face is
+   here and the unscaled one-face stand-in went */
+html body .die.d3.f1:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_1.webp?h=779ad93581) !important; }
+html body .die.d3.f2:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_2.webp?h=749f2d8387) !important; }
+html body .die.d3.f3:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_3.webp?h=d667c7924c) !important; }
+html body .die.d3.f4:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_4.webp?h=ce8d582597) !important; }
+html body .die.d3.f5:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_5.webp?h=d8343a720c) !important; }
+html body .die.d3.f6:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_6.webp?h=8047056339) !important; }
+html body .die.d3.kd-low.f1 { background-image: url(art/e/dice/3f/low_1.webp?h=2e96b7a9d6) !important; }
+html body .die.d3.kd-low.f2 { background-image: url(art/e/dice/3f/low_2.webp?h=53954b12a4) !important; }
+html body .die.d3.kd-low.f3 { background-image: url(art/e/dice/3f/low_3.webp?h=5975aa5144) !important; }
+html body .die.d3.kd-low.f4 { background-image: url(art/e/dice/3f/low_4.webp?h=af15ecff83) !important; }
+html body .die.d3.kd-low.f5 { background-image: url(art/e/dice/3f/low_5.webp?h=472234c0aa) !important; }
+html body .die.d3.kd-low.f6 { background-image: url(art/e/dice/3f/low_6.webp?h=10aeb464ae) !important; }
+html body .die.d3.kd-high.f1 { background-image: url(art/e/dice/3f/high_1.webp?h=ef901e462a) !important; }
+html body .die.d3.kd-high.f2 { background-image: url(art/e/dice/3f/high_2.webp?h=abb5d799c5) !important; }
+html body .die.d3.kd-high.f3 { background-image: url(art/e/dice/3f/high_3.webp?h=c161e5df37) !important; }
+html body .die.d3.kd-high.f4 { background-image: url(art/e/dice/3f/high_4.webp?h=eec18ac466) !important; }
+html body .die.d3.kd-high.f5 { background-image: url(art/e/dice/3f/high_5.webp?h=dd7bb14406) !important; }
+html body .die.d3.kd-high.f6 { background-image: url(art/e/dice/3f/high_6.webp?h=1e635b616e) !important; }
+html body .die.d3.kd-odd.f1 { background-image: url(art/e/dice/3f/odd_1.webp?h=fd8fa2f3df) !important; }
+html body .die.d3.kd-odd.f2 { background-image: url(art/e/dice/3f/odd_2.webp?h=73c7cd9fcd) !important; }
+html body .die.d3.kd-odd.f3 { background-image: url(art/e/dice/3f/odd_3.webp?h=973d1ac0a1) !important; }
+html body .die.d3.kd-odd.f4 { background-image: url(art/e/dice/3f/odd_4.webp?h=bb5dac91ac) !important; }
+html body .die.d3.kd-odd.f5 { background-image: url(art/e/dice/3f/odd_5.webp?h=e13de807a8) !important; }
+html body .die.d3.kd-odd.f6 { background-image: url(art/e/dice/3f/odd_6.webp?h=7a69cddb07) !important; }
+html body .die.d3.kd-even.f1 { background-image: url(art/e/dice/3f/even_1.webp?h=cadc9da85f) !important; }
+html body .die.d3.kd-even.f2 { background-image: url(art/e/dice/3f/even_2.webp?h=5133aa417e) !important; }
+html body .die.d3.kd-even.f3 { background-image: url(art/e/dice/3f/even_3.webp?h=0c6d37119d) !important; }
+html body .die.d3.kd-even.f4 { background-image: url(art/e/dice/3f/even_4.webp?h=daa7c2e39c) !important; }
+html body .die.d3.kd-even.f5 { background-image: url(art/e/dice/3f/even_5.webp?h=438edcb7fd) !important; }
+html body .die.d3.kd-even.f6 { background-image: url(art/e/dice/3f/even_6.webp?h=ca321ad104) !important; }
+html body .die.d3.kd-fixed.f1 { background-image: url(art/e/dice/3f/fixed_1.webp?h=4f7103a83c) !important; }
+html body .die.d3.kd-fixed.f2 { background-image: url(art/e/dice/3f/fixed_2.webp?h=bdd9b17335) !important; }
+html body .die.d3.kd-fixed.f3 { background-image: url(art/e/dice/3f/fixed_3.webp?h=f1cbd896ed) !important; }
+html body .die.d3.kd-fixed.f4 { background-image: url(art/e/dice/3f/fixed_4.webp?h=4e9b4c055e) !important; }
+html body .die.d3.kd-fixed.f5 { background-image: url(art/e/dice/3f/fixed_5.webp?h=fd676985bb) !important; }
+html body .die.d3.kd-fixed.f6 { background-image: url(art/e/dice/3f/fixed_6.webp?h=dcbb1ff6b0) !important; }
+html body .die.d3.kd-coin.f1 { background-image: url(art/e/dice/3f/coin_1.webp?h=b70e99b62a) !important; }
+html body .die.d3.kd-coin.f2 { background-image: url(art/e/dice/3f/coin_2.webp?h=201859ca6e) !important; }
+html body .die.d3.kd-coin.f3 { background-image: url(art/e/dice/3f/coin_3.webp?h=88a359a403) !important; }
+html body .die.d3.kd-coin.f4 { background-image: url(art/e/dice/3f/coin_4.webp?h=b1f4393420) !important; }
+html body .die.d3.kd-coin.f5 { background-image: url(art/e/dice/3f/coin_5.webp?h=6160e9629a) !important; }
+html body .die.d3.kd-coin.f6 { background-image: url(art/e/dice/3f/coin_6.webp?h=e1450ce07e) !important; }
+html body .die.d3.kd-jack.f1 { background-image: url(art/e/dice/3f/jack_1.webp?h=b7341bca2b) !important; }
+html body .die.d3.kd-jack.f2 { background-image: url(art/e/dice/3f/jack_2.webp?h=662cbafbf1) !important; }
+html body .die.d3.kd-jack.f3 { background-image: url(art/e/dice/3f/jack_3.webp?h=c0f000213b) !important; }
+html body .die.d3.kd-jack.f4 { background-image: url(art/e/dice/3f/jack_4.webp?h=eb166329f1) !important; }
+html body .die.d3.kd-jack.f5 { background-image: url(art/e/dice/3f/jack_5.webp?h=e88c11eee1) !important; }
+html body .die.d3.kd-jack.f6 { background-image: url(art/e/dice/3f/jack_6.webp?h=fd2b97e5ef) !important; }
+html body .die.d3.idle:not([class*="kd-"]) { background-image: url(art/e/dice/3f/base_idle.webp?h=779ad93581) !important; }
+html body .die.d3.idle.kd-low { background-image: url(art/e/dice/3f/low_idle.webp?h=2e96b7a9d6) !important; }
+html body .die.d3.idle.kd-high { background-image: url(art/e/dice/3f/high_idle.webp?h=eec18ac466) !important; }
+html body .die.d3.idle.kd-odd { background-image: url(art/e/dice/3f/odd_idle.webp?h=fd8fa2f3df) !important; }
+html body .die.d3.idle.kd-even { background-image: url(art/e/dice/3f/even_idle.webp?h=5133aa417e) !important; }
+html body .die.d3.idle.kd-coin { background-image: url(art/e/dice/3f/coin_idle.webp?h=b70e99b62a) !important; }
+html body .die.d3.idle.kd-jack { background-image: url(art/e/dice/3f/jack_idle.webp?h=b7341bca2b) !important; }
+html body .die.d3 { --d3n: var(--d3s, 1.08); scale: var(--d3n); }
+html body #shop .dieCard .die.d3, html body .augc.sv .aIc .die.d3 { --d3s: 1.1; }
+/* v0.87.47 (T-1211-22 step 2, art A-1211-14 b6ee4a3, docs/art-dice-1211.md 9) the corner-on dice are wider (228 of 256), so
+   in a narrow card 1.10 covered the gold frame (slot.webp: its inner edge 4.5 units in from each side). Seven dice (ui.js
+   dense2: a 27.7-unit card, 18.5 inside the gold): .90, as the art lead asked; six (ui.js n6, 26-unit die, 30.3-unit card,
+   21.1 inside): .87, the same room each side (.45 units); five and fewer fit at 1.10. The die Odel throws takes the tray
+   die's drawn box, so it follows */
+html body #shop.dense2 .dieCard .die.d3 { --d3s: .9; }
+html body #shop.n6 .dieCard .die.d3 { --d3s: .87; }
+/* and the tray die is centred by transform: translateX(-50%) (a54.css, 1180 px and wider), which the scale above scaled too,
+   round the unshifted box's middle: 1.10 put the die 2.4 px left of its card's middle, .90 2 px right. Scaled round the box's
+   left edge (= the card's middle), it stays in the middle */
+@media (min-width: 1180px) { html body #shop .dieCard .die.g.d3 { transform-origin: 0 50%; } }
+/* v0.87.34 (T-1211-14 step 3) a die Odel throws (ui.js rollIn): its box is already the tray die as drawn, grown size and all */
+html body #diceFly .fd .die.d3 { --d3s: 1; }
+/* the tray's landing squash (style.css dieLand) round the grown size */
+html body .dieCard.landed .die.g.d3 { animation-name: dieLand3; }
+@keyframes dieLand3 { 0% { scale: calc(1.16 * var(--d3n)) calc(.82 * var(--d3n)); } 55% { scale: calc(.95 * var(--d3n)) calc(1.06 * var(--d3n)); } 100% { scale: var(--d3n); } }
+/* the shadow under a die and the gold of a full row of sockets, now round the picture's own outline */
+html body #shop .dieCard .die.g, html body .pipRow > i.sock > .die { filter: drop-shadow(0 .05em .06em rgba(0, 0, 0, .6)); }
+html body .slotPips.full .pipRow > i.sock > .die { filter: drop-shadow(0 0 .06em rgb(var(--gold))) drop-shadow(0 0 .2em rgba(var(--gold), .75)); }
+
+/* ---- v0.59 art batch 3: the wheel (B1-B11, the pictures in art/wheel), in every layout. Places and sizes stay ui.js's. */
+/* B1 B2 the pockets' wood (odd cells light, even dark), turned with the pocket (--wa, ui.js buildBoard) so the grain runs
+   round the wheel in every pocket; B3 a gold cell's gold leaf. The day / night wash lies over the picture, as it lay over
+   the old colour; the warmth washes (.wf::after) over both */
+html body #board .wf::before { content: ""; position: absolute; inset: 0; rotate: var(--wa, 0deg);
+  background: url(art/e/wheel/tile_light.webp?h=761e08e410) 0 0 / 22% 22% repeat; }
+html body #board .cell.dark .wf::before { background-image: url(art/e/wheel/tile_dark.webp?h=ce022607f6); }
+html body #board .cell.light.dnx .wf::before { background-image: linear-gradient(rgba(255, 236, 150, .38), rgba(255, 236, 150, .38)), url(art/e/wheel/tile_light.webp?h=761e08e410); }
+html body #board .cell.dark.dnx .wf::before { background-image: linear-gradient(rgba(120, 160, 255, .38), rgba(120, 160, 255, .38)), url(art/e/wheel/tile_dark.webp?h=ce022607f6); }
+html body #board .cell.gold .wf::before { background-image: url(art/e/wheel/tile_gold.webp?h=ced4aa0986); }
+html body #board .cell.gold.light.dnx .wf::before { background-image: linear-gradient(rgba(255, 236, 150, .3), rgba(255, 236, 150, .3)), url(art/e/wheel/tile_gold.webp?h=ced4aa0986); }
+html body #board .cell.gold.dark.dnx .wf::before { background-image: linear-gradient(rgba(120, 160, 255, .3), rgba(120, 160, 255, .3)), url(art/e/wheel/tile_gold.webp?h=ced4aa0986); }
+/* B4 the jackpot pocket's red velvet frame (.wjv, cut to a band just inside the rim by ui.js framePoly) */
+html body #board .wjv { position: absolute; inset: 0; display: none; background: url(art/e/wheel/tile_velvet.webp?h=d038133892) 0 0 / 14% 14% repeat; }
+html body #board .cell.jack .wjv { display: block; }
+/* B10 the brass dividers, half a bar down each side of every pocket (ui.js places them): the picture cropped to the bar's
+   own box (116..140 x 5..251 of 256). A pocket picked, hit or lit by the die in hand shows its coloured rim on its sides too:
+   its halves step aside (the neighbours' halves stay) */
+html body #board .wdv { position: absolute; display: block; background: url(art/wheel/divider.webp?h=a4b4ad647c) 50% 50% / 1066.7% 104.07% no-repeat; }
+html body #board .cell:is(.sel, .hit, .pv, .hv, .vdn, .aim, .mate) .wdv { display: none; }
+/* the numbers on the wood: whiter, with a dark edge all round (cream on gold leaf) */
+html body #board .wn { color: #fff6e6; text-shadow: .07em .07em 0 #1a0c05, -.07em -.07em 0 #1a0c05, .07em -.07em 0 #1a0c05, -.07em .07em 0 #1a0c05; }
+html body #board .cell.gold .wn { color: #fff3c4; }
+/* B5 B6 a day / night cell's sun or moon by its number (the ☀ ☾ letters till v0.58) */
+html body #board .cell.dnx .wn::before { content: ""; display: inline-block; width: 1.6em; height: 1.6em; margin: 0 .06em 0 0; vertical-align: -.45em;
+  background: url(art/e/wheel/sun.webp?h=2abe6f7b5a) center / contain no-repeat; text-shadow: none; }
+html body #board .cell.dark.dnx .wn::before { background-image: url(art/e/wheel/moon.webp?h=45ff37d20a); }
+/* B7 the jackpot cell's mark: the red gem (the ♦ letter till v0.58), big and faint (docs/art-remaining.md B7), so it reads as
+   the cell's mark and not as a piece; a die put there covers it. It glints and drops as the letter did */
+html body .cell .glyph .jGem { display: block; width: 1.1em; height: 1.1em; background: url(art/e/wheel/gem.webp?h=43107f35e5) center / contain no-repeat;
+  filter: drop-shadow(0 .03em .05em rgba(0, 0, 0, .65)); }   /* v0.71.0 solid (was .62 see-through) */
+/* v0.71.0 the jackpot chip once the jackpot is won this round: dimmed and grey but solid (was .55 see-through, style.css) */
+html body .hChip.pot.gone { opacity: 1; filter: grayscale(.85) brightness(.62); }
+/* B8 the rim: ui.js wheelArt fits the picture to the bowl's rings (--rimArt, a moment after the start; the drawn bowl till then) */
+html.rimArt body #bowl { background: var(--rimArt) center / 100% 100% no-repeat; }
+html.rimArt body #bowl::before { display: none; }
+/* B10 the deflectors on the rim's dark band: the picture cropped to its box (34..222 x 5..251), its long side along the track */
+html body #bowl .dia { width: 2%; height: 3.4%; clip-path: none; background: url(art/wheel/deflector.webp?h=5c75abe3cd) 50% 50% / 136.2% 104.1% no-repeat; }
+/* B11 the hub: ui.js fits the picture round the spin button and turns it with the wheel; the drawn studs and disc go */
+html body #wheel.art .stud, html body #wheel.art .hub { display: none; }
+
+/* ---- v0.60 the wheel model (admin "룰렛은 입체적으로 … 전혀 반영안된거같아보이고" -> "실제 3D로 그림"). With body.w3d
+   (src/board3d.js, the board in depth and WebGL) src/wheel3d.js draws the bowl, the pocket floors, the raised frets and the
+   raised hub under the board, lit; the flat wheel's pictures and rims go. What tells the game stays on the board: the
+   numbers, the sun / moon, the warmth washes, the dice-count band, the gem, the tags; a pocket's state is a band round its
+   floor in the colours the rim had (v0.60-v0.77.0 a flat HTML band, .wrm; v0.77.1 painted by the model, see below). The
+   pocket under the running ball is lit by the model. */
+html body.w3d #board .wedge, html body.w3d #board .cell.ballOn .wedge { background: transparent !important; }
+html body.w3d #board .wf { background: transparent !important; filter: none !important; }
+html body.w3d #board .wf::before { display: none; }
+/* v0.71.0 (admin "룰렛에서 칸이나 다른 이펙트들이 반투명하게 보이는건 수정"): the pay warmth (.h1-.h4) and the day / night
+   wash were see-through films over the model's floors (its frets and floors showed through them); the model now paints the
+   floors those colours itself (src/wheel3d.js tintOf), so the films go */
+html body.w3d #board .wf::after, html body.w3d #board .cell.dnx .wf { background: none !important; }
+html body.w3d #board :is(.wjv, .wdv, .wfr) { display: none !important; }
+/* v0.72.0 (admin "주사위 베팅시 저 파란줄이 룰렛을 뚫고 나와 어색하게보여"): the dice-count band (.wcov) lay flat over the model
+   and ran over the raised hub on the far side; the model paints it on the floor by the hub now (src/wheel3d.js COVER) */
+html body.w3d #board .wcov { display: none !important; }
+html body.w3d #wheel { visibility: hidden; }
+html body.w3d #bowl { background: none !important; }
+html body.w3d #bowl::before, html body.w3d #bowl .dia { display: none; }
+/* v0.61 the board's own brown rim (style.css ringMode) ran round the model's lip as a thin wooden ring: gone (the box keeps its size) */
+html body.w3d.ringMode #board { border-color: transparent !important; box-shadow: none !important; }
+/* v0.77.1 (admin "잭팟칸의 노란테두리가 룰렛과 곂쳐보임"): the pocket's state band (.wrm: jackpot covered gold, two dice on it
+   red, picked and preview cyan, hovered white, hit green, a lower pay pink) was cut from the flat board's slice and laid over
+   the model, so it ran across the frets, the lip and the rim. The model paints it on the floor inside them now (src/wheel3d.js
+   RING, ui.js renderBoard), as v0.72.0 did the dice-count band; the HTML band is gone. The flat board (입체 판 off) never
+   had it */
+/* v0.87.12 (T-1210-16) on the board in depth the flat tail is gone (style.css): it lay on one plane at the track's height, so
+   as the ball dropped or hopped it floated off it as pale ovals (on the hub's rim too). board3d.js draws the ball's streak */
+
+/* ---- L3 the ball on the flat board (입체 판 off; ui.js fills it with art/ui/ball.webp?h=ef19e507fc): the picture has its own outline.
+   On the board in depth board3d.js draws the ball in layers, as before: about 15 px across at 1280 x 720 and already the
+   picture's look (ivory, ink line, a highlight); a flat picture would not stand in its slanted stack */
+html body #ballLayer .ball { stroke: none; }
+
+/* ---- v0.66.0 D3-4 (art/d3/coin, contract), every layout: the worn gold coin (D1) for the 🪙 by money (the meter, a die's
+   tag, the select chip, the spin's take: ui.js .wc and .mIc), the pawn ticket (D2) for the 📜 by the debt on the meter, the
+   steel-arched door (D3) at the contract's end, open in cold light once every round is stamped. The letter stays in the page
+   (it is aria-hidden) but is pushed out of its box, so only the picture shows */
+html body .wc, html body .mMoney .mIc, html body .mDebt .mIc { display: inline-block; width: 1.12em; height: 1.12em; overflow: hidden;
+  text-indent: 3em; white-space: nowrap; color: transparent; font-style: normal; vertical-align: -.18em;
+  background: url(art/e/room/chip_ic.webp?h=601edeb195) center / contain no-repeat; }   /* v0.78.0 style E coin and ticket (the end door retired).
+  v0.87.57 (T-1211-28b, docs/terms.md 1) the money is counted in chips: the small chip (A-1211-20) in place of the gold coin.
+  The coin die and the 동전 칸 keep the coin */
+html body .mDebt .mIc { background-image: url(art/e/dice/ticket.webp?h=a5b21836a5); }
+
+/* ---- v0.67.0 D3-5 (art/d3/icon), every layout. The cards' icons (C1-C10, ui.js ruleIc) fill the tile's <i> as the emoji
+   did; a face card's offer still shows its die */
+html body .riImg { display: block; width: 1.5em; height: 1.5em; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 .04em .05em rgba(0, 0, 0, .7)); }
+/* the top tools (I1-I5): 기록 · ⚙ · the sound · ? as pictures on their buttons. The letters stay for screen readers but take
+   no room (the buttons keep their own sizes, all set in px or frame units); :hover is named too, or the old hover colour's
+   shorthand would take the picture away. v0.68.0: a second layer under the icon, --tlb (the D3-6 base plate on the desktop
+   frame, nothing elsewhere) */
+html body #tools summary, html body #tools summary:hover, html body #soundBtn, html body #soundBtn:hover,
+html body #helpBtn, html body #helpBtn:hover, html body #helpBtn[aria-expanded="true"] {
+  padding: 0; font-size: 0; color: transparent; text-shadow: none; overflow: hidden;
+  background-image: url(art/e/ui/tool_settings.webp?h=4953317a27), var(--tlb, none); background-position: center; background-size: 80%, 100% 100%; background-repeat: no-repeat; }
+/* v0.78.0: ⚙ and the base plate are style E; 기록 · ? keep their D3 icons (the handoff retires 기록 and ? with the one-gear
+   settings window of proto/d3/ui/hud/plan.md 9, not built yet). v0.83.0 the sound is style E batch 4 (docs/art-e-handoff.md 8) */
+html body #logPop summary, html body #logPop summary:hover { background-image: url(art/d3/icon/tool_log.webp?h=8431be405a), var(--tlb, none); }
+html body #soundBtn, html body #soundBtn:hover { background-image: url(art/e/icon/tool_sound_on.webp?h=9626bc60c6), var(--tlb, none); }
+html body #soundBtn.off, html body #soundBtn.off:hover { background-image: url(art/e/icon/tool_sound_off.webp?h=2a3fb76d82), var(--tlb, none); }
+html body #helpBtn, html body #helpBtn:hover, html body #helpBtn[aria-expanded="true"] { background-image: url(art/d3/icon/tool_help.webp?h=849c22d382), var(--tlb, none); }
+/* I6 the logo's mark before the game's name (the narrow layout's title; the desktop frame has none). v0.82.1 style E batch 5
+   (docs/art-e-handoff.md 7): the rose lacquer wheel with a ruby in brass */
+html body .lgMark { font-size: 0; color: transparent; border-radius: 0; box-shadow: none;
+  background: url(art/e/icon/logo.webp?h=fc6775d75a) center / contain no-repeat; }
+/* E1-E3 the sinks' icons before their words: 다시 굴리기 (dice), 강화, the cards' 다시 굴리기 / 새 카드. v0.83.0 style E batch 4
+   (shop_upgrade is shop_up now) */
+html body .skIc { display: inline-block; flex: none; width: 1.45em; height: 1.45em; margin-right: .15em; vertical-align: -.38em;
+  background: url(art/e/icon/shop_reroll.webp?h=7976efe3f9) center / contain no-repeat; }
+html body .upFace .skIc { margin-right: 0; background-image: url(art/e/icon/shop_up.webp?h=62eff3cc82); }
+html body .rrCard .skIc { background-image: url(art/e/icon/shop_cards.webp?h=8904a102be); }
+html body #shop .dieCard .onR { display: none; }   /* v0.87.39 the cells plate: the desktop tray only (narrower: the .tr line) */
+
+@media (min-width: 1180px) {
+  /* ---- L4 the tray under the wheel (#stat, 146..494 x 314..398): the plank frame stands 4 units out at the top and the
+     sides and 2 at the foot (the frame's bottom), so its bars sit round the meter, the buttons and the dice, not over them */
+  html body #stat { border: 0 solid transparent; border-radius: 0; box-shadow: none;
+    border-image: url(art/e/ui/tray.webp?h=2e1b764d31) 53 fill / calc(8.5 * var(--u)) / calc(4 * var(--u)) calc(4 * var(--u)) calc(2 * var(--u)) stretch;
+    /* the pressed plates, out of sight, so they are loaded before the first press (else the button is bare for a moment;
+       a link preload warns in the console when nothing uses it at once) */
+    background: url(art/e/ui/button_down.webp?h=3dc64b6e04) no-repeat -9999px 0 / 1px 1px, url(art/e/ui/spin_down.webp?h=96e6a33420) no-repeat -9999px 0 / 1px 1px; }
+
+  /* ---- L5 the dice in the tray: a slot each, dark when on the wheel (.on). v0.78.0 the picked one's red frame (slot_chosen)
+     is retired: it is lifted, with four chalk corners (proto/d3/ui/hud/plan.md 3, "고름") */
+  html body #shop .card.dieCard { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+    border-image: url(art/e/ui/slot.webp?h=b2f23d7895) 39 fill / calc(6.3 * var(--u)) stretch; }
+  html body #shop .card.dieCard.sel { transform: translateY(calc(-3 * var(--u))); filter: drop-shadow(0 calc(3 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .6)); }
+  html body #shop .card.dieCard.sel::before { content: ""; position: absolute; inset: calc(1.2 * var(--u)); pointer-events: none; z-index: 3;   /* inside: the card clips */
+    --ck: #e9e9e4; --cl: calc(6 * var(--u)); --cw: calc(1.1 * var(--u));
+    background: linear-gradient(var(--ck) 0 0) left top / var(--cl) var(--cw) no-repeat, linear-gradient(var(--ck) 0 0) left top / var(--cw) var(--cl) no-repeat,
+      linear-gradient(var(--ck) 0 0) right top / var(--cl) var(--cw) no-repeat, linear-gradient(var(--ck) 0 0) right top / var(--cw) var(--cl) no-repeat,
+      linear-gradient(var(--ck) 0 0) left bottom / var(--cl) var(--cw) no-repeat, linear-gradient(var(--ck) 0 0) left bottom / var(--cw) var(--cl) no-repeat,
+      linear-gradient(var(--ck) 0 0) right bottom / var(--cl) var(--cw) no-repeat, linear-gradient(var(--ck) 0 0) right bottom / var(--cw) var(--cl) no-repeat; }
+  /* v0.87.39 (T-1211-17, admin 12-11 "이미 배치한 주사위와 배치 안 한 주사위의 구분을 더 눈에 확실하게") on the wheel (.on): bright
+     (was dimmed to .8 on the empty socket's dark plate with a 6 px cyan dot), the slot ringed in glowing teal (the picked one
+     has chalk corners instead), the cells it covers on a plate top left in its range chips' colours (ui.js onPlate; the
+     cube's top left is empty there). Not on and no room left (.wait): dimmer, the die grey, clearly darker than the ones on */
+  html body #shop .card.dieCard.on { opacity: 1; }
+  html body #shop .card.dieCard.on::after { left: calc(1.3 * var(--u)); top: calc(1.3 * var(--u)); right: calc(1.3 * var(--u)); bottom: calc(1.3 * var(--u));
+    width: auto; height: auto; z-index: 2; pointer-events: none; background: none; border: calc(1.1 * var(--u)) solid #5cf0dc; border-radius: calc(2.6 * var(--u));
+    box-shadow: 0 0 calc(3.2 * var(--u)) rgba(82, 230, 210, .95), inset 0 0 calc(3.2 * var(--u)) rgba(82, 230, 210, .5); }
+  html body #shop .dieCard .onR { display: block; position: absolute; left: calc(1.8 * var(--u)); top: calc(1.2 * var(--u)); z-index: 4; pointer-events: none;
+    padding: calc(.55 * var(--u)) calc(1.4 * var(--u)); border: calc(.6 * var(--u)) solid var(--rr, #52e6d2); border-radius: calc(3 * var(--u));
+    background: var(--rb, #10302c); color: var(--rp, #d8fff8); font-size: calc(6 * var(--u)); line-height: 1; white-space: nowrap;
+    box-shadow: 0 0 calc(1.6 * var(--u)) rgba(82, 230, 210, .8), 0 calc(.4 * var(--u)) calc(.8 * var(--u)) rgba(0, 0, 0, .6); }
+  html body #shop.dense2 .dieCard .onR { left: calc(1.4 * var(--u)); padding: calc(.45 * var(--u)) calc(1 * var(--u)); font-size: calc(5 * var(--u)); }
+  html body #shop .card.dieCard.on .k { visibility: hidden; }
+  html body #shop .card.dieCard.wait { opacity: .55; }
+  html body #shop .card.dieCard.wait .die.g { filter: grayscale(1) brightness(.55) drop-shadow(0 .05em .06em rgba(0, 0, 0, .6)); }
+  html body #shop .card.dieCard:hover:not(:disabled) { filter: brightness(1.12); }
+  /* 리라's turned die: its violet ring over the picture (an inset shadow would sit under it) */
+  html body #shop .card.dieCard.flipped { outline: calc(.8 * var(--u)) solid rgba(168, 116, 255, .85); outline-offset: calc(-3.2 * var(--u)); }
+  /* the tag hangs inside the slot's side bars, a little over its foot bar */
+  html body #shop .dieCard .c { left: calc(3.5 * var(--u)); right: calc(3.5 * var(--u)); bottom: calc(3 * var(--u)); background: none; }
+
+  /* ---- L6 the red tag under a tray die (당첨시 🪙): one red plate, the word and the money on it */
+  /* v0.78.0 style E pay_tag (was tag_red); its rim 2.4 -> 3.9 units, so its ink line reads at 18 px tall */
+  html body .wTag { border: 0 solid transparent; border-radius: 0; box-shadow: none;
+    border-image: url(art/e/ui/pay_tag.webp?h=6f144ca3ed) 16 fill / calc(3.9 * var(--u)) stretch; }
+  html body .wTag i, html body .wTag b { background: none; }
+  html body .wTag i { color: #ffe9e0; }
+  html body .wTag b { color: #ffe27a; text-shadow: 0 1px 0 #3a0710, 0 0 2px #3a0710; }
+  html body #shop.dense .dieCard .wTag, html body #shop.dense2 .dieCard .wTag { border-radius: 0; }
+
+  /* ---- L7 the brass tag with a wheel cell's money: dark figures on brass (the cyan / red of a die in hand, darkened) */
+  /* v0.83.0 style E batch 4 (handoff 8): corner 16, rim 5 px (the old 1.6 units showed the ink line only); brass under the
+     nine pieces' seams, 3 px in */
+  html body #board .cell .cMoney { border: 0 solid transparent; border-radius: 0; box-shadow: none;
+    background: linear-gradient(#b07332, #b07332) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+    border-image: url(art/e/ui/tag_brass.webp?h=ebe5ee886b) 16 fill / 5px stretch; color: #2a1606; text-shadow: 0 1px 0 rgba(255, 236, 190, .45); }
+  html body #board .cell.vup .cMoney { color: #04536f; }
+  html body #board .cell.vdn .cMoney { color: #8e0f1f; }
+
+  /* ---- L8 the counters: money and debt on the meter, the jackpot and the hit chance on the hub. The debt's ok / short
+     colour stays on its number (and a soft glow); a won jackpot keeps its gold flash */
+  /* v0.78.0 style E plate (counter and pill joined into one) */
+  html body .mMoney, html body .mDebt { border: 0 solid transparent; border-radius: 0; background: none;
+    border-image: url(art/e/ui/plate.webp?h=d1838160e5) 16 fill / calc(3 * var(--u)) stretch; }
+  html body #meter.ok .mDebt, html body #meter.warn .mDebt { background: none; }
+  html body #meter.warn .mDebt { box-shadow: 0 0 calc(2 * var(--u)) rgba(232, 106, 106, .45); }
+  html body #meter.ok .mDebt { box-shadow: 0 0 calc(2 * var(--u)) rgba(95, 211, 138, .45); }
+  html body .hChip.pot, html body .hChip.hit { border: 0 solid transparent; border-radius: 0; background: none;
+    border-image: url(art/e/ui/plate.webp?h=d1838160e5) 16 fill / 1.3cqw stretch; }
+  html body .hChip.pot.got { border: 1px solid #fff1b8; border-image: none; background: #ffc400; }
+
+  /* ---- L9 the debt bar: the steel track's groove is its content box (14 / 64 of its height top and foot, 34 / 64 at the
+     ends), so the fill's width (ui.js, % of the bar) runs inside the groove; the words lie over the whole bar */
+  html body .mBar { --bh: calc(13 * var(--u)); overflow: visible; border-radius: 0; background: none; box-shadow: none;
+    border-style: solid; border-color: transparent; border-width: calc(var(--bh) * 14 / 64) calc(var(--bh) * 34 / 64);
+    border-image: url(art/e/board/gauge_track.webp?h=3a4e8255e4) 20 36 fill / calc(var(--bh) / 2) calc(var(--bh) * 36 / 40) stretch; }   /* v0.78.0 the chalk board's gauge (512 x 40) */
+  html body .mBar > i { border: 0 solid transparent; border-radius: 0; background: none;
+    border-image: url(art/e/board/gauge_fill.webp?h=575047c416) 20 36 fill / calc(var(--bh) * 36 / 64 / 2) calc(var(--bh) * 36 / 64 * 36 / 40) stretch; }
+  html body #meter.ok .mBar > i { background: none; filter: hue-rotate(80deg) saturate(1.1); }
+  html body .mBar > span { position: absolute; top: calc(var(--bh) * -14 / 64); bottom: calc(var(--bh) * -14 / 64); left: calc(var(--bh) * -34 / 64); right: calc(var(--bh) * -34 / 64);
+    line-height: var(--bh); }
+
+  /* ---- L11 the small buttons: 빼기 · 뒤집기 · 모두 빼기, 다시 굴리기 · 강화, a card's 고르기 and the card reroll.
+     Pressed: the darker plate; can't: the grey plate (no more fading) */
+  /* v0.84.1 (docs/ui-audit-e.md U6 / G7) the end boxes' '같은 판 다시' (.againBtn) wears the same plate */
+  html body #lvBlock .lvBtn, html body #sinkBlock .skBtn, html body #ovBox .rrCard, html body #ovBox .augc .aPick, html body #ovBox .againBtn {
+    border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; color: #2a1418; text-shadow: none;   /* v0.78.0 dark words on the cream paper */
+    border-image: url(art/e/ui/button.webp?h=d20664c6bd) 42 fill / calc(6 * var(--u)) stretch; }
+  html body #ovBox .rrCard, html body #ovBox .augc .aPick, html body #ovBox .againBtn { border-image-width: 12px; }
+  html body #lvBlock .lvBtn:hover:not(:disabled), html body #sinkBlock .skBtn:hover:not(:disabled), html body #ovBox .rrCard:hover:not(:disabled),
+    html body #ovBox .augc:hover:not(:disabled) .aPick, html body #ovBox .augc.armed .aPick, html body #ovBox .againBtn:hover:not(:disabled) { background: none; filter: brightness(1.15); }
+  html body #lvBlock .lvBtn:active:not(:disabled), html body #sinkBlock .skBtn:active:not(:disabled), html body #ovBox .rrCard:active:not(:disabled),
+    html body #ovBox .augc:active:not(:disabled) .aPick, html body #ovBox .againBtn:active:not(:disabled) { border-image-source: url(art/e/ui/button_down.webp?h=3dc64b6e04); filter: none; }
+  html body #lvBlock .lvBtn:disabled, html body #sinkBlock .skBtn:disabled, html body #ovBox .rrCard:disabled, html body #ovBox .augc:disabled .aPick {
+    border-image-source: url(art/e/ui/button_off.webp?h=4e913c047f); opacity: 1; color: #5a4c46; text-shadow: none; }
+  html body #ovBox .augc .aPick { opacity: 1; }
+  html body #sinkBlock .skBtn .cost, html body #ovBox .rrCard .cost { color: #7a4a06; }
+
+  /* ---- L13 the spin button in the hub: the steel ring and black glass dome with its red neon ring (D3; squashed with the hub
+     on the tilted board), pressed and can't-spin pictures; the words get a dark edge on the glass */
+  html body #wheelWrap > #spinRow > #spinBtn { background: url(art/e/ui/spin.webp?h=9b555fb874) center / 100% 100% no-repeat; box-shadow: none; color: #fff4f2;
+    text-shadow: 0 1px 2px #07060a, 0 0 3px #07060a; }
+  html body #wheelWrap > #spinRow > #spinBtn:hover:not(:disabled) { background: url(art/e/ui/spin.webp?h=9b555fb874) center / 100% 100% no-repeat; filter: brightness(1.1); }
+  html body #wheelWrap > #spinRow > #spinBtn:active:not(:disabled) { background: url(art/e/ui/spin_down.webp?h=96e6a33420) center / 100% 100% no-repeat; box-shadow: none; filter: none; }
+  html body #wheelWrap > #spinRow > #spinBtn.no, html body #wheelWrap > #spinRow > #spinBtn.no:hover:not(:disabled),
+    html body #wheelWrap > #spinRow > #spinBtn.no:active:not(:disabled) { background: url(art/e/ui/spin_off.webp?h=6c8ace5240) center / 100% 100% no-repeat; box-shadow: none; color: #f4f1ea;
+    text-shadow: 0 1px 2px #1d1f1c, 0 0 3px #1d1f1c; filter: none; }
+  /* the spin's result (the number and +money) now lies over the button's brass ring: a dark edge round its words */
+  html body #wheelWrap > #result :is(.big, .winNum, .bad, .ckNum) { text-shadow: .07em .07em 0 #140b04, -.07em -.07em 0 #140b04, .07em -.07em 0 #140b04, -.07em .07em 0 #140b04,
+    0 0 .22em rgba(10, 5, 2, .9); }
+
+  /* ---- v0.66.0-v0.77 the contract strip (#rounds: scroll, paper cells, seals, the end door) and D6-D8 the candles: v0.78.0
+     retired (handoff 4). The rounds are the chalk board's round row and the spins its ivory ball rack (below); the narrow
+     layout keeps #rounds in its code-drawn look */
+
+  /* ---- K1-K12 Odel's shelf (a54.css #headShelf): the black lacquer plank on iron brackets (1024 x 96: its board the top 38 px,
+     6 units thick as before; corners 125 x 48, stretched sideways); the glass jar drawn over the head in it, a faint glass glow
+     inside, the steel lid (as wide as the jar, on its 151 px mouth); the cloth and paper bundles; the paper number tags; the
+     heads are the silhouettes (ui.js renderShelf: the player's own glowing in their colour, past customers a / b) */
+  html body #headShelf .hsStand, html body.b3d #headShelf .hsStand { bottom: calc(-9.2 * var(--u)); height: calc(15.2 * var(--u)); border-radius: 0; background: none; box-shadow: none;
+    border: 0 solid transparent; border-image: url(art/d3/shelf/plank.webp?h=9e194838a0) 48 125 fill / calc(7.6 * var(--u)) calc(19.8 * var(--u)) stretch; }
+  /* v0.78.0 the jars, the heads' silhouettes, the bundles and the tags retired (handoff 4): the plank stays, Odel's mask
+     display stands on its left (below) */
+  /* v0.79.0 style E (handoff 3-1): the plank is plank_b (dark wood, a brass band, iron brackets; 1024 x 96 drawn 15.2 units
+     tall as before: its ends 100 px with the brackets, the middle stretched sideways only). plank_a (red wood) would lay red
+     across the whole width (R4: red only as an accent) */
+  html body #headShelf .hsStand, html body.b3d #headShelf .hsStand {
+    border-image: url(art/e/room/plank_b.webp?h=e6d06d8d35) 0 100 fill / 0 calc(15.83 * var(--u)) stretch; }
+
+  /* ==== v0.68.0 D3-6 (art/d3/ui, the rest of the UI; corners as docs/art-gen-log.md "D3-6"). The boxes keep their px sizes
+     (style.css), so their plates' corners are in px; the frame's own things in frame units */
+  /* L24 the top tools' base plate under each D3-5 icon (the --tlb layer above); the old border and hover colour go */
+  html body #tools summary, html body #tools summary:hover, html body #soundBtn, html body #soundBtn:hover,
+    html body #helpBtn, html body #helpBtn:hover, html body #helpBtn[aria-expanded="true"] {
+    --tlb: url(art/e/ui/tool_base.webp?h=a5d5ebd529); border-color: transparent; border-radius: 0; background-color: transparent; box-shadow: none; }
+  html body #tools summary:hover, html body #soundBtn:hover, html body #helpBtn:hover { filter: brightness(1.18); }
+  html body #tools details[open] > summary, html body #helpBtn[aria-expanded="true"] { border-color: transparent; filter: drop-shadow(0 0 calc(2 * var(--u)) rgba(255, 70, 80, .85)); }
+
+  /* L22 the held cards' tiles (top left, and the card window's): the black slot with steel corners, the ability's its own */
+  html body #augStrip .sTile.aug, html body .augIc { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+    border-image: url(art/e/ui/slot_card.webp?h=a74e8fa5c0) 33 fill / calc(4.6 * var(--u)) stretch; }   /* v0.78.0 style E (the ability's own slot retired) */
+  html body .augIc { border-image-width: 12px; }
+  html body .augIc.next { border-image: none; border: 1px dashed #5d5640; }
+
+  /* L10 the sockets left of the tray (주사위 0/3): a dark round socket each; a placed die keeps its own face, sat in it */
+  html body .pipRow > i.sock, html body .pipRow > i.sock.on { border: 0; border-radius: 0; box-shadow: none;
+    background: url(art/e/ui/die_socket.webp?h=1a604f76dc) center / 100% 100% no-repeat; }
+  html body .pipRow > i.sock > .die { width: 76%; height: 76%; margin: 12%; }
+
+  /* L14 the hit chance on the hub: the black pill (corners 64 x 31 of 256 x 64: the whole height at each end); the spins
+     left under the spin button's number: a red glass dot each, black once spent */
+  /* v0.78.0 the hit chance on the hub on the same plate as the jackpot (pill retired); the spins left under the spin button's
+     number: a small ivory ball each (ball_icon), greyed once spent */
+  html body .hChip.hit { border-image: url(art/e/ui/plate.webp?h=d1838160e5) 16 fill / 1.3cqw stretch; }
+  html body #wheelWrap > #spinRow .spinPips i, html body #wheelWrap > #spinRow .spinPips.big i { border-radius: 0; box-shadow: none;
+    background: url(art/e/dice/ball_icon.webp?h=419593acc6) center / 100% 100% no-repeat; opacity: .32; filter: grayscale(1) brightness(.6); }
+  html body #wheelWrap > #spinRow .spinPips i.on, html body #wheelWrap > #spinRow .spinPips.big i.on { box-shadow: none; opacity: 1;
+    background: url(art/e/dice/ball_icon.webp?h=419593acc6) center / 100% 100% no-repeat; filter: drop-shadow(0 0 .5cqw rgba(255, 248, 220, .6)); }
+
+  /* L25 the speech: v0.87.30 (T-1211-13) the style E bubble is drawn by src/bubble.js as one SVG path with its tail
+     (bubble.css); the box itself has no paper, ink or tail of its own, only the shadow under the drawing */
+  html body .talk { border: 0 solid transparent; box-shadow: none; color: #2a2427; background: none; border-image: none;
+    filter: drop-shadow(0 calc(1 * var(--u)) calc(1.5 * var(--u)) rgba(0, 0, 0, .55)); }
+  html body .talk .tLine { color: #2a2427; text-shadow: none; }
+  #setForm input[type=range] { width: 100%; accent-color: #c9394a; }
+  html body.b3d #headShelf .mk .tag.pair { min-width: calc(35 * var(--p)); }
+  /* v0.87.0: let the approved dialogue wrap by words rather than whole sentence boxes. */
+  html body #npcSay .sen:not(#_), html body #mySay .sen:not(#_) { display: contents; }
+
+  /* L26 the names at the stands' feet: v0.78.0 the brush band (512 x 96, its ends 64 wide, stretched sideways only), 18 px */
+  html body .port .pName b { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; padding-inline: calc(8 * var(--u)); color: #f6e8c4;
+    border-image: url(art/e/ui/brush_band.webp?h=ebaf966f7d) 0 64 fill / 0 18px stretch; }
+
+  /* L27 v0.78.0 the toast and the hover tips on one paper slip (256 x 96, corner 28 / 8 px), dark words */
+  html body #toast { border: 0 solid transparent; border-radius: 0; background: none; color: #2a1418; text-shadow: none;
+    border-image: url(art/e/ui/paper_slip.webp?h=159f441228) 28 fill / 8px stretch; }
+  html body #toast * { text-shadow: none; }
+  html body #tip { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; color: #4a4346;
+    border-image: url(art/e/ui/paper_slip.webp?h=159f441228) 28 fill / 8px stretch; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .55)); }
+  html body #tip b { color: #1e1a1c; }
+
+  /* L15 the boxes (round end, cards, game over, goal, characters, settings, help, the log): v0.78.0 style E window (its wide
+     brass band a step darker; corner 107 of 512) */
+  html body #ovBox, html body .popBody, html body #helpPop { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+    border-image: url(art/e/ui/window.webp?h=a3114072cd) 107 fill / 38px stretch; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .7)); }
+  /* v0.84.1 (docs/ui-audit-e.md U8 / D3) the help's words inside the window's brass band (they ran onto it, the last line 18px
+     from the edge) */
+  html body #helpPop { padding: 30px 34px 32px; }
+  html body #sideDrawer { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+    border-image: url(art/e/ui/window.webp?h=a3114072cd) 107 fill / 30px stretch; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .7)); }
+  html body #sideDrawer .panel { border-color: transparent; background: none; box-shadow: none; }
+  html body #ovBox { padding: 18px 26px 20px; }
+  html body .popBody { padding: 18px 20px; }
+  html body .pop.drawer .popBody { padding: 22px 24px 28px; }
+  /* v0.84.1 (docs/ui-audit-e.md U8 / D4) the log opens left of the chalk slate (it hung from its button's right edge, over the
+     debt and the money); 105 units = from the button's right edge past the slate's left edge */
+  html body #logPop .popBody { right: calc(105 * var(--u)); }
+  /* L16 the box's title: v0.78.0 on the brush band (the ribbon retired), its ends 32 px */
+  html body #ovBox h2 { width: fit-content; max-width: 100%; box-sizing: border-box; margin-inline: auto; padding: 8px 46px 10px; color: #f6e8c4;
+    border: 0 solid transparent; border-image: url(art/e/ui/brush_band.webp?h=ebaf966f7d) 0 64 fill / 0 32px stretch; }
+  /* v0.83.0 style E batch 4 (docs/art-e-handoff.md 8): the panels below are art/e/ui. A scale that is not whole pixels lets a
+     thin dark line show between the nine pieces, so each has a backing in its own colours inside its ink (--bkP: the paper,
+     4 px in; the big button brass 3 px + paper 10 px; the shop counter's wood 4 px) */
+  html body { --bkP: linear-gradient(#f9cda0, #f9cda0) center / calc(100% - 8px) calc(100% - 8px) no-repeat; }
+  /* L12 the big buttons: 카드 고르기 ▶ · 새 게임 · 이 설정으로 새 게임 (corner 53 of 512 x 128, 22 px); pressed, can't. Dark letters */
+  html body #ovGo, html body #ovGo:hover:not(:disabled), html body #s_go, html body #s_go:hover:not(:disabled) {
+    border: 0 solid transparent; border-radius: 0; box-shadow: none; color: #2a1418; text-shadow: none;
+    background: linear-gradient(#f9cda0, #f9cda0) center / calc(100% - 20px) calc(100% - 20px) no-repeat,
+      linear-gradient(#a56122, #a56122) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+    border-image: url(art/e/ui/big_button.webp?h=b0e52534eb) 53 fill / 22px stretch; }
+  html body #s_go { grid-column: 1 / -1; justify-self: center; min-width: 210px; padding: 12px 28px; white-space: nowrap; }   /* wide enough for its ends */
+  html body #ovGo:hover:not(:disabled), html body #s_go:hover:not(:disabled) { filter: brightness(1.15); }
+  html body #ovGo:active:not(:disabled), html body #s_go:active:not(:disabled) { border-image-source: url(art/e/ui/big_button_down.webp?h=7fa63add30); filter: none; }
+  html body #ovGo:disabled, html body #s_go:disabled { border-image-source: url(art/e/ui/big_button_off.webp?h=a05c1dbee7); color: #5a4c46; text-shadow: none; }
+  /* L17 the round end's four sums: pale cells (corner 71), the money left in the gold-rimmed one; dark figures */
+  html body #ovBox .eqT { border: 0 solid transparent; border-radius: 0; background: var(--bkP); box-shadow: none;
+    border-image: url(art/e/ui/settle_cell.webp?h=d6fa4fef3d) 71 fill / 24px stretch; }
+  html body #ovBox .eqT.after { border-image-source: url(art/e/ui/settle_cell_hi.webp?h=ae1c4b5717); }
+  html body #ovBox .eqT b { color: #2e292d; text-shadow: none; }
+  html body #ovBox .eqT small { color: #5f585b; }
+  html body #ovBox .eqT.good b { color: #1f6a3a; }
+  html body #ovBox .eqT.gold b, html body #ovBox .eqT.after b { color: #6b4708; }
+  html body #ovBox .eqT.bad b { color: #a3192b; }
+  /* L18 its rows (이번 라운드 · 라운드 N): the pale strip each (corner 30 of 1024 x 64, 20 px) */
+  html body #ovBox .ovRows { border: 0; border-radius: 0; background: none; display: grid; gap: 4px; }
+  html body #ovBox .ovRow { border: 0 solid transparent; border-radius: 0; background: var(--bkP); color: #2e292d;
+    border-image: url(art/e/ui/settle_row.webp?h=30670f901a) 30 fill / 20px stretch; }
+  html body #ovBox .ovRow .k { color: #5f585b; }
+  html body #ovBox .ovRow .v b { color: #1e1a1c; }
+  /* L19 the offered cards' frames by tier (512 x 768, corner 127, 34 px): the tier is the frame only (1 bare paper, 2 brass
+     corners, 3 brass corners and a red line); paper, so the name and the line are dark. L20 the icon's round plate: the grey
+     picture times --kc, one warm colour for every tier now (ui.js CARD_KC). v0.83.0 the "+N칸" plate (plus_tag · plus_cell)
+     is retired: .aPen went */
+  html body #ovBox .augc, html body #ovBox .augc:hover:not(:disabled), html body #ovBox .augc:focus-visible, html body #ovBox .augc.armed {
+    border: 0 solid transparent; border-radius: 0; background: var(--bkP); border-image: url(art/e/ui/card_t1.webp?h=cb1241d3d7) 127 fill / 34px stretch; }
+  html body #ovBox .augc.t2, html body #ovBox .augc.t2:hover:not(:disabled), html body #ovBox .augc.t2.armed { border-image-source: url(art/e/ui/card_t2.webp?h=74b4d3c2f6); }
+  html body #ovBox .augc.t3, html body #ovBox .augc.t3:hover:not(:disabled), html body #ovBox .augc.t3.armed { border-image-source: url(art/e/ui/card_t3.webp?h=59bb1666cf); }
+  html body #ovBox .augc > b { color: #2a1418; text-shadow: none; }
+  html body #ovBox .augc .tx { color: #5a4038; text-shadow: none; }
+  html body #ovBox .augc .aIc { border: 0; box-shadow: none; background: url(art/e/ui/icon_plate.webp?h=ffc0b86321) center / 100% 100% no-repeat, var(--kc, #d2ae86);
+    background-blend-mode: multiply; }
+  /* v0.69.0 the end boxes' three big tiles (game over, goal) on the settle box's pale cells, the gold one rimmed */
+  html body #ovBox .ovStat { border: 0 solid transparent; border-radius: 0; background: var(--bkP); box-shadow: none;
+    border-image: url(art/e/ui/settle_cell.webp?h=d6fa4fef3d) 71 fill / 24px stretch; }
+  html body #ovBox .ovStat.gold { border-image-source: url(art/e/ui/settle_cell_hi.webp?h=ae1c4b5717); }
+  html body #ovBox .ovStat b { color: #2e292d; text-shadow: none; }
+  html body #ovBox .ovStat small { color: #5f585b; }
+  html body #ovBox .ovStat.gold b { color: #6b4708; }
+  html body #ovBox .ovStat.good b { color: #1f6a3a; }
+  html body #ovBox .ovStat.bad b { color: #a3192b; }
+}
+
+/* ---- v0.69.0 D3-7 (the image session's art/d3/fx, art/d3/icon, art/d3/table): the end boxes, the stage and the side
+   scrolls, in every layout (the side scrolls only show on a wide desktop anyway) */
+/* F3-F7 (+ D2) the settle and end boxes' icons (ui.js boxIc) and the card chip on the rail */
+html body .bxImg { display: block; width: 1.35em; height: 1.35em; margin: 0 auto; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, .5)) drop-shadow(0 .04em .05em rgba(0, 0, 0, .6)); }   /* the faint light rim keeps the black bag readable on the dark tiles of the narrow layout */
+html body .eqT > i, html body .ovStat > i { display: block; margin-bottom: 2px; }
+html body .ovRow .nxAr { font-size: 1.15em; line-height: 1; color: #c9394a; }
+/* F1 F2 the crest: the chained pawn ticket (game over), the torn ticket with the open lock and the key (goal), no coin behind */
+html body .ovCrest { width: 128px; height: 128px; margin: 2px auto 2px; }
+html body .ovCrest span, html body .ovCrest.win span, html body .ovCrest.lose span { width: 100%; height: 100%; border-radius: 0; background: none; box-shadow: none; transform: none; }
+html body .ovCrest .crImg { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .65)); }
+html body .ovCrest.win::before { inset: -22px; background: repeating-conic-gradient(rgba(255, 80, 90, .3) 0 8deg, transparent 8deg 22deg); }
+html body #ovBox.enter .ovCrest.lose span { animation: crestLock .9s ease-out .05s backwards; }
+@keyframes crestLock { 0% { transform: translateY(-30px) scale(1.3); opacity: 0; } 40% { transform: none; opacity: 1; } 55% { transform: rotate(-5deg); } 70% { transform: rotate(4deg); } 85% { transform: rotate(-2deg); } 100% { transform: none; } }
+@media (max-width: 760px) { html body .ovCrest { width: 88px; height: 88px; } }
+/* v0.81.0 style E batch 3 (handoff 6) no crest: the end boxes' title on a blank plate. Paid (goal): cream paper, a dry red brush
+   frame, the letters dark #2a1418. Lost (game over): scorched brown paper, the frame broken, the letters cream. The plate's
+   ragged edges and frame are kept (slices 64 / 110 of 512 x 256), its middle stretched to the title */
+html body #ovBox h2.endPlate { padding: 18px 60px 20px; margin-bottom: 14px; border: 0 solid transparent; text-shadow: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .6));
+  border-image: url(art/e/fx/end_paid.webp?h=2130a0ab66) 64 110 fill / 22px 38px stretch; }
+html body #ovBox h2.endPlate.paid, html body #ovBox h2.endPlate.paid .ovKick { color: #2a1418; }
+html body #ovBox h2.endPlate.lost { border-image-source: url(art/e/fx/end_lost.webp?h=7d4a21a4dd); }
+html body #ovBox h2.endPlate.lost, html body #ovBox h2.endPlate.lost .ovKick { color: #f6e8c4; text-shadow: 0 1px 0 rgba(0, 0, 0, .5); }
+html body #ovBox h2.endPlate .ovKick { opacity: .85; }
+/* v0.82.0 (T-1210-05, proto/d3/fx/flipbook/plan.md 2: tiers are not told by colour; no rainbow) the win count and the glow round
+   the wheel in E gold, stronger with the tier; tier 4 the red neon, steady (no hue cycling) */
+html body #result .winNum.t1 { color: #f6e8c4; }
+html body #result .winNum.t2 { color: #f2d79a; }
+html body #result .winNum.t3 { color: #f2c66d; }
+html body #result .winNum.t4 { color: #ffe6b0; animation: none; }
+html body #result .winNum.t4.bump { animation: bump .22s ease-out; }
+html body #wheelWrap.heat2::before { box-shadow: 0 0 44px 14px rgba(217, 173, 85, .55), inset 0 0 34px rgba(217, 173, 85, .28); }
+html body #wheelWrap.heat3::before { box-shadow: 0 0 56px 18px rgba(242, 198, 109, .65), inset 0 0 40px rgba(242, 198, 109, .32); }
+html body #wheelWrap.heat4::before { box-shadow: 0 0 70px 24px rgba(255, 43, 61, .6), inset 0 0 48px rgba(255, 43, 61, .3); animation: none; }
+html body #board.heat2 > #bowl { box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 30px 10px rgba(217, 173, 85, .5); }
+html body #board.heat3 > #bowl { box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 40px 14px rgba(242, 198, 109, .55); }
+html body #board.heat4 > #bowl { box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 50px 18px rgba(255, 43, 61, .5); }
+/* the jackpot's gem broken (ui.js gemGone, 2.6 s): an empty dark socket where it sat */
+html body.gemGone .cell .glyph .jGem { background: radial-gradient(circle, rgba(14, 13, 18, .92) 0 46%, rgba(14, 13, 18, 0) 62%); }
+/* v0.87.43 (T-1211-19, A-1211-10 B, admin "B") the ruby lies in the pocket's own picture now (wheel3d.js tile_jack): the upright
+   badge stays only as the place the break starts from (ui.js jackGem), unseen. Round the ruby a soft red light breathes on
+   the floor (ui.js jkGlowAt, first in the jackpot's cell); it goes out while the gem is broken */
+html body .cell .glyph .jGem { visibility: hidden; }
+html body #board .cell > .jkGlow { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; transform: translate(-50%, -50%);
+  pointer-events: none; z-index: 0; mix-blend-mode: screen; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 70, 84, .95), rgba(255, 40, 60, .45) 45%, rgba(255, 30, 50, 0) 100%);
+  animation: jkBreath 3.4s ease-in-out infinite alternate; }
+@keyframes jkBreath { from { opacity: .26; } to { opacity: .6; } }
+html body.gemGone #board .cell > .jkGlow { display: none; }
+@media (prefers-reduced-motion: reduce) { html body #board .cell > .jkGlow { animation: none; opacity: .43; } }
+/* (v0.87.44 T-1211-23 the march, the step seals and the cut-in band are gone from the show: their pictures' rules went too;
+   v0.87.48 T-1211-25 so did the corner fans' hub and medal: the fan behind the wheel is stage.css #stFan) */
+/* G8 the side scrolls: the top roller, the paper (rollers and side margins cut off: 42 21 36 21 of 256 x 1024) that grows with
+   the result, the bottom roller; the old rod, knobs and cloth colours go; dark ink on the paper. G9 the dice-and-diamond
+   ornament under it in place of the faint ⚄ / ♦ (the right one mirrored, so its red rim faces the board on both sides) */
+/* v0.78.0 the scroll picture retired (handoff 4): the side scrolls are style.css's drawn cloth again; the ornament stays */
+html body .deco .dGlyph { left: 19px; right: auto; top: 640px; width: 120px; height: 120px; font-size: 0; color: transparent; opacity: .5;
+  background: url(art/d3/table/ornament.webp?h=b59b157eab) center / contain no-repeat; }
+html body .deco.r .dGlyph { transform: scaleX(-1); }
+
+/* ---- v0.75 the dice bag (docs/deckbuild-plan.md step 1; ui.js kindCls · bagButton · openBag · deckRow).
+   No new art yet: a kind tints the die art, a small mark tells it apart without colour. v0.76.1 (admin) no face strip or
+   face grid anywhere: the tray shows the die and its rolled face; the zoom, the bag window and the service card the name and
+   one short effect line (ui.js dieWords) */
+/* v0.78.0 the kinds are drawn (the top of this file), so their code tint (--kf) and letter marks (.kdM) went */
+html body .die[class*="kd-"], html body #shop .dieCard .die.g[class*="kd-"] { filter: drop-shadow(0 .05em .06em rgba(0, 0, 0, .6)); }
+/* the tray card: the die and the money band */
+html body #shop .dieCard { position: relative; }
+/* the bag button: v0.78.0 the leather pouch (art/e/dice/pouch) on the paper button, and how many dice the bag holds */
+html body #shop .bagBtn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 0;
+  padding: 2px; border: 0 solid transparent; border-radius: 0; background: none; color: #2a1418; cursor: pointer;
+  border-image: url(art/e/ui/button.webp?h=d20664c6bd) 42 fill / 10px stretch; }
+html body #shop .bagBtn:hover { filter: brightness(1.12); }
+html body #shop .bagBtn.open { border-image-source: url(art/e/ui/button_down.webp?h=3dc64b6e04); filter: drop-shadow(0 0 6px rgba(255, 226, 122, .55)); }
+html body .pouch { display: block; flex: none; width: 26px; height: 26px; background: url(art/e/dice/pouch.webp?h=3abc0c07d8) center / contain no-repeat; }
+html body .bagBtn .bagN { font-size: 13px; line-height: 1; color: #2a1418; }
+/* ---- v0.75.1 the kind's sign (ui.js fxHtml): jackpot = ♦ ×1.3, fixed = a lock; its one-word name */
+html body .fx { display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+html body .fxJk { gap: .08em; font-size: 1.15em; color: #ffd36a; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+html body .fxJk b { color: #ff4d5e; font-size: 1.25em; }
+html body .fxLk .lock { width: 1.7em; height: 1.7em; fill: #c9ccd4; }
+html body .fxLk .lock .sh { fill: none; stroke: #c9ccd4; stroke-width: 2.4; }
+html body .fxLk .lock .kh { fill: #2a2a30; stroke: #2a2a30; stroke-width: 1.6; stroke-linecap: round; }
+html body .zN { line-height: 1; color: var(--zc, #f4ecd8); text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .8); white-space: nowrap; }
+/* the name and the effect line (ui.js dieWords): the name in the kind's colour, the effect, what a face card changed */
+html body .dwHd { display: flex; align-items: center; gap: .4em; }
+html body .dwFx { line-height: 1.2; color: #efe2c6; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+html body .dwMod { line-height: 1.2; color: #ffe27a; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+/* the die zoom (ui.js showZoom): over the tray row, the die big (its rolled face), then the name and the effect line */
+html body #dieZoom { position: fixed; z-index: 75; display: flex; align-items: center; gap: 16px; padding: 14px 22px 14px 18px; pointer-events: none;
+  border: 0 solid transparent; border-image: url(art/e/ui/window.webp?h=a3114072cd) 107 fill / 22px stretch; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .75)); font-size: 16px; }
+html body.comicOn #dieZoom { display: none; }   /* v0.87.60 not over the opening comic (ui.js i3comic) */
+html body #dieZoom .zBig .die { display: block; font-size: 72px; }
+html body #dieZoom .zTx { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+html body #dieZoom .zN { font-size: 20px; }
+html body #dieZoom .dwFx { font-size: 17px; }
+html body #dieZoom .dwMod { font-size: 15px; }
+/* the bag window (ui.js openBag · renderBagWin): one big cell per place, on the boxes' black window; sized in em, so it
+   scales with the screen (16px at 1280 x 720) */
+html body #bagVeil { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .62); backdrop-filter: blur(2px); }
+html body #bagWin { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); box-sizing: border-box; width: max-content;
+  max-width: calc(100vw - 12px); max-height: calc(100dvh - 12px); overflow: auto; padding: 2em 2.6em 2.6em; font-size: clamp(8px, min(1.25vw, 2.3dvh), 18px);
+  border: 0 solid transparent; border-image: url(art/e/ui/window.webp?h=a3114072cd) 107 fill / 2.4em stretch; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .7)); color: #f6e8c4; }
+html body #bagWin .bwTop { position: relative; display: flex; align-items: center; justify-content: center; gap: 1.6em; min-height: 3em; margin-bottom: 1em; padding: 0 3em; }
+html body #bagWin .bwCnt { display: flex; align-items: center; gap: .3em; font-size: 1.6em; line-height: 1; color: #d39a5c; }
+html body #bagWin .bwCnt .pouch { width: 1.3em; height: 1.3em; }
+html body #bagWin .bwCnt b { color: #f6e8c4; }
+html body #bagWin .bwCnt i { margin-left: -.3em; font-style: normal; color: #a89a86; }   /* v0.84.1 (U10 / D8) '6/7' as one count, no flex gap */
+html body #bagWin .bwX { position: absolute; right: 0; top: 0; width: 2.2em; height: 2.2em; padding: 0; border: 1px solid #6b5233; border-radius: .4em;
+  background: linear-gradient(180deg, #2b2219, #18130e); color: #e8c48a; font: 1.1em/1 var(--font-ui); cursor: pointer; }
+html body #bagWin .bwX:hover { border-color: #ffe27a; color: #fff3c4; }
+html body #bagWin .bwRow { display: flex; justify-content: center; align-items: stretch; gap: .7em; }
+html body #bagWin .bwS { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5em; width: 8.2em; min-height: 9.8em; box-sizing: border-box;
+  margin: 0; padding: 1em .3em .8em; border: 1px solid rgba(255, 255, 255, .14); border-radius: .6em; background: rgba(255, 255, 255, .05); color: inherit; font: inherit; overflow: hidden; }
+html body #bagWin .bwBand { position: absolute; left: 0; right: 0; top: 0; height: .45em; background: var(--zc, #f4ecd8); }
+html body #bagWin .bwDie { display: flex; align-items: center; justify-content: center; height: 1em; font-size: 4.8em; }
+html body #bagWin .bwDie .die { display: block; font-size: 1em; }
+/* v0.76.1 the name and the effect line under the die (no six faces) */
+html body #bagWin .bwTx { display: flex; flex-direction: column; align-items: center; gap: .35em; text-align: center; }
+html body #bagWin .bwTx .dwHd { justify-content: center; }
+html body #bagWin .bwTx .zN { font-size: 1em; }
+html body #bagWin .bwTx .dwFx { font-size: .92em; }
+html body #bagWin .bwTx .dwMod { font-size: .85em; }
+/* a face card, once a die is picked: its six faces as number buttons (the card's number already on a face: dim) */
+html body #bagWin .bwNs { display: grid; grid-template-columns: repeat(3, 2.1em); gap: .3em; margin-top: .2em; }
+html body #bagWin .bwNb { display: flex; align-items: center; justify-content: center; height: 2.1em; margin: 0; padding: 0; box-sizing: border-box;
+  border: 1px solid #8a6d2c; border-radius: .4em; background: linear-gradient(180deg, #3a3222, #262119); color: #f6e8c4; font: 1.25em/1 var(--font-ui); }
+html body #bagWin button.bwNb { cursor: pointer; }
+html body #bagWin button.bwNb:hover, html body #bagWin button.bwNb:focus-visible { border-color: #ffe27a; background: linear-gradient(180deg, #5a4a26, #3a3020); color: #fff3c4; outline: none; }
+html body #bagWin .bwNb.same { opacity: .3; }
+html body .k-fixed .zN { color: #c9ccd4; }   /* the fixed die's body colour is too dark for its name */
+/* v0.87.36 (T-1211-15, admin 12-11) the tray card's die name (ui.js kindMark): under the die, over the money tag, in the
+   kind's colour; five dice or more (ui.js renderShop .kShort) the kind alone (' 주사위' hidden: "동전 주사위" is wider than
+   a card of five). Places for 1180 and up below */
+html body #shop .dieCard .kN { position: absolute; left: calc(1.5 * var(--u)); right: calc(1.5 * var(--u)); top: calc(30 * var(--u)); overflow: hidden;
+  font-size: calc(6.6 * var(--u) * var(--tf, 1)); text-align: center; pointer-events: none; }
+html body #shop.kShort .dieCard .kNs { display: none; }
+/* v0.87.37 (T-1211-16, admin 12-11 "주사위가 도착하기도 전에 이름이 먼저 나오고 있어") hidden while its die is in the air
+   (ui.js rollIn .inAir), as the money tag (style.css): both come with the landing */
+html body #shop .dieCard.inAir .kN { visibility: hidden; }
+html body #bagWin .bwS.dim { opacity: .42; }
+html body #bagWin .bwS.out { border-color: rgba(255, 226, 122, .65); background: rgba(255, 226, 122, .1); box-shadow: 0 0 .8em rgba(255, 226, 122, .18); }
+html body #bagWin .bwS.empty { border: 2px dashed rgba(255, 255, 255, .28); background: none; justify-content: center; }
+html body #bagWin .bwS.off { opacity: .28; }
+html body #bagWin button.bwS { cursor: pointer; }
+html body #bagWin button.bwS:hover, html body #bagWin button.bwS:focus-visible { border-color: #ffe27a; background: rgba(255, 226, 122, .14); outline: none; }
+html body #bagWin .bwAct { position: absolute; right: .25em; top: .55em; font-size: 1.4em; line-height: 1; color: #ffe27a; text-shadow: 0 1px 2px #000; }
+html body #bagWin .bwS.empty .bwAct { position: static; font-size: 3em; }
+html body #bagWin.arming .bwS:not(.armed) { opacity: .3; }
+html body #bagWin .bwS.armed { border-color: #ffe27a; box-shadow: inset 0 0 0 2px #ffe27a; }
+html body #bagWin .bwIn { display: flex; align-items: center; gap: .9em; }
+html body #bagWin .bwIn .bwS.new { border-color: var(--zc); background: rgba(255, 255, 255, .08); }
+html body #bagWin .bwArr { font-size: 2.2em; line-height: 1; color: #ffe27a; }
+html body #bagWin .bwNew .die { display: block; font-size: 4.2em; }
+/* v0.78.0 a place in the bag window: the tray's slot (a die in it) or its empty socket plate (39 / 11px, as the tray); the
+   old line colours of out · armed · hover go to a glow */
+html body #bagWin .bwS, html body #bagWin .bwS.empty, html body #bagWin .bwS.out, html body #bagWin .bwS.armed, html body #bagWin button.bwS:hover,
+  html body #bagWin button.bwS:focus-visible, html body #bagWin .bwIn .bwS.new { border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+  border-image: url(art/e/ui/slot.webp?h=b2f23d7895) 39 fill / 11px stretch; }
+html body #bagWin .bwS.empty { border-image-source: url(art/e/ui/slot_placed.webp?h=a85c3170a1); }
+html body #bagWin .bwS.out { filter: drop-shadow(0 0 .5em rgba(255, 226, 122, .45)); }
+html body #bagWin .bwS.armed, html body #bagWin button.bwS:hover, html body #bagWin button.bwS:focus-visible { filter: brightness(1.12) drop-shadow(0 0 .5em rgba(255, 226, 122, .7)); }
+html body #bagWin .bwBand { left: 11px; right: 11px; top: 9px; height: .3em; border-radius: 2px; }
+@media (min-width: 1180px) {
+  html body #pieceRow > #shop { grid-template-columns: repeat(var(--nd, 4), minmax(0, 1fr)) calc(24 * var(--u)); }
+  /* v0.76.1 (admin: "주사위 옆에 눈이 보이는 부분은 모두 불필요") the faces went: the die alone in the middle again, bigger than
+     v0.74's 23 units where the card lets it. Up to four dice 27 (5..32, the money band under it as before); five or more
+     (dense) 21 over the two-line band ("당첨시" over the money, as v0.43); seven or more (dense2) 18, the bag button narrower */
+  html body #shop .dieCard .die.g { top: calc(5 * var(--u)); width: calc(27 * var(--u)); height: calc(27 * var(--u)); padding: calc(3.7 * var(--u));
+    gap: calc(1.4 * var(--u)); border-radius: calc(5.8 * var(--u)); }
+  html body #shop .dieCard .c { font-size: calc(7.6 * var(--u) * var(--tf, 1)); }   /* "당첨시 🪙24" was 96 px on an 85 px card (cut) */
+  html body #shop.dense .dieCard .die.g { top: calc(4 * var(--u)); width: calc(21 * var(--u)); height: calc(21 * var(--u)); padding: calc(2.9 * var(--u));
+    gap: calc(1.1 * var(--u)); border-radius: calc(4.6 * var(--u)); }
+  html body #shop.dense2 .dieCard .die.g { top: calc(4 * var(--u)); width: calc(18 * var(--u)); height: calc(18 * var(--u)); padding: calc(2.5 * var(--u)); gap: calc(.9 * var(--u)); }
+  html body #shop.dense2 .dieCard .c { font-size: calc(6.5 * var(--u) * var(--tf, 1)); }
+  html body #pieceRow > #shop.dense2 { grid-template-columns: repeat(var(--nd, 4), minmax(0, 1fr)) calc(16 * var(--u)); gap: calc(2 * var(--u)); }
+  html body #shop.dense2 .bagBtn .pouch { width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
+  html body #shop .dieCard .kdM { left: calc(2.5 * var(--u)); top: calc(26 * var(--u)); font-size: calc(6.5 * var(--u)); }
+  html body #shop.dense .dieCard .kdM { left: calc(1.4 * var(--u)); top: calc(20 * var(--u)); font-size: calc(5.5 * var(--u)); }
+  html body #shop .bagBtn { height: 100%; gap: calc(1 * var(--u)); border-radius: calc(4 * var(--u)); }
+  /* v0.84.1 (docs/ui-audit-e.md U4 / G6) no dice in the tray (the shop, between rounds): the bag stays in its own narrow column
+     at the right end, so the tray reads as the dark empty tray (alone it took the first column and stretched into a wide cream plate) */
+  html body #shop:not(:has(.dieCard)) .bagBtn { grid-column: -2; }
+  html body #shop .bagBtn .pouch { width: calc(17 * var(--u)); height: calc(17 * var(--u)); }
+  html body #shop .bagBtn .bagN { font-size: calc(8 * var(--u)); }
+}
+
+/* ---- v0.76 (T-1209-08, step 2) the special cells and Odel's service, drawn in code till their art comes (data.js CELLS
+   colours). The board: 2D the wood washed in the cell's colour, both boards a sign after the number (wheel3d.js paints the 3D
+   floors). A spent one (다시 칸 with no returns left this round, a 작은 잭팟 paid this round) goes grey */
+html body #board .cell.sp-coin { --cc: 127, 224, 200; }
+html body #board .cell.sp-re { --cc: 127, 178, 255; }
+html body #board .cell.sp-sj { --cc: 255, 111, 154; }
+html body #board .cell.sp .wf::before { background-image: linear-gradient(rgba(var(--cc), .5), rgba(var(--cc), .5)), url(art/e/wheel/tile_dark.webp?h=ce022607f6); }
+html body #board .cell.sp .wn::after { display: inline-block; margin-left: .1em; color: rgb(var(--cc)); }
+html body #board .cell.sp-coin .wn::after { content: "◎"; }
+html body #board .cell.sp-re .wn::after { content: "↻"; }
+html body #board .cell.sp-sj .wn::after { content: "♦"; }
+html body #board .cell.sp.spent .wn::after { color: #8a8a8a; }
+html body #board .cell.sp.spent .wf::before { filter: grayscale(.85) brightness(.8); }
+/* a special cell's sign as a disc (the service card, the help): its colour, its letter; 금칸 its gold leaf */
+html body .cellIc { display: inline-flex; align-items: center; justify-content: center; width: 1.3em; height: 1.3em; border-radius: 50%; vertical-align: middle;
+  background: radial-gradient(circle at 38% 32%, #fff 0, var(--cc) 36%, color-mix(in srgb, var(--cc) 45%, #000) 100%); box-shadow: 0 0 .25em var(--cc); }
+html body .cellIc.sp-gold { background: url(art/e/wheel/tile_gold.webp?h=ced4aa0986) center / cover; }
+html body .cellIc b { font-size: .62em; line-height: 1; color: #1a1020; }
+/* v0.79.0 style E (docs/art-e-handoff.md 3-3): a special cell's pocket in the flat board is its own picture, once, at the
+   pocket's middle (the layer turns with its pocket, --wa: the pocket stands at its top; 19% of the board fits a wheel of up
+   to 16 cells), its dark tile round it; the discs (the service card, the help) are its motif (art/e/wheel/motif_*) */
+html body #board .cell.sp-coin .wf::before { background: url(art/e/wheel/tile_coin.webp?h=9a0eb6be9f) 50% 3.3% / 19% 19% no-repeat, url(art/e/wheel/tile_dark.webp?h=ce022607f6) 0 0 / 22% 22% repeat; }
+html body #board .cell.sp-re .wf::before { background: url(art/e/wheel/tile_re.webp?h=380beea0ef) 50% 3.3% / 19% 19% no-repeat, url(art/e/wheel/tile_dark.webp?h=ce022607f6) 0 0 / 22% 22% repeat; }
+html body #board .cell.sp-sj .wf::before { background: url(art/e/wheel/tile_sj.webp?h=cf0baa9afd) 50% 3.3% / 19% 19% no-repeat, url(art/e/wheel/tile_dark.webp?h=ce022607f6) 0 0 / 22% 22% repeat; }
+html body .cellIc:is(.sp-coin, .sp-re, .sp-sj) { background: var(--mo) center / 100% 100% no-repeat; box-shadow: none; }
+html body .cellIc.sp-coin { --mo: url(art/e/wheel/motif_coin.webp?h=c107036450); }
+html body .cellIc.sp-re { --mo: url(art/e/wheel/motif_re.webp?h=47000a0dc8); }
+html body .cellIc.sp-sj { --mo: url(art/e/wheel/motif_sj.webp?h=77ce8fd841); }
+html body .cellIc:is(.sp-coin, .sp-re, .sp-sj) b { display: none; }
+html body .hpRow .cellIc { font-size: 15px; }
+/* the service cards: a die card shows its name, its effect line and what the bag window will ask (＋ an empty place, ⇄ a swap) */
+html body #ovBox .augc.sv .aIc .die.g { font-size: .9em; }
+/* v0.78.0 (handoff 2): the die on a service card 25 -> 40 px, the size its kind's body and pips read at */
+html body #ovBox .augc.sv .aIc .die.g { width: 40px; height: 40px; }
+html body #ovBox .augc.sv .aIc .fx { position: absolute; right: 2px; bottom: 2px; font-size: 12px; }
+html body #ovBox .augc.sv .aIc { position: relative; }
+html body #ovBox .augc.sv .aIc .cellIc { font-size: 1.35em; }
+html body #ovBox .augc .svHow { display: block; margin-top: 4px; font-size: 16px; color: #ffe27a; letter-spacing: .1em; }
+/* v0.83.0 style E batch 4 (docs/art-e-handoff.md 8): the card pictures. A special cell card is the cell's own plate (its rim
+   drawn), so the card's round plate goes; 56 px */
+html body #ovBox .augc.sk-cell .aIc { background: none; }
+html body #ovBox .augc.sk-cell .aIc .cellIc { width: 100%; height: 100%; font-size: inherit; border-radius: 0; box-shadow: none; background: center / contain no-repeat; }
+html body #ovBox .augc.sk-cell .aIc .cellIc b { display: none; }
+html body #ovBox .augc.sk-cell .aIc .cellIc.sp-gold { background-image: url(art/e/icon/cell_gold.webp?h=9ad26977c0); }
+html body #ovBox .augc.sk-cell .aIc .cellIc.sp-coin { background-image: url(art/e/icon/cell_coin.webp?h=e364c01022); }
+html body #ovBox .augc.sk-cell .aIc .cellIc.sp-re { background-image: url(art/e/icon/cell_re.webp?h=f2afd5051a); }
+html body #ovBox .augc.sk-cell .aIc .cellIc.sp-sj { background-image: url(art/e/icon/cell_sj.webp?h=6d3360d7a1); }
+/* 면 바꾸기: the die with the turning arrow (42 px on the plate); the card's number on its blank face, so it still reads */
+html body #ovBox .augc .aIc .fcIc { position: relative; display: block; width: 42px; height: 42px; background: url(art/e/icon/card_face.webp?h=544367e79a) center / contain no-repeat; }
+html body #ovBox .augc.sv .aIc .fcIc .die.g { position: absolute; left: 12px; top: 13px; width: 19px; height: 19px; margin: 0; }
+/* ★ 하나: one brass star stamp (art/e/dice/star1), 1em of the plate's 1.5em */
+html body #ovBox .augc .svStar { display: block; width: 1em; height: 1em; overflow: hidden; color: transparent; text-shadow: none; text-indent: 2em; white-space: nowrap;
+  background: url(art/e/dice/star1.webp?h=019b15afce) center / contain no-repeat; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .55)); }
+/* what the bag window will ask, as its own marks: ＋ an empty place, ⇄ a swap, the turning die a face to pick */
+html body #ovBox .augc .svHow { display: flex; justify-content: center; gap: 6px; letter-spacing: 0; }
+html body .mkI { display: inline-block; flex: none; width: 22px; height: 22px; background: center / contain no-repeat; }
+html body .mkI.add { background-image: url(art/e/icon/mark_plus.webp?h=11adcb18ef); }
+html body .mkI.swap { background-image: url(art/e/icon/mark_swap.webp?h=225fb19372); }
+html body .mkI.face { background-image: url(art/e/icon/card_face.webp?h=544367e79a); }
+/* 용돈: the envelope with coins before the word (20 px) */
+html body #ovBox .svGift::before { content: ""; display: inline-block; width: 1.35em; height: 1.35em; margin-right: .2em; vertical-align: -.35em;
+  background: url(art/e/icon/gift.webp?h=0973060c03) center / contain no-repeat; }
+/* the mini roulette: the special cells in their colours; a cell card's hover paints Odel's new cell in its colour */
+html body .wWheel path.sp { stroke: rgba(0, 0, 0, .45); }
+html body .wBar[data-sp] .wWheel path.nw { fill: var(--nwc); stroke: rgba(0, 0, 0, .5); filter: drop-shadow(0 0 2.5px var(--nwc)); }
+
+/* ---- v0.77 (T-1209-10, step 3, admin decision A) a die's ★ and Odel's shop, drawn in code till their art comes. One key per
+   kind for the art to replace: .stM / .dSt the ★ marks (.st1 ★ · .st2 ★★), .svStar the service card ★ 하나, .shI-<id> the four
+   goods (up · face · rmDie · rmCell), .rdShop the contract's shop mark */
+/* the ★ marks: the tray card's corner (.upM, where v0.54's ▲ stood), the zoom's and the bag window's die (top right) */
+html body .dieCard .upM.stM { color: #ffd23a; letter-spacing: 0; text-shadow: 0 0 3px #000, 0 1px 1px #000; }
+html body .dSt { position: absolute; right: -.2em; top: -.25em; line-height: 1; color: #ffd23a; letter-spacing: -.05em;
+  text-shadow: 0 0 .15em #000, 0 .05em .05em #000; pointer-events: none; }
+html body #dieZoom .zBig { position: relative; }
+html body #dieZoom .zBig .dSt { font-size: 22px; right: -10px; top: -9px; }
+html body #bagWin .bwDie { position: relative; }
+html body #bagWin .bwDie .dSt { font-size: .3em; right: -.45em; top: -.3em; }
+/* v0.78.0 style E: the ★ marks are pictures (art/e/dice/star1 one brass star stamp, star2 two, wider), the letters stay for
+   the screen reader only; the box is the picture's own shape, sized in the mark's em */
+html body .stM.st1, html body .dSt.st1, html body .stM.st2, html body .dSt.st2 { display: block; height: 1.15em; color: transparent !important; text-shadow: none !important;
+  overflow: hidden; white-space: nowrap; text-indent: 3em; background: url(art/e/dice/star1.webp?h=019b15afce) center / contain no-repeat; filter: drop-shadow(0 .04em .05em rgba(0, 0, 0, .75)); }
+html body .stM.st1, html body .dSt.st1 { width: 1.15em; }
+html body .stM.st2, html body .dSt.st2 { width: 2.5em; background-image: url(art/e/dice/star2.webp?h=937100e700); }
+html body .dieCard .upM.stM { height: 1.7em; width: 1.7em; }   /* the tray's mark: about 18 px (the plan's 18-24) */
+html body .dieCard .upM.stM.st2 { width: 3.7em; }
+/* the line under the effect: "★ 당첨 ×2" */
+html body .dwSt { line-height: 1.2; color: #ffd23a; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+html body #dieZoom .dwSt { font-size: 16px; }
+html body #bagWin .bwTx .dwSt { font-size: .9em; }
+/* the service card ★ 하나: a star on the icon plate (v0.83.0 the star1 picture, above) */
+html body #ovBox .augc .svStar { font-size: 1.5em; line-height: 1; }
+/* v0.83.0 the ★ in "★ 당첨 ×2" (the zoom, the bag window) and in the shop's prices: the star pictures, the letters for the
+   screen reader only (D14: a letter sign falls back to the system's symbol font) */
+html body .stI { display: inline-block; height: 1em; vertical-align: -.14em; overflow: hidden; color: transparent; text-shadow: none; text-indent: 3em; white-space: nowrap;
+  background: url(art/e/dice/star1.webp?h=019b15afce) center / contain no-repeat; filter: drop-shadow(0 .04em .05em rgba(0, 0, 0, .7)); }
+html body .stI.st1 { width: 1em; }
+html body .stI.st2 { width: 2.17em; background-image: url(art/e/dice/star2.webp?h=937100e700); }
+/* the bag window for the shop: what each die's buy costs, ★ / − in the corner, the head's sign, the new numbers (gold rim) */
+html body #bagWin .bwPr { font-size: .95em; color: #ffe27a; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+html body #bagWin .bwPr .wc { width: 1em; height: 1em; }
+html body #bagWin .bwAct.st { color: #ffd23a; }
+html body #bagWin .bwAct.rm { color: #ff8a8a; font-size: 1.8em; top: .3em; right: auto; left: .3em; }   /* left: the die's ★ is top right */
+/* v0.83.0 style E batch 4 (handoff 8): the head's ★ is the star1 picture (1em, 58 px); the corner marks are pictures, by the
+   class the game gives them (add mark_plus 55 px on an empty place, swap mark_swap 26 px, face card_face 26 px); '−' stays */
+html body #bagWin .bwNew.bwStar { display: block; width: 1em; height: 1em; font-size: 3.6em; line-height: 1; overflow: hidden; color: transparent; text-shadow: none;
+  text-indent: 2em; white-space: nowrap; background: url(art/e/dice/star1.webp?h=019b15afce) center / contain no-repeat; filter: drop-shadow(0 .04em .05em rgba(0, 0, 0, .7)); }
+html body #bagWin .bwAct:is(.add, .swap, .face) { width: 26px; height: 26px; overflow: hidden; color: transparent; text-shadow: none; text-indent: 3em; white-space: nowrap;
+  background: center / contain no-repeat; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+html body #bagWin .bwAct.add { width: 55px; height: 55px; background-image: url(art/e/icon/mark_plus.webp?h=11adcb18ef); }
+html body #bagWin .bwAct.swap { background-image: url(art/e/icon/mark_swap.webp?h=225fb19372); }
+html body #bagWin .bwAct.face { background-image: url(art/e/icon/card_face.webp?h=544367e79a); }
+html body #bagWin .bwNew.bwQ { font-size: 3.2em; line-height: 1; color: #ffe27a; }
+html body #bagWin .bwNew.shIc { font-size: 1.9em; }   /* v0.83.0 the good's picture as tall as the ★ head (58 px; was a 91 px disc) */
+html body #bagWin .bwNs.nn .bwNb { border-color: #d6a93a; color: #ffe27a; }
+/* the shop box (renderOverlay kind 'shop'): the money under the ribbon, the four goods, 나가기. v0.83.0 style E batch 4
+   (handoff 8): the goods stand on Odel's counter (counter_stand, corner 48, 16 px; its wood under the seams, 4 px in), no
+   paper cell each: cream names, gold prices, a warm glow under the mouse */
+html body #overlay[data-kind="shop"] #ovBox { width: 680px; }
+html body #ovBox .shMoney { text-align: center; margin: -2px 0 8px; font-size: 22px; color: #ffe27a; text-shadow: 0 1px 2px #000; }
+html body #ovBox .shRow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 4px 0 16px; padding: 24px 22px 20px;
+  border: 0 solid transparent; background: linear-gradient(#3a1a20, #3a1a20) center / calc(100% - 8px) calc(100% - 8px) no-repeat;
+  border-image: url(art/e/ui/counter_stand.webp?h=b1429a18ff) 48 fill / 16px stretch; }
+html body #ovBox .shTile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 8px 6px 6px;
+  border: 0; border-radius: 0; background: none; box-shadow: none; color: #f6e8c4; font: inherit; cursor: pointer; }
+html body #ovBox .shTile:hover:not(:disabled), html body #ovBox .shTile:focus-visible { filter: drop-shadow(0 0 8px rgba(255, 210, 120, .55)); outline: none; }
+html body #ovBox .shTile:disabled { opacity: .5; cursor: default; }
+html body #ovBox .shTile kbd { position: absolute; left: 8px; top: 6px; font-size: 11px; }
+html body #ovBox .shTile .shN { font-size: 17px; color: #f6e8c4; white-space: nowrap; }
+html body #ovBox .shTile .shP { font-size: 16px; color: #ffe27a; white-space: nowrap; }
+html body #ovBox .shTile .shStep { margin-left: 2px; font-size: .9em; }
+/* the goods' signs: their pictures (up shop_up, face shop_face, rmDie shop_rmdie, rmCell shop_rmcell); the letter stays for
+   the screen reader only. 65 px on the counter (the art lead's preview and capture cap_e4_shop_goods; the handoff table's
+   49 px was the paper-cell trial's and looks small on the bare counter) */
+html body .shIc { display: inline-block; width: 1.9em; height: 1.9em; overflow: hidden; color: transparent; text-shadow: none; text-indent: 3em; white-space: nowrap;
+  line-height: 1; background: center / contain no-repeat; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .6)); }
+html body #ovBox .shTile .shIc { font-size: 34px; }
+html body .shI-up { background-image: url(art/e/icon/shop_up.webp?h=62eff3cc82); }
+html body .shI-face { background-image: url(art/e/icon/shop_face.webp?h=526efb1ac3); }
+html body .shI-rmDie { background-image: url(art/e/icon/shop_rmdie.webp?h=888de46fbc); }
+html body .shI-rmCell { background-image: url(art/e/icon/shop_rmcell.webp?h=de91b0e8ae); }
+/* 칸 빼기: the wheel waits for a plain cell (the others dim), a small bar over it with the price and ✕ */
+html body.shopCell #board .cell.rmNo { filter: grayscale(.8) brightness(.55); pointer-events: none; }
+html body.shopCell #board .cell.rmOk { cursor: pointer; }
+html body.shopCell #board .cell.rmOk:hover .wf::before { filter: brightness(1.5) sepia(.6) hue-rotate(-30deg); }
+/* the 3D wheel paints its own floors: the number of the plain cell under the mouse lights up red and grows (the cut to come) */
+html body.shopCell #board .cell.rmOk .wn { transition: transform .12s, color .12s; }
+html body.shopCell #board .cell.rmOk:hover .wn { color: #ff6b7a; transform: scale(1.6); text-shadow: 0 0 .3em #ff2a40, 0 1px 1px #000; }
+html body #shopCellBar { position: fixed; z-index: 60; left: 50%; top: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px 10px 14px; border: 0 solid transparent; border-image: url(art/e/ui/window.webp?h=a3114072cd) 107 fill / 22px stretch;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .75)); color: #f6e8c4; font-size: 17px; }
+html body #shopCellBar .shIc { font-size: 15px; }
+html body #shopCellBar .shP { color: #ffe27a; }
+html body #shopCellBar .scX { width: 30px; height: 30px; padding: 0; border: 1px solid #6b5233; border-radius: 6px; background: linear-gradient(180deg, #2b2219, #18130e);
+  color: #e8c48a; font: 16px/1 var(--font-ui); cursor: pointer; }
+html body #shopCellBar .scX:hover { border-color: #ffe27a; color: #fff3c4; }
+/* v0.84.1 (docs/ui-audit-e.md U10 / D11) in the frame the bar sits in the middle of the tray, empty while a cell is picked (at
+   the top it hung over the dealer's chest); the tray's middle row is 353 units down */
+@media (min-width: 1180px) {
+  html body #shopCellBar { top: calc(var(--fy) + 353 * var(--u)); }
+}
+/* the contract's boxes 3 · 6 · 9: a little shop front in the bottom right corner (kept under the seal once paid) */
+html body #rounds .rdTrack i.shopAt { position: relative; }
+html body #rounds .rdShop { position: absolute; right: -24%; bottom: -26%; width: 62%; height: 62%; z-index: 1; pointer-events: none; }
+html body #rounds .rdShop svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1px rgba(0, 0, 0, .8)); }
+html body #rounds .rdShop .aw { fill: #c0282f; stroke: #3a1a10; stroke-width: .8; }
+html body #rounds .rdShop .st { fill: none; stroke: #f1e5c6; stroke-width: .9; }
+html body #rounds .rdShop .bd { fill: #e9d7a8; stroke: #3a1a10; stroke-width: .8; }
+html body #rounds .rdShop .dr { fill: #5a3a1a; }
+
+/* ==== v0.78.0 style E (docs/art-e-handoff.md 2; proto/d3/ui/hud/plan.md 7 · 10 · 11, ported from proto/d3/ui/hud/preview.html):
+   the chalk board over my head (ui.js renderSlate), Odel's mask display on the shelf (renderShelf) and the ivory ball rack
+   (renderCandles). Their places and sizes are the preview's 1280 x 720 pixels: --p is one of them at any size (the frame is
+   1.8 px a unit there). Desktop frame only; the mask display and the rack on the 입체 판 only (plan 10, 11-4) */
+#slate, #rkFly { display: none; }
+@media (min-width: 1180px) {
+  :root { --p: calc(var(--u) / 1.8); --chalk: #e9e9e4; --neon: #ff2b3d; }
+
+  /* the board takes the money row and the contract strip; the sockets row goes to the money row's place (plan 3-4) */
+  html body #meter, html body #rounds { display: none; }
+  html body #lvBlock { justify-content: flex-end; }
+  html body #lvBlock .lvPips { position: fixed; left: calc(var(--fx) + (208 - .6 * var(--dt, 0)) * var(--u)); top: calc(var(--fy) + 317 * var(--u));
+    width: calc((282 + 1.6 * var(--dt, 0)) * var(--u)); height: calc(19 * var(--u)); margin: 0; flex-direction: row; gap: calc(5 * var(--u)); font-size: calc(7.5 * var(--u) * var(--tf, 1)); }
+  html body #lvBlock .lvPips .spLb { color: #cfcac0; }
+  html body #lvBlock .lvPips .pipRow { width: auto; gap: calc(4 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow > i.sock { flex-basis: calc(15 * var(--u)); width: calc(15 * var(--u)); height: calc(15 * var(--u)); font-size: calc(15 * var(--u)); }
+  /* the spin button: 돌리기 ● 5, the rack's ball before the number (plan 11-4), an empty ring at 0 */
+  html body #wheelWrap > #spinRow .slNum::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .14em; vertical-align: .06em;
+    background: url(art/e/dice/ball_icon.webp?h=419593acc6) center / contain no-repeat; }
+  html body #wheelWrap > #spinRow .spinLeft.zero .slNum::before { opacity: .4; filter: grayscale(1) brightness(.6); }
+
+  /* ---- the chalk board (plan 7: left --fxR + 470u, top 52u, 133 x 84u, z 12 under the cheat row, the tools and the bubbles),
+     hung from the frame's top on two chains at +33u · +100u; #slate is the chains and the board, 240 x 264 (v0.87.8 A-1210-15:
+     18 taller, for the round row inside the board) */
+  html body #slate { display: block; position: fixed; z-index: 12; left: calc(var(--fxR) + 470 * var(--u)); top: var(--fy); width: calc(240 * var(--p)); height: calc(264 * var(--p));
+    pointer-events: none; --sw: calc(3 * var(--p)); --sr: -1.8deg; }
+  html body #slate:empty { display: none; }
+  html body #slate .slFx { position: absolute; width: 0; height: 0; }
+  html body #slate .slCh { position: absolute; left: calc(var(--cx) * var(--p)); top: 0; width: calc(7 * var(--p)); height: calc(98 * var(--p)); margin-left: calc(-3.5 * var(--p));
+    transform-origin: 50% 0; background: url(art/e/board/chain_tile.webp?h=9167bd22aa) 50% 0 / calc(7 * var(--p)) auto repeat-y; }
+  html body #slate .slEye { position: absolute; z-index: 3; left: calc(var(--cx) * var(--p)); top: calc(89 * var(--p)); width: calc(11 * var(--p)); height: calc(11 * var(--p));
+    margin-left: calc(-5.5 * var(--p)); background: url(art/e/board/chain_eye.webp?h=4ca7b3c400) center / contain no-repeat; }
+  html body #slate .slB { position: absolute; left: 0; top: calc(94 * var(--p)); width: 100%; height: calc(170 * var(--p)); box-sizing: border-box; padding: calc(13 * var(--p)) calc(13 * var(--p)) calc(11 * var(--p));
+    pointer-events: auto; border: 0 solid transparent; border-image: url(art/e/board/board.webp?h=778750150d) 46 76 fill / calc(21.6 * var(--p)) calc(35.6 * var(--p)) stretch;
+    filter: drop-shadow(0 calc(8 * var(--p)) calc(10 * var(--p)) rgba(0, 0, 0, .6)); }
+  /* the red neon tube on its top edge: the light is code (the tube is in the picture) */
+  html body #slate .slB::before { content: ""; position: absolute; z-index: 1; left: calc(42 * var(--p)); right: calc(42 * var(--p)); top: calc(5 * var(--p)); height: calc(3 * var(--p));
+    border-radius: calc(2 * var(--p)); box-shadow: 0 0 calc(8 * var(--p)) calc(2 * var(--p)) rgba(255, 43, 61, .5); pointer-events: none; }
+  html body #slate .slIn { position: relative; width: 100%; height: 100%; color: var(--chalk); }
+  html body #slate .chalk { color: var(--chalk); filter: url(#slRough); text-shadow: 0 0 1px rgba(233, 233, 228, .5); }
+  html body #slate .slCol { position: absolute; top: calc(5 * var(--p)); width: calc(104 * var(--p)); text-align: center; white-space: nowrap; outline: none; }
+  html body #slate .slCol.l { left: calc(4 * var(--p)); }
+  html body #slate .slCol.r { right: calc(4 * var(--p)); }
+  html body #slate .lab { display: block; font-size: calc(13 * var(--p) * var(--tf, 1)); line-height: calc(17 * var(--p)); letter-spacing: calc(1 * var(--p)); opacity: .85; }
+  html body #slate .ic { display: inline-block; width: calc(20 * var(--p)); height: calc(20 * var(--p)); margin-right: calc(3 * var(--p)); vertical-align: calc(5 * var(--p));
+    background: url(art/e/room/chip_ic.webp?h=601edeb195) center / contain no-repeat; }   /* v0.87.57 the small chip (was the coin) */
+  html body #slate .ic.tk { background-image: url(art/e/dice/ticket.webp?h=a5b21836a5); }
+  html body #slate .num { display: inline-block; position: relative; left: 0; top: 0; z-index: auto;   /* style.css .num (the wheel cells) */ font-size: calc(36 * var(--p) * var(--tf, 1)); line-height: calc(42 * var(--p));
+    letter-spacing: calc(1 * var(--p)); font-variant-numeric: tabular-nums; }
+  html body #slate .slCol.pop .num { animation: slPop .35s ease-out; }
+  html body #slate .slCol.drain .num { animation: slDrain .5s ease-out; }
+  @keyframes slPop { 40% { transform: scale(1.12); } }
+  @keyframes slDrain { 30% { color: #ff8a8a; } }
+  /* covered: a chalk ring round the debt, drawn in my colour */
+  html body #slate .slRing { position: absolute; left: calc(-10 * var(--p)); top: calc(-2 * var(--p)); width: calc(100% + 20 * var(--p)); height: calc(46 * var(--p)); overflow: visible; pointer-events: none; }
+  html body #slate .slRing ellipse { fill: none; stroke: var(--me, #e2c34a); stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 240; stroke-dashoffset: 240;
+    filter: drop-shadow(0 0 3px var(--me, #e2c34a)); transition: stroke-dashoffset .5s ease-out; }
+  html body #slate.covered .slRing ellipse { stroke-dashoffset: 0; }
+  html body #slate .slDiv { position: absolute; left: 50%; top: calc(10 * var(--p)); width: calc(6 * var(--p)); height: calc(52 * var(--p)); margin-left: calc(-3 * var(--p));
+    background: url(art/e/board/chalk_line.webp?h=72817d8f3a) center / 100% 100% no-repeat; opacity: .55; }
+  /* the gauge: what I have against what I owe, in my colour; the end notch is the debt */
+  html body #slate .slGauge { position: absolute; left: calc(12 * var(--p)); right: calc(12 * var(--p)); top: calc(67 * var(--p)); height: calc(11 * var(--p));
+    border: 0 solid transparent; border-image: url(art/e/board/gauge_track.webp?h=3a4e8255e4) 20 36 fill / calc(5.5 * var(--p)) calc(10 * var(--p)) stretch; }
+  html body #slate .slGauge i { position: absolute; left: calc(9 * var(--p)); top: calc(2.5 * var(--p)); bottom: calc(2.5 * var(--p)); max-width: calc(100% - 18 * var(--p));
+    border-radius: calc(3 * var(--p)); background: var(--me, #e2c34a); box-shadow: 0 0 calc(6 * var(--p)) var(--me, #e2c34a); transition: width .45s cubic-bezier(.3, 1.4, .5, 1); }
+  html body #slate .slGauge::after { content: ""; position: absolute; right: calc(7 * var(--p)); top: calc(1 * var(--p)); width: calc(3 * var(--p)); height: calc(9 * var(--p));
+    background: url(art/e/board/chalk_notch.webp?h=ae0e2f6068) center / 100% 100% no-repeat; opacity: .7; }
+  html body #slate.covered .slGauge i { animation: slFull 1.2s ease-in-out infinite alternate; }
+  @keyframes slFull { to { box-shadow: 0 0 calc(12 * var(--p)) calc(2 * var(--p)) var(--me, #e2c34a); } }
+  /* the one line under the gauge: chalk while short; my colour once it can be paid; the last spin still short = red neon, a
+     double underline, two quick blinks, and the neon tube blinks with it */
+  html body #slate .slStat { position: absolute; left: 0; right: 0; top: calc(82 * var(--p)); text-align: center; font-size: calc(14 * var(--p) * var(--tf, 1)); 
+    line-height: calc(18 * var(--p)); letter-spacing: calc(1 * var(--p)); }
+  html body #slate.covered .slStat { color: var(--me, #e2c34a); text-shadow: 0 0 calc(6 * var(--p)) var(--me, #e2c34a); }
+  html body #slate.danger .slStat { color: #ff5a68; text-decoration: underline double var(--neon); text-underline-offset: calc(3 * var(--p));
+    text-shadow: 0 0 calc(6 * var(--p)) rgba(255, 43, 61, .7); animation: slWarn 2.4s infinite; }
+  html body #slate.danger .slB::before { animation: slWarn 2.4s infinite; }
+  html body #slate.danger .slGauge::after { opacity: 1; filter: drop-shadow(0 0 calc(3 * var(--p)) var(--neon)); }
+  @keyframes slWarn { 0%, 8%, 16% { opacity: 1; } 4%, 12% { opacity: .15; } 24%, 100% { opacity: 1; } }
+  /* the round row (v0.87.8 A-1210-15: one row inside the board, centred, no word): a chalk ring a round (paid = round_paid),
+     now = a bigger dot filled in my colour with its number, breathing; the shop's mark over the rounds the shop follows, my
+     voucher's shape at the end (v0.87.59 wish_ticket_blank's alpha, was the mask's), filled in my colour once all are paid.
+     The dots keep their titles */
+  html body #slate .slDays { position: absolute; left: calc(6 * var(--p)); right: calc(6 * var(--p)); top: calc(117 * var(--p)); height: calc(18 * var(--p));
+    display: flex; align-items: center; justify-content: center; gap: calc(4 * var(--p)); }
+  html body #slate .slDays .d { flex: none; position: relative; width: calc(13 * var(--p)); height: calc(13 * var(--p)); border-radius: 50%; opacity: .85;
+    background: url(art/e/board/round_open.webp?h=678656dc36) center / 100% 100% no-repeat; }
+  html body #slate .slDays .d.past { opacity: 1; background-image: url(art/e/board/round_paid.webp?h=cf903feb0d); }
+  html body #slate .slDays .d.now { display: flex; align-items: center; justify-content: center; width: calc(18 * var(--p)); height: calc(18 * var(--p)); opacity: 1;
+    background: var(--me, #e2c34a); box-shadow: 0 0 calc(7 * var(--p)) var(--me, #e2c34a); color: #1a1214; line-height: 1; font-variant-numeric: tabular-nums;
+    animation: slNow 1.6s ease-in-out infinite alternate; }
+  @keyframes slNow { from { box-shadow: 0 0 calc(5 * var(--p)) var(--me, #e2c34a); } to { box-shadow: 0 0 calc(9 * var(--p)) calc(1 * var(--p)) var(--me, #e2c34a); } }
+  html body #slate .slDays .d.shop::before { content: ""; position: absolute; left: 50%; top: calc(-16 * var(--p)); width: calc(14 * var(--p)); height: calc(14 * var(--p));
+    margin-left: calc(-7 * var(--p)); background: url(art/e/board/chalk_shop.webp?h=9a6744a033) center / contain no-repeat; }
+  html body #slate .slDays .d.now.shop::before { top: calc(-14 * var(--p)); }
+  html body #slate .slDays .dNum { font-size: calc(12 * var(--p) * var(--tf, 1)); line-height: 1; }
+  html body #slate .slDays .face { flex: none; width: calc(15 * var(--p)); height: calc(19 * var(--p)); margin-left: calc(6 * var(--p)); background: var(--chalk); opacity: .6;
+    -webkit-mask: url(art/e/mask/wish_ticket_blank.webp?h=9998a8d5ba) center / contain no-repeat; mask: url(art/e/mask/wish_ticket_blank.webp?h=9998a8d5ba) center / contain no-repeat; }   /* v0.87.59 the voucher's shape (was the mask's) */
+  html body #slate.won .slDays .face { background: var(--me, #e2c34a); opacity: 1; filter: drop-shadow(0 0 calc(4 * var(--p)) var(--me, #e2c34a)); }
+  /* v0.87.9 (T-1210-14) the settlement close-up on the board (ui.js szIn · slRewrite):
+     the line rubbed out (a short smudge, .12 s) and written again from the left (.3 s); */
+  html body #slate .slStat.slE { opacity: 0; filter: url(#slRough) blur(calc(1.5 * var(--p))); transition: opacity .12s ease-in, filter .12s ease-in; }
+  html body #slate .slStat.slW { animation: slWrite .3s ease-out; }
+  @keyframes slWrite { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  /* the debt covered: a light in my colour spreads once over the line (no shape); */
+  html body #slate .slB::after { content: ""; position: absolute; z-index: 2; left: 8%; right: 8%; top: calc(64 * var(--p)); height: calc(76 * var(--p)); pointer-events: none;
+    background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in srgb, var(--me, #e2c34a) 60%, transparent), transparent 72%); mix-blend-mode: screen; opacity: 0; }
+  html body #slate.slGlow .slB::after { animation: slGlow .8s ease-out; }
+  @keyframes slGlow { 0% { opacity: 0; transform: scale(.7); } 25% { opacity: .75; } 100% { opacity: 0; transform: scale(1.25); } }
+  /* paid at the round's end: a chalk line through the debt, the round's ring filled (its paid chalk) with a flash of my colour; */
+  html body #slate .slCol.l .num::after { content: ""; position: absolute; z-index: 2; left: -6%; right: -6%; top: 52%; height: calc(3 * var(--p)); border-radius: calc(2 * var(--p));
+    background: var(--chalk); transform-origin: 0 50%; transform: rotate(-7deg) scaleX(0); pointer-events: none; }
+  html body #slate.szPaid .slCol.l .num::after { animation: slStrike .35s ease-out forwards; }
+  @keyframes slStrike { to { transform: rotate(-7deg) scaleX(1); } }
+  html body #slate.szPaid .slDays .d.now { background: url(art/e/board/round_paid.webp?h=cf903feb0d) center / 100% 100% no-repeat; color: transparent; animation: slPaid .7s ease-out .2s both; }
+  @keyframes slPaid { from { box-shadow: 0 0 calc(14 * var(--p)) calc(4 * var(--p)) var(--me, #e2c34a); } to { box-shadow: 0 0 0 0 transparent; } }
+  /* not paid: the gap stays red */
+  html body #slate.szLost .slStat { color: #ff5a68; text-shadow: 0 0 calc(6 * var(--p)) rgba(255, 43, 61, .7); }
+  /* the money changes: two equal chains keep the board level, so it slides and the chains tilt (no spin) */
+  html body #slate.swing .slB, html body #slate.swing .slEye { animation: slSwX .9s ease-out; }
+  html body #slate.swing .slCh { animation: slSwR .9s ease-out; }
+  @keyframes slSwX { 0% { transform: none; } 18% { transform: translateX(var(--sw)); } 42% { transform: translateX(calc(var(--sw) * -.6)); }
+    66% { transform: translateX(calc(var(--sw) * .3)); } 86% { transform: translateX(calc(var(--sw) * -.1)); } 100% { transform: none; } }
+  @keyframes slSwR { 0% { transform: none; } 18% { transform: rotate(var(--sr)); } 42% { transform: rotate(calc(var(--sr) * -.6)); }
+    66% { transform: rotate(calc(var(--sr) * .3)); } 86% { transform: rotate(calc(var(--sr) * -.1)); } 100% { transform: none; } }
+
+  /* ---- Odel's mask display (입체 판; plan 10, layout L): in #headShelf (z 0, behind the dealer), its box at the preview's
+     origin; every piece (.pp) placed by --x --y --w --h in preview px */
+  html body.b3d #headShelf .mkBox { left: calc(var(--dx, 0) * var(--u) - 64 * var(--p)); top: calc(-6 * var(--u)); width: 0; height: 0; }
+  html body.b3d #headShelf .pp { position: absolute; left: calc(var(--x) * var(--p)); top: calc(var(--y) * var(--p)); width: calc(var(--w) * var(--p)); height: calc(var(--h) * var(--p)); }
+  html body.b3d #headShelf { --per: 2.4s; --poke: 3s; }
+  /* the velvet panel (24 / 14.8 px: the picture's own scale, as the preview), lit red from inside in code, its foot on the
+     shelf's neon line */
+  html body.b3d #headShelf .mkPanel { border: 0 solid transparent; border-image: url(art/e/mask/velvet_panel.webp?h=f961ecaeb5) 24 fill / calc(14.8 * var(--p)) stretch;
+    filter: drop-shadow(0 0 calc(9 * var(--p)) rgba(255, 40, 60, .3)); }
+  html body.b3d #headShelf .mkPanel::after { content: ""; position: absolute; inset: calc(8 * var(--p)); pointer-events: none; mix-blend-mode: screen;
+    background: radial-gradient(ellipse 62% 74% at 50% 42%, rgba(255, 64, 84, .22), rgba(255, 40, 60, .06) 62%, transparent 80%); }
+  html body.b3d #headShelf .mkPanel::before { content: ""; position: absolute; left: calc(-3 * var(--p)); right: calc(-3 * var(--p)); bottom: calc(-5 * var(--p)); height: calc(2 * var(--p));
+    border-radius: 1px; background: var(--neon); box-shadow: 0 0 calc(6 * var(--p)) calc(1 * var(--p)) rgba(255, 43, 61, .8); }
+  html body.b3d #headShelf .mk .mkImg, html body.b3d #headShelf .mk svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible;
+    filter: drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+  html body.b3d #headShelf .mk .tag { border: 0; border-radius: 0;   /* style.css .tag */ right: calc(-5 * var(--p)); bottom: calc(2 * var(--p)); z-index: 2; min-width: calc(15 * var(--p)); height: calc(12 * var(--p)); padding: 0 calc(2 * var(--p));
+    box-sizing: border-box; background: url(art/e/mask/pawn_tag.webp?h=cdfb975a0d) center / 100% 100% no-repeat; color: #2a1418; font-size: calc(8 * var(--p) * var(--tf, 1)); 
+    line-height: calc(12 * var(--p)); text-align: center; transform: rotate(-9deg); }
+  /* v0.87.59 (story-e.md 1) the wish vouchers: the guests' dim (wishes never collected); mine with my colour's light breathing
+     round its edge */
+  html body.b3d #headShelf .mk .mkImg { z-index: 1; }
+  html body.b3d #headShelf .mk .hk { position: absolute; left: 50%; top: calc(-5 * var(--p)); width: calc(12 * var(--p)); height: calc(12 * var(--p)); margin-left: calc(-6 * var(--p));
+    background: url(art/e/mask/mask_hook.webp?h=290230fc0e) center / contain no-repeat; filter: drop-shadow(calc(1 * var(--p)) calc(2 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+  html body.b3d #headShelf .mk.guest .mkImg { filter: brightness(.62) saturate(.7) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+  html body.b3d #headShelf .mk.me .mkImg { animation: tkGlow 2.4s ease-in-out infinite alternate; }
+  @keyframes tkGlow { from { filter: drop-shadow(0 0 calc(2 * var(--p)) var(--me)) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+    to { filter: drop-shadow(0 0 calc(5 * var(--p)) var(--me)) drop-shadow(0 0 calc(2 * var(--p)) var(--me)) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); } }
+  /* the end. Lost: the voucher stays on its hook, its light out, dim like the guests' (eased in when it happens: .dim), the tag
+     red, the big hand dimmed. Paid: the voucher comes down off the hook towards me (.down, when it happens), the tag falls */
+  html body.b3d #headShelf.lost .mk.me .mkImg { animation: none; filter: brightness(.62) saturate(.7) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+  html body.b3d #headShelf.dim .mk.me .mkImg { animation: tkDim 2.2s ease-in both; }
+  @keyframes tkDim { 0%, 35% { filter: drop-shadow(0 0 calc(5 * var(--p)) var(--me)) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+    100% { filter: brightness(.62) saturate(.7) drop-shadow(0 0 0 transparent) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); } }
+  html body.b3d #headShelf .mk .tag.red { background-color: #c8202f; background-blend-mode: multiply; color: #ffe6dc;
+    -webkit-mask: url(art/e/mask/pawn_tag.webp?h=cdfb975a0d) center / 100% 100% no-repeat; mask: url(art/e/mask/pawn_tag.webp?h=cdfb975a0d) center / 100% 100% no-repeat; }
+  html body.b3d #headShelf.lost .dc.meHand { filter: brightness(.45) saturate(.6); }
+  html body.b3d #headShelf.free .mk.me .mkImg { animation: none; opacity: 0; }
+  html body.b3d #headShelf.down .mk.me .mkImg { animation: tkDown 1.5s cubic-bezier(.4, 0, .7, 1) both; }
+  @keyframes tkDown { 0% { transform: none; opacity: 1; } 22% { transform: translateY(calc(-5 * var(--p))) rotate(-5deg); opacity: 1; }
+    100% { transform: translate(calc(40 * var(--p)), calc(110 * var(--p))) rotate(16deg) scale(1.35); opacity: 0; } }
+  /* (kept for T-1211-29b: the voucher hung on my hook as the lights come on) */
+  @keyframes mkDrop { 0% { transform: translateY(calc(-40 * var(--p))); opacity: 0; } 30% { opacity: 1; } 70% { transform: translateY(calc(3 * var(--p))) rotate(2deg); } 100% { transform: none; } }
+  html body.b3d #headShelf.free .mk.me .tag { animation: mkFall 1s ease-in both; }
+  @keyframes mkFall { to { transform: translateY(calc(60 * var(--p))) rotate(40deg); opacity: 0; } }
+  /* the sign: a black board with a brass line (sign_board, 20 / 6 px), bulbs round it, the words lit in code: PRIZE in red neon,
+     당신의 소원 (v0.87.56) in my colour */
+  html body.b3d #headShelf .sgn { box-sizing: border-box; border: 0 solid transparent; border-image: url(art/e/mask/sign_board.webp?h=bd07fdfb13) 20 fill / calc(6 * var(--p)) stretch;
+    filter: drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+  html body.b3d #headShelf .sgn .tx { position: absolute; left: calc(6 * var(--p)); right: calc(6 * var(--p)); top: calc(6 * var(--p)); bottom: calc(6 * var(--p)); display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: calc(2 * var(--p)); line-height: 1; white-space: nowrap; text-align: center; }
+  html body.b3d #headShelf .sgn .tx b { position: static; display: block; }
+  html body.b3d #headShelf .sgn .red { font-size: calc(17 * var(--p) * var(--tf, 1)); color: #ffe6e8;
+    text-shadow: 0 0 1px #fff, 0 0 calc(4 * var(--p)) var(--neon), 0 0 calc(9 * var(--p)) var(--neon), 0 0 calc(16 * var(--p)) rgba(255, 43, 61, .6); }
+  html body.b3d #headShelf .sgn .meC { font-size: calc(11.5 * var(--p) * var(--tf, 1)); color: #fff; text-shadow: 0 0 1px #fff, 0 0 calc(4 * var(--p)) var(--me), 0 0 calc(9 * var(--p)) var(--me); }
+  /* the bulbs (art/e/mask/bulb, unlit; the light is code): three phases, so the light runs toward the masks */
+  html body.b3d #headShelf .bl { width: calc(5 * var(--p)); height: calc(5 * var(--p)); background: url(art/e/mask/bulb.webp?h=609fd8d04a) center / contain no-repeat;
+    animation: mkBulb var(--per) steps(1) infinite; animation-delay: calc(var(--per) / 3 * var(--k)); }
+  html body.b3d #headShelf .sgn .bl { left: calc(var(--x) * var(--p)); top: calc(var(--y) * var(--p)); margin: calc(-2.5 * var(--p)) 0 0 calc(-2.5 * var(--p)); }
+  html body.b3d #headShelf .dc .bl { top: 46%; width: 7.2%; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); }
+  @keyframes mkBulb { 0% { filter: brightness(2.1) sepia(.35) drop-shadow(0 0 calc(2.5 * var(--p)) rgba(255, 205, 80, .95)); } 33.3% { filter: brightness(.8); } }
+  /* the cut-out arrows (arrow_board; arrow_tin for the small ones) and the white-glove hands (hand_sign_a; _b the small one),
+     the hands poking toward my hook */
+  html body.b3d #headShelf .dc { transform: rotate(var(--r, 0deg)) scaleX(var(--sx, 1)); filter: drop-shadow(calc(1.5 * var(--p)) calc(2 * var(--p)) 0 rgba(0, 0, 0, .4));
+    background: url(art/e/mask/arrow_board.webp?h=7978db7584) center / 100% 100% no-repeat; }
+  html body.b3d #headShelf .dc.tiny { background-image: url(art/e/mask/arrow_tin.webp?h=997204d17d); }
+  html body.b3d #headShelf .dc.hd { background: none; }
+  html body.b3d #headShelf .dc.hd::before { content: ""; position: absolute; inset: 0; background: url(art/e/mask/hand_sign_a.webp?h=4126e67a29) center / 100% 100% no-repeat;
+    animation: mkPoke var(--poke) ease-in-out infinite; }
+  html body.b3d #headShelf .dc.hd.b::before { background-image: url(art/e/mask/hand_sign_b.webp?h=4a8dc6ed86); }
+  @keyframes mkPoke { 0%, 30%, 100% { translate: 0 0; } 10% { translate: calc(5 * var(--p)) 0; } 20% { translate: 0 0; } }
+  html body.b3d #headShelf.lost .dc.meHand::before { animation: none; }
+
+  /* ---- the ivory ball rack (입체 판; plan 11): #candles on the shelf's right, 796 x 58 px of the preview; the brass top, the
+     balls, the front lip over their lower third (3-slice, one hole a middle tile, so n holes repeat it n times) */
+  html body #candles.off { display: none; }
+  html body.b3d #candles { display: block; z-index: 1; left: calc(var(--fxR) + 732 * var(--p)); top: calc(var(--fy) + 58 * var(--p)); width: calc(var(--rw, 121) * var(--p));
+    height: calc(34 * var(--p)); gap: 0; --beat: 2.4s; }
+  html body.b3d #candles i { position: absolute; display: block; }
+  html body.b3d #candles .rkTop, html body.b3d #candles .rkFront { left: 0; top: 0; width: 100%; height: 100%; box-sizing: border-box; border: 0 solid transparent;
+    border-image: url(art/e/rack/rack_top.webp?h=ab22d96d4f) 1 44 1 42 fill / calc(.245 * var(--p)) calc(10.76 * var(--p)) calc(.245 * var(--p)) calc(10.27 * var(--p)) round stretch; }
+  /* (a one-pixel top and bottom slice: with none the middle tile is not scaled, 82 px wide, and the holes would not repeat) */
+  html body.b3d #candles .rkFront { z-index: 3; border-image-source: url(art/e/rack/rack_front.webp?h=50bfbb4ddb); }
+  html body.b3d #candles .rkBall { z-index: 2; left: calc(var(--x) * var(--p)); top: calc(11.5 * var(--p)); width: calc(var(--b) * var(--p)); height: calc(var(--b) * var(--p));
+    margin: calc(var(--b) * -.5 * var(--p)) 0 0 calc(var(--b) * -.5 * var(--p)); border-radius: 50%;
+    background: url(art/e/dice/ball_ivory.webp?h=ac07cc4fc7) center / contain no-repeat; box-shadow: 0 0 calc(9 * var(--p)) calc(2 * var(--p)) rgba(255, 248, 220, .38); }
+  /* the last ball shivers; a new round rolls them in from the right; a new hole's ball rolls in last */
+  html body.b3d #candles .rkBall.last { animation: rkWob var(--beat) ease-in-out infinite; }
+  html body.b3d #candles .rkBall.rin { animation: rkIn .5s cubic-bezier(.3, .7, .4, 1) both; }
+  html body.b3d #candles .rkBall.bin { animation: rkBonus .7s .35s cubic-bezier(.3, .7, .4, 1) both; }
+  @keyframes rkWob { 0%, 34%, 100% { transform: none; } 8% { transform: translateX(calc(-1.5 * var(--p))) rotate(-10deg); } 17% { transform: translateX(calc(1.5 * var(--p))) rotate(10deg); }
+    26% { transform: translateX(calc(-1 * var(--p))) rotate(-5deg); } }
+  @keyframes rkIn { 0% { transform: translateX(calc(var(--dx) * var(--p))) rotate(400deg); opacity: 0; } 15% { opacity: 1; } 85% { transform: translateX(calc(-2 * var(--p))) rotate(-8deg); } 100% { transform: none; } }
+  @keyframes rkBonus { 0% { transform: translateX(calc(var(--dx) * var(--p))) rotate(300deg); opacity: 0; } 30% { opacity: 1; } 80% { transform: translateX(calc(-2 * var(--p))) rotate(-6deg); } 100% { transform: none; } }
+  /* the hole a ball just left flashes its brass rim; a new hole flashes gold */
+  html body.b3d #candles .rkFlash { z-index: 1; left: calc(var(--x) * var(--p)); top: calc(8.5 * var(--p)); width: calc(16 * var(--p)); height: calc(7 * var(--p));
+    margin: calc(-3.5 * var(--p)) 0 0 calc(-8 * var(--p)); border-radius: 50%; opacity: 0; animation: rkFlash .6s ease-out; }
+  html body.b3d #candles .rkFlash.gold { animation-duration: .9s; --fc: rgba(255, 210, 90, .95); }
+  @keyframes rkFlash { 0%, 20% { opacity: 1; box-shadow: 0 0 0 calc(2 * var(--p)) #fff3b8, 0 0 calc(10 * var(--p)) calc(3 * var(--p)) var(--fc, rgba(255, 220, 120, .9)); } 100% { opacity: 0; } }
+  /* v0.82.0 (T-1210-05) the leaving ball stays in its hole while the dealer's push starts (ui.js RK_GO .32 s), then it lifts
+     (#rkFly) and its hole flashes */
+  html body.b3d #candles .rkBall.go { animation: rkStay .32s step-end both; }
+  @keyframes rkStay { 0% { opacity: 1; } 100% { opacity: 0; } }
+  html body.b3d #candles .rkFlash.go { animation-delay: .32s; }
+  /* the ball on its way to the wheel (over the dealer, under the bubbles), then a ring of light where it lands */
+  html body.b3d #rkFly { position: fixed; z-index: 41; left: 0; top: 0; pointer-events: none; border-radius: 50%; background: url(art/e/dice/ball_ivory.webp?h=ac07cc4fc7) center / contain no-repeat; }
+  html body.b3d #rkFly.land { background: none; }
+  html body.b3d #rkFly.land::after { content: ""; position: absolute; inset: -25%; border-radius: 50%; border: calc(2 * var(--p)) solid #fff3d6; animation: rkLand .45s ease-out forwards; }
+  @keyframes rkLand { 0% { opacity: .9; transform: scale(.4); } 100% { opacity: 0; transform: scale(1.6); } }
+
+  /* the card row at the top left moves down under the display (the preview's 12-09 left display: 118 px) */
+  html body.b3d #hudStrips { translate: 0 calc(118 * var(--p)); }
+  /* the flat wheel is wider than the tilted one: the board steps right off its rim */
+  html body:not(.b3d) #slate { translate: calc(30 * var(--p)) 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html body #slate .slDays .d.now, html body #slate.covered .slGauge i, html body #slate.danger .slStat, html body #slate.danger .slB::before,
+      html body.b3d #headShelf .bl, html body.b3d #headShelf .dc.hd::before, html body.b3d #candles .rkBall.last { animation: none; }
+    /* v0.87.59 the voucher: a steady light, no slide down (it is simply gone) */
+    html body.b3d #headShelf .mk.me .mkImg { animation: none; filter: drop-shadow(0 0 calc(4 * var(--p)) var(--me)) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+    html body.b3d #headShelf.lost .mk.me .mkImg { filter: brightness(.62) saturate(.7) drop-shadow(calc(2 * var(--p)) calc(3 * var(--p)) 0 rgba(0, 0, 0, .45)); }
+    html body.b3d #headShelf.down .mk.me .mkImg, html body.b3d #headShelf.free .mk.me .tag { animation: none; }
+    html body.b3d #headShelf.free .mk.me .tag { opacity: 0; }
+  }
+}
+
+/* v0.84.0 the size steps (docs/ui-audit-e.md F6 - F8): every text role in the frame sits on one of six steps plus the big
+   number, so the one game font reads as one hand. The steps are frame units (--u is 1.8px at 1280 x 720), so they keep
+   scaling with the window; at 1280 x 720 they are 11 13 15 18 24 32 and 36px. Nothing under 11px (F7).
+   The sizes the older rules set stay in place under this block; each rule here carries :not(#_), which matches everything
+   and only lifts the rule by one id, so it wins over those older rules without !important. */
+@media (min-width: 1180px) {
+  :root { --fs-1: calc(6.11 * var(--u) * var(--tf, 1)); --fs-2: calc(7.22 * var(--u) * var(--tf, 1)); --fs-3: calc(8.33 * var(--u) * var(--tf, 1));
+    --fs-4: calc(10 * var(--u) * var(--tf, 1)); --fs-5: calc(13.33 * var(--u) * var(--tf, 1)); --fs-6: calc(17.78 * var(--u) * var(--tf, 1));
+    --fs-num: calc(20 * var(--u) * var(--tf, 1)); }
+  /* v0.87.26 (T-1211-06, docs/art-ui-review-1211.md 3) the boxes keep the 1280 x 720 steps in px: #ovBox grows with the window
+     by its own zoom (--z) and #helpPop is set in px, so frame units in them grew the words twice in a window over 720 high
+     (a service card's line in two at 1920 x 1080). 1280 x 720 as before */
+  html body #ovBox, html body #helpPop { --fs-1: calc(11px * var(--tf, 1)); --fs-2: calc(13px * var(--tf, 1)); --fs-3: calc(15px * var(--tf, 1));
+    --fs-4: calc(18px * var(--tf, 1)); --fs-5: calc(24px * var(--tf, 1)); --fs-6: calc(32px * var(--tf, 1)); --fs-num: calc(36px * var(--tf, 1)); }
+
+  /* step 1 (11): small labels, tags, hints */
+  html body #headShelf .tag:not(#_), html body #headShelf .meC:not(#_), html body #spinRow .slHint:not(#_), html body #spinRow > #spinBtn .sub:not(#_),
+  html body #wheelWrap > #result .ckNum:not(#_), html body #shop .wTag i:not(#_), html body #helpPop .cellIc b:not(#_),
+  html body #hitBadge .lb:not(#_), html body #wheelWrap > #result:not(#_) { font-size: var(--fs-1); }
+  /* step 2 (13): name plates, tray words, small buttons, wheel numbers, small values */
+  html body #npcPort b:not(#_), html body #myPort b:not(#_), html body #lvBlock .spW:not(#_), html body #lvBlock .spLb b:not(#_),
+  html body #lvBlock .lvBtn:not(#_), html body #sinkBlock .skL:not(#_), html body #sinkBlock .cost:not(#_), html body #board .wn:not(#_),
+  html body #board .cMoney:not(#_), html body #board .jt i:not(#_), html body #wheelWrap.hasRes > #spinRow > #spinBtn:not(#_), html body #wheelWrap > #result .winNum:not(#_),
+  html body #wheelWrap > #result > .bad:not(.small):not(#_), html body #potBadge:not(#_), html body #hitBadge b:not(#_),
+  html body #shop .wTag b:not(#_), html body #bagBtn .bagN:not(#_), html body #slate .lab:not(#_), html body #slate .slDays .d.now:not(#_),
+  html body #ovBox .ovKick:not(#_), html body #ovBox .eqT small:not(#_), html body #ovBox .ovRow .k:not(#_), html body #ovBox .ovRow .v:not(#_),
+  html body #ovBox .wTx .wP:not(#_), html body #ovBox .wTx .wCap:not(#_), html body #ovBox .augc .aPick:not(#_),
+  html body #bagWin .dwFx:not(#_) { font-size: var(--fs-2); }
+  /* step 3 (15): speech, card text, coin buttons and their values, the jackpot and chance values, help text */
+  html body #npcSay .sen:not(#_), html body #mySay .sen:not(#_), html body #slate .slStat:not(#_), html body #board .jt b:not(#_),
+  html body #potBadge b:not(#_), html body #tip b:not(#_), html body #ovBox .augc .tx:not(#_), html body #ovBox .coinBtn:not(#_),
+  html body #ovBox .coinBtn .cost:not(#_), html body #bagWin .zN:not(#_), html body #ovBox .shP:not(#_), html body #ovBox .againBtn:not(#_),
+  html body #helpPop .hpRow > span:not(#_), html body #helpPop li:not(#_), html body #helpPop .hpPcs > *:not(#_), html body #helpPop .hpKeys > span:not(#_) { font-size: var(--fs-3); }
+  /* step 4 (18): sign words, the after-result count, small titles, big buttons, shop goods, the close cross */
+  html body #headShelf .red:not(#_), html body #wheelWrap.hasRes > #spinRow .slNum:not(#_), html body #ovBox .wTx .wP b:not(#_),
+  html body #ovBox .nxAr:not(#_), html body #ovGo:not(#_), html body #ovBox .shN:not(#_), html body #bagWin .bwX:not(#_),
+  html body #helpPop h3:not(#_) { font-size: var(--fs-4); }
+  /* step 5 (24): the spin count, the last result, card names, counts, money in the shop, the sum signs */
+  html body #spinRow .slNum:not(#_), html body #wheelWrap > #result .big:not(#_), html body #ovBox .augc > b:not(#_),
+  html body #ovBox .wTx .wN:not(#_), html body #bagWin .bwCnt b:not(#_), html body #bagWin .bwCnt i:not(#_), html body #ovBox .shMoney:not(#_),
+  html body #ovBox .eqOp:not(#_) { font-size: var(--fs-5); }
+  /* step 6 (32): window titles, the round-end sums */
+  html body #ovBox > h2.win:not(#_), html body #ovBox .eqT b:not(#_) { font-size: var(--fs-6); }
+  /* the big number (36): the chalk slate and what is left after the round */
+  html body #slate .v:not(#_), html body #ovBox .eqT.after b:not(#_) { font-size: var(--fs-num); }
+
+  /* F3 the numbers that change in place keep their box (the font's digits are 0.47 - 0.62em wide, 1ch = 0, the widest):
+     the slate's money and what is short get --dg from ui.js renderSlate (the digits of the number they end on), one ch and
+     the slate's letter spacing each; the one-digit counts get one ch; the chance and the dice the width of their longest value */
+  html body #slate .v, html body #slate .slN { display: inline-block; min-width: calc(var(--dg, 1) * (1ch + 1 * var(--p))); text-align: center; }
+  html body #spinRow .slNum, html body #bagBtn .bagN { display: inline-block; min-width: 1ch; text-align: center; }
+  html body #hitBadge b { display: inline-block; min-width: 4.6ch; text-align: center; }
+  html body #lvBlock .spLb b { display: inline-block; min-width: 2.9ch; text-align: center; }
+
+  /* v0.87.11 (A-1210-20, spin_row.md 9-4) the spin row's words (a54.css #hubDock): set here, after the steps above, so they win.
+     The button 19 units ('돌리기', a54.css), its second line 8, the spins left 13.5; the band's '당첨률' 8.5 and value 13, the
+     result's number 10.5, its money 13, '꽝' 11.5, '잭팟! +45' 9; the jackpot chip 7 and 11 */
+  html body #hubDock > #spinRow > #spinBtn .sub:not(#_), html body #hubDock > #spinRow .slHint:not(#_) { font-size: calc(8 * var(--u)); }
+  html body #hubDock > #spinRow .slNum:not(#_) { font-size: calc(13.5 * var(--u)); }
+  html body #hubDock > #spinRow .slTag:not(#_) { font-size: calc(9 * var(--u)); }
+  html body #hubDock > #hitBadge .lb:not(#_) { font-size: calc(8.5 * var(--u)); }
+  html body #hubDock > #hitBadge b:not(#_) { font-size: calc(13 * var(--u)); }
+  html body #hubDock > #result .big:not(#_) { font-size: calc(10.5 * var(--u)); }
+  html body #hubDock > #result .winNum:not(#_) { font-size: calc(13 * var(--u)); }
+  html body #hubDock > #result > .bad:not(.small):not(#_) { font-size: calc(11.5 * var(--u)); }
+  html body #hubDock > #result .ckNum:not(#_) { font-size: calc(9 * var(--u)); }
+  html body #hubDock > #potBadge:not(#_) { font-size: calc(7 * var(--u)); }
+  html body #hubDock > #potBadge b:not(#_) { font-size: calc(11 * var(--u)); }
+
+  /* v0.87.11 (A-1210-15 2, proto/d3/ui/hud/fb_1210/fb_fix.css 2) the dice tray: its top from 340 to 318 units and 74 tall (the
+     empty band over the cards is gone), '주사위 0/3' and its sockets back over the left column (13 units), the buttons 17 tall,
+     the dice 30 units, the '당첨시' tag the card's width in two lines (14 / 16 px at 1280; it was narrow and pushed right), the
+     tray's words 7.8 units */
+  html body #lvBlock { top: calc(var(--fy) + 318 * var(--u)); height: calc(74 * var(--u)); justify-content: flex-start; gap: calc(3 * var(--u)); }
+  html body #lvBlock .lvPips { position: static; left: auto; top: auto; width: auto; height: auto; flex-direction: column; gap: calc(3 * var(--u));
+    margin: calc(1 * var(--u)) 0 auto; font-size: calc(7.8 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow { gap: calc(3 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow > i.sock { flex-basis: calc(13 * var(--u)); width: calc(13 * var(--u)); height: calc(13 * var(--u)); font-size: calc(13 * var(--u)); }
+  /* v0.87.26 (T-1211-06, review 2) the left column is 54 units: 13 and 3 apart hold three sockets; four are 11 and 2.3 apart,
+     five (the most: two of 놓기 하나 더) 9.4 and 1.6 (ui.js slotPips data-n; six, a test value, 7.8 and 1.2) */
+  html body #lvBlock .lvPips .pipRow[data-n="4"] { gap: calc(2.3 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow[data-n="4"] > i.sock { flex-basis: calc(11 * var(--u)); width: calc(11 * var(--u)); height: calc(11 * var(--u)); font-size: calc(11 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow[data-n="5"] { gap: calc(1.6 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow[data-n="5"] > i.sock { flex-basis: calc(9.4 * var(--u)); width: calc(9.4 * var(--u)); height: calc(9.4 * var(--u)); font-size: calc(9.4 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow[data-n="6"] { gap: calc(1.2 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow[data-n="6"] > i.sock { flex-basis: calc(7.8 * var(--u)); width: calc(7.8 * var(--u)); height: calc(7.8 * var(--u)); font-size: calc(7.8 * var(--u)); }
+  html body #lvBlock .lvBtn { height: calc(17 * var(--u)); }
+  html body #lvBlock .lvBtn:not(#_), html body #sinkBlock .skL:not(#_), html body #sinkBlock .cost:not(#_), html body #bagBtn .bagN:not(#_) { font-size: calc(7.8 * var(--u)); }
+  html body #main > #pieceRow, html body #sinkBlock { top: calc(var(--fy) + 318 * var(--u)); height: calc(74 * var(--u)); }
+  html body #shop .dieCard .die.g { top: calc(10 * var(--u)); width: calc(30 * var(--u)); height: calc(30 * var(--u)); padding: calc(4.1 * var(--u)); gap: calc(1.55 * var(--u));
+    border-radius: calc(6.4 * var(--u)); }
+  html body #shop .dieCard .c { justify-self: stretch; width: auto; max-width: none; margin: 0; left: calc(3.5 * var(--u)); right: calc(3.5 * var(--u));
+    height: calc(22 * var(--u)); bottom: calc(4 * var(--u)); }
+  html body #shop .dieCard .wTag { flex-direction: column; justify-content: center; align-items: center; width: 100%; height: 100%; box-sizing: border-box; gap: 0; }
+  html body #shop .dieCard .wTag i:not(#_) { font-size: calc(7.8 * var(--u)); line-height: 1.1; padding: 0; }
+  html body #shop .dieCard .wTag b:not(#_) { font-size: calc(8.9 * var(--u)); line-height: 1.1; padding: 0; }
+  /* v0.87.26 (T-1211-06, review 1) five dice or more (ui.js renderShop .dense; seven or more .dense2): the v0.76.1 dense sizes
+     above (21 and 18 units at 4 from the top) beat the 30 here and left a small die at the card's top over an empty middle.
+     Now 26 (dense) and 22 (dense2), each in the middle of the room over the money tag (0 to 48 units); dense2's money 7.8 */
+  html body #shop.dense .dieCard .die.g { top: calc(11 * var(--u)); width: calc(26 * var(--u)); height: calc(26 * var(--u)); padding: calc(3.55 * var(--u));
+    gap: calc(1.34 * var(--u)); border-radius: calc(5.55 * var(--u)); }
+  html body #shop.dense2 .dieCard .die.g { top: calc(13 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u)); padding: calc(3 * var(--u));
+    gap: calc(1.14 * var(--u)); border-radius: calc(4.7 * var(--u)); }
+  html body #shop.dense2 .dieCard .wTag b:not(#_) { font-size: calc(7.8 * var(--u)); }
+  /* v0.87.36 (T-1211-15) the die's name between the die and the money tag (its top at 48): each die 2 units higher (the ★
+     marks stay clear of its top), the name on the line between (the die at 1.10 reaches 39.5, 36.8, 34.1). Seven dice:
+     '당첨 시' a size smaller, so it fits the 37 px tag */
+  html body #shop .dieCard .die.g { top: calc(8 * var(--u)); }
+  html body #shop.dense .dieCard .die.g { top: calc(9.5 * var(--u)); }
+  html body #shop.dense2 .dieCard .die.g { top: calc(11 * var(--u)); }
+  html body #shop .dieCard .kN { top: calc(40 * var(--u)); font-size: calc(7 * var(--u)); }
+  html body #shop.dense .dieCard .kN { top: calc(38 * var(--u)); }
+  html body #shop.dense2 .dieCard .kN { top: calc(36 * var(--u)); }
+  html body #shop.dense2 .dieCard .wTag i:not(#_) { font-size: calc(6.3 * var(--u)); letter-spacing: -.03em; }
+  /* v0.87.83 (admin 12-16 "고리로 진행") the pay tag gave way to a ring of six arcs: the die's cover from 12 o'clock clockwise, one
+     arc a pip, the covered gold (the die zoom and the tip say what it pays). ~30 px at 1280 */
+  html body #shop .dieCard .c { display: flex; align-items: center; justify-content: center; }
+  html body #shop .dieCard .dRing { width: calc(17 * var(--u)); height: calc(17 * var(--u)); display: block; overflow: visible; filter: drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+  html body #shop .dieCard .dRing .rb { fill: #1c0a10; stroke: #7a5a2a; stroke-width: 1.1; }
+  html body #shop .dieCard .dRing .hb { fill: #2a1218; stroke: #7a5a2a; stroke-width: .8; }
+  html body #shop .dieCard .dRing path { fill: none; stroke: #3d2229; stroke-width: 5.2; stroke-linecap: butt; }
+  html body #shop .dieCard .dRing path.on { stroke: #ffd45a; filter: drop-shadow(0 0 1.6px rgba(255,200,80,.85)); }
+  html body .dwPay { line-height: 1.2; color: #ffe9e0; white-space: nowrap; }
+  html body .dwPay b { color: #ffe27a; text-shadow: 0 1px 0 #3a0710; }
+  html body #dieZoom .dwPay { font-size: 16px; }
+
+  /* v0.87.14 (art lead, after the v0.87.11 review) 다시 굴리기 in three lines, the three together in the middle of the slot: the
+     dice icon alone (1.3 times as large), '다시 굴리기' in one line at its size, '● 5' as it was */
+  html body #sinkBlock .rrDice .skL:not(#_) { display: flex; flex-direction: column; align-items: center; gap: calc(1.5 * var(--u)); }
+  html body #sinkBlock .rrDice .skIc { width: 1.885em; height: 1.885em; margin: 0; }
+}
+
+/* ---------- v0.87.61 (T-1211-29b, docs/tutorial-plan.md 10-2 · 10-3, the art lead's docs/art-tutorial-1211.md) the tutorial
+   board (ui.js tbStart): the slate, the bag and 다시 굴리기 dimmed until the lights; the player a black silhouette with a plain
+   round head on the neck (the object head masked off), no name; the guest's lamps off; my hook on the shelf empty. The lights
+   (1.6 s, the art's keyframes): a beam from the ceiling, the black lifting with a short over-bright, a warm glow over the real
+   head; the voucher drops onto the hook. 건너뛰기 in the corner, 다 걸기 over the spin button */
+html body.tutOff #slate, html body.tutOff #bagBtn, html body.tutOff .rrDice { filter: brightness(.36) saturate(.45); pointer-events: none; }
+html body #myPort.tutSil .pMove { filter: brightness(0) drop-shadow(0 0 1px rgba(255, 206, 160, .8)) drop-shadow(0 0 12px rgba(200, 48, 78, .45)); }
+html body #myPort.tutSil .pImg { -webkit-mask-image: var(--tutMask); mask-image: var(--tutMask); }
+html body #myPort.tutSil .pName { visibility: hidden; }
+.tutHead { position: absolute; pointer-events: none; border-radius: 50% 50% 46% 46%; background: #000; opacity: 0; }
+#myPort.tutSil .tutHead { opacity: 1; }
+#tutDark { position: fixed; inset: 0; pointer-events: none; z-index: 40; opacity: 0;
+  background: radial-gradient(ellipse 30% 62% at 85% 50%, rgba(8, 3, 10, .55), rgba(8, 3, 10, .28) 70%, rgba(8, 3, 10, .16)); }
+body.tutPre #tutDark { opacity: 1; }
+#tutBeam { position: fixed; pointer-events: none; z-index: 41; mix-blend-mode: screen; opacity: 0; filter: blur(12px);
+  background: linear-gradient(to bottom, rgba(255, 232, 180, .7), rgba(255, 206, 150, .3) 55%, rgba(255, 180, 120, .1) 85%, rgba(255, 180, 120, 0));
+  clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
+#tutGlint { position: absolute; pointer-events: none; border-radius: 50%; mix-blend-mode: screen; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255, 240, 210, .8), rgba(255, 200, 140, .32) 55%, rgba(255, 180, 120, 0)); }
+body.tutLit #tutDark { animation: tutDarkK 1.6s both; }
+body.tutLit #tutBeam { animation: tutBeamK 2.4s both; }
+html body.tutLit #myPort .pMove { animation: tutLiftK 1.6s both; }
+body.tutLit #tutGlint { animation: tutGlintK 1.6s both; }
+body.tutLit.tutFade #tutBeam { animation: tutFadeK 2s both; }
+@keyframes tutDarkK { 0%, 13% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes tutBeamK { 0% { opacity: 0; } 4% { opacity: 1; } 8% { opacity: .06; } 13% { opacity: 1; } 40% { opacity: .85; } 100% { opacity: 0; } }
+@keyframes tutLiftK { 0% { filter: brightness(0) drop-shadow(0 0 1px rgba(255, 206, 160, .8)) drop-shadow(0 0 12px rgba(200, 48, 78, .45)); }
+  4% { filter: brightness(.75) drop-shadow(0 0 1px rgba(255, 206, 160, .5)) drop-shadow(0 0 14px rgba(255, 190, 130, .3)); }
+  8% { filter: brightness(.08) drop-shadow(0 0 1px rgba(255, 206, 160, .8)) drop-shadow(0 0 12px rgba(200, 48, 78, .45)); }
+  13% { filter: brightness(.6) drop-shadow(0 0 1px rgba(255, 206, 160, .5)) drop-shadow(0 0 14px rgba(255, 190, 130, .3)); }
+  30% { filter: brightness(1.3) drop-shadow(0 0 1px rgba(255, 206, 160, .35)) drop-shadow(0 0 16px rgba(255, 190, 130, .35)); }
+  60%, 100% { filter: brightness(1) drop-shadow(0 0 0 rgba(255, 206, 160, 0)) drop-shadow(0 0 0 rgba(255, 190, 130, 0)); } }
+@keyframes tutGlintK { 0%, 16% { opacity: 0; } 32% { opacity: .85; } 85%, 100% { opacity: 0; } }
+@keyframes tutFadeK { from { opacity: .45; } to { opacity: 0; } }
+html body #headShelf.tutEmpty .mk.me .mkImg, html body #headShelf.tutEmpty .mk.me .tag { opacity: 0; animation: none; }
+html body #headShelf.tutHang .mk.me .mkImg, html body #headShelf.tutHang .mk.me .tag { animation: mkDrop .7s both; }
+#tbSkip { position: fixed; right: 18px; bottom: 12px; z-index: 56; padding: 6px 10px; border: 0; background: none; cursor: pointer;
+  color: rgba(240, 225, 200, .72); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+#tbSkip:hover, #tbSkip:focus-visible { color: #fff4dc; }
+/* v0.87.83 (admin 12-16, plan A) the all-in button stands where the spin button does, at its size (ui.js tbWish sets the box);
+   the spin button waits under it. Crimson, a gold rim, the glow breathing */
+#tbAllIn { position: fixed; z-index: 90; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; font: inherit;
+  font-size: calc(15 * var(--u)); letter-spacing: .08em; color: #ffe9b8; text-shadow: 0 2px 0 rgba(60, 0, 8, .8);
+  background: linear-gradient(#b8283a, #5e0f1a); border: 3px solid #e8b65a; border-radius: 12px;
+  box-shadow: 0 0 18px rgba(255, 180, 90, .55), inset 0 1px 0 rgba(255, 230, 190, .35); animation: tbAllBreath 1.5s ease-in-out infinite; }
+#tbAllIn:hover { filter: brightness(1.15); }
+#tbAllIn[hidden] { display: none; }
+@keyframes tbAllBreath { 0%, 100% { box-shadow: 0 0 14px rgba(255, 180, 90, .4), inset 0 1px 0 rgba(255, 230, 190, .35); }
+  50% { box-shadow: 0 0 34px 6px rgba(255, 196, 100, .85), inset 0 1px 0 rgba(255, 230, 190, .35); } }
+html body.tbAllOn #spinBtn { visibility: hidden; }
+/* the tutorial's bubble: Odel's name small at its head. v0.87.86 (T-1216-02) no red to-do row any more (the lit target and its
+   breathing ring say what to press); the lines come broken by data.js's own line breaks (about 18 syllables a row), so the bubble
+   is wide enough for one such row (18 x the 8.33u line size) and keeps a Korean word whole; a little more air between rows */
+html body.tutBoard #npcSay .tLine::before { content: "오델"; display: block; margin-bottom: .2em; font-size: .7em; letter-spacing: .12em; color: #7a4a22; opacity: .85; }
+@media (min-width: 1180px) {
+  html body.tutBoard #npcSay:not(#_) { max-width: calc(170 * var(--u)); }
+  html body.tutBoard #npcSay .tLine:not(#_) { white-space: pre-line; word-break: keep-all; line-height: 1.55; }
+  html body.tutBoard #npcSay .sen:not(#_) { word-break: keep-all; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.tutLit #tutDark { animation: tutDarkR .3s both; }
+  body.tutLit #tutBeam { animation: tutBeamR .3s both; }
+  html body.tutLit #myPort .pMove, body.tutLit #tutGlint { animation: none; }
+  html body #headShelf.tutHang .mk.me .mkImg, html body #headShelf.tutHang .mk.me .tag { animation: none; }
+}
+@keyframes tutDarkR { from { opacity: 1; } to { opacity: 0; } }
+@keyframes tutBeamR { from { opacity: 0; } to { opacity: .45; } }
+
+/* ---------- v0.87.71 (T-1216-01, docs/tutorial-plan.md 11, docs/tutorial-v2/) the tutorial's second edition (ui.js tbInit · tbGo):
+   the room dimmed with a hole cut round the target (#tbShade, its clip-path set by ui.js tbLayout), a ring breathing on each
+   hole (.tbRing), the follow-me ghost (#tbGhost), the nameless guest's black shape in my place (#tbGuestImg, art/e/comic/guest_sil.webp?h=20e039d5ba
+   and its rim light, A-1216-01), the money envelope (#tbEnv). Light only, no shapes. The speech boxes stand over the dark */
+#tbShade { position: fixed; inset: 0; z-index: 83; pointer-events: none; opacity: 0; transition: opacity .4s; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+#tbCone { position: fixed; z-index: 84; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity .5s; }
+#tbCone::before { content: ""; position: absolute; inset: 0 0 8px 0; filter: blur(7px);
+  background: linear-gradient(to bottom, rgba(255, 232, 180, 0), rgba(255, 224, 170, .32) 40%, rgba(255, 206, 150, .5));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 34%, #000 66%, transparent); mask-image: linear-gradient(to right, transparent, #000 34%, #000 66%, transparent); }
+#tbCone::after { content: ""; position: absolute; left: -6%; right: -6%; bottom: -16px; height: 46px; filter: blur(5px);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 226, 170, .6), rgba(255, 206, 150, .22) 55%, rgba(255, 190, 120, 0) 72%); }
+/* v0.87.79 the guest lit by the beam: the rim stronger, a warm light on the head and shoulders (over the black shape only) */
+body.tbGuestLit #tbGuestImg::after { filter: brightness(1.7) drop-shadow(0 0 5px rgba(255, 214, 160, .85)); }
+#tbGuestImg::before { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .5s;
+  background: linear-gradient(to bottom, rgba(255, 206, 150, .5), rgba(255, 176, 112, .16) 55%, rgba(255, 160, 100, 0) 85%);
+  -webkit-mask: url("art/e/comic/guest_sil.webp?h=20e039d5ba") 50% 100% / contain no-repeat; mask: url("art/e/comic/guest_sil.webp?h=20e039d5ba") 50% 100% / contain no-repeat; }
+body.tbGuestLit #tbGuestImg::before { opacity: 1; }
+.tbRing { position: fixed; z-index: 84; box-sizing: border-box; pointer-events: none; border: 1px solid rgba(255, 226, 170, .55); border-radius: 14px;
+  box-shadow: 0 0 22px 3px rgba(255, 196, 100, .55), inset 0 0 16px rgba(255, 196, 100, .22); animation: tbBreath 1.6s ease-in-out infinite; }
+.tbRing.bad { animation: tbBad .5s ease-out; }
+@keyframes tbBreath { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.045); } }
+@keyframes tbBad { 0% { opacity: 1; transform: scale(1); box-shadow: 0 0 34px rgba(255, 90, 60, .95), inset 0 0 22px rgba(255, 90, 60, .6); border-color: #ff6a4a; }
+  100% { opacity: 1; transform: scale(1.0); } }
+#tbGhost { position: fixed; z-index: 84; box-sizing: border-box; pointer-events: none; opacity: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 244, 214, .85), rgba(255, 214, 140, .45) 55%, rgba(255, 190, 110, 0)); filter: blur(1px); }
+/* v0.87.77 the tutorial: no die preview card over the wheel, no hub plate (the last cell's money), no jackpot sign before its scene */
+html body.tutBoard #dieZoom { display: none !important; }
+html body.tutBoard #cv3Hub { display: none; }
+html body.tutBoard.tbNoJack .jh { display: none !important; }
+html body.tutBoard #npcSay, html body.tutBoard #mySay { z-index: 86; }
+html body.tutBoard #mySay .tName { display: none; }
+html body #myPort.tutGuest .pImg, html body #myPort.tutGuest .pName { visibility: hidden; }
+#tbGuestImg { position: absolute; inset: 0; pointer-events: none; background: url("art/e/comic/guest_sil.webp?h=20e039d5ba") 50% 100% / contain no-repeat; animation: tbGuestIn 1.2s both; }
+#tbGuestImg::after { content: ""; position: absolute; inset: 0; background: url("art/e/comic/guest_sil_rim.webp?h=a5daad6440") 50% 100% / contain no-repeat; }
+@keyframes tbGuestIn { from { opacity: 0; } to { opacity: 1; } }
+html body.tbNoDice #shop .dieCard { visibility: hidden; }
+/* v0.87.83 (A-1216-03) the play money is a banded stack (art/e/ui/cash_stack.webp?h=4b39fe49c8, 480 x 246); ui.js sets its box (240 x 123 at 1280) */
+#tbEnv { position: fixed; z-index: 82; cursor: pointer; background: url("art/e/ui/cash_stack.webp?h=4b39fe49c8") center / contain no-repeat;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .55)); transition: transform .9s ease-in, opacity .9s ease-in; }
+#tbEnv.go { transform: translate(var(--gx, -320px), var(--gy, -50px)) rotate(-10deg) scale(.45); opacity: 0; pointer-events: none; }
+html body.tbBlack #tbSkip { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .tbRing { animation: none; }
+  #tbShade { transition: opacity .15s; }
+  #tbEnv { transition: opacity .3s; }
+  #tbEnv.go { transform: none; }
+}

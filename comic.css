@@ -1,0 +1,80 @@
+/* v0.87.52 the opening comic (src/comic.js, docs/comic-e.md 3; the lights' places docs/art-comic-1211.md 2): over the title and
+   the select screen (57) with the settings (58), under the veil between screens (59). A 1280 x 720 box scaled to the page
+   (--sk, ui.js scrFit), dark round it. Light only, no shapes: the art's own lights a little brighter now and then, slanted
+   rain, the lamp going out, the neon coming on, the light coming down from the top. No frame or box behind the words. */
+#comic { position: fixed; inset: 0; z-index: 58; overflow: hidden; background: #050304; cursor: pointer; outline: none;
+  user-select: none; -webkit-user-select: none; font-family: var(--font-ui); }
+#comic[hidden] { display: none; }
+#comic .cmBox { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--sk, 1)); }
+#comic .cmStage { position: absolute; inset: 0; transform-origin: 50% 42%; }
+#comic .cmStage i, #comic .cmStage > span { position: absolute; display: block; pointer-events: none; }
+#comic .cmPic, #comic .cmOff, #comic .cmGuest, #comic .cmRim { inset: 0; background: center / 100% 100% no-repeat; }
+
+/* panel 2's lamp: the picture without it comes in at once (a click) */
+#comic .cmOff { opacity: 0; transition: opacity 60ms linear; }
+#comic .cmOff.on { opacity: 1; }
+
+/* the lights over the art (comic.js glowHtml: its box round the light, its colour --c) */
+#comic .cmLights { inset: 0; }
+#comic .cmGlow { border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); mix-blend-mode: screen; opacity: .55; }
+#comic .cmLights.off .cmGlow { opacity: 0; animation: none; transition: opacity 60ms linear; }
+#comic .cmGlow[data-m="alt"] { animation: cmEmber 2.4s ease-in-out infinite; }
+#comic .cmGlow[data-m="alt2"] { animation: cmEmber 2.4s ease-in-out -1.2s infinite; }
+#comic .cmGlow[data-m="flicker"] { animation: cmFlicker 5.3s steps(1, end) infinite; }
+#comic .cmGlow[data-m="sway"] { animation: cmSway 3.1s ease-in-out infinite alternate; }
+#comic .cmGlow[data-m="breathe"] { animation: cmBreathe 3.6s ease-in-out infinite; }
+#comic .cmGlow[data-m="breathe2"] { animation: cmBreathe 3.6s ease-in-out -1.8s infinite; }   /* v0.87.54 (second art) half a beat on */
+#comic .cmGlow[data-m="still"] { opacity: .5; }
+#comic .cmGlow[data-m="blink"] { animation: cmBlink 4.2s steps(1, end) infinite; }
+#comic .cmGlow[data-m="drop"] { opacity: 0; animation: cmDrop 2.8s ease-out 1s infinite; }
+@keyframes cmEmber { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@keyframes cmFlicker { 0%, 70%, 72.5%, 74.5%, 100% { opacity: .5; } 71% { opacity: .12; } 73.5% { opacity: .2; } }
+@keyframes cmSway { from { opacity: .4; transform: translateX(-7px) scaleX(1); } to { opacity: .65; transform: translateX(7px) scaleX(1.07); } }
+@keyframes cmBreathe { 0%, 100% { opacity: .4; } 50% { opacity: .8; } }
+@keyframes cmBlink { 0%, 59%, 61.5%, 64.5%, 100% { opacity: .9; } 60% { opacity: .08; } 63% { opacity: .05; } }
+@keyframes cmDrop { 0%, 78% { opacity: 0; } 84% { opacity: 1; } 94%, 100% { opacity: 0; } }
+
+/* the rain (a canvas comic.js draws on) */
+#comic .cmRain { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; opacity: 0; transition: opacity .4s; }
+#comic .cmRain.on { opacity: 1; }
+
+/* panel 4: the title's room (title.css #titleScr .tSpokes · .tHub), dark until the light comes down from the top */
+#comic .cmSpokes { left: 533.73px; top: 218.8px; width: 570.67px; height: 570.67px; clip-path: ellipse(282.07px 160px at 50% 50%);
+  filter: drop-shadow(0 3.33px 0 #571624) drop-shadow(0 4.67px 0 rgba(20, 10, 16, .85)); }
+#comic .cmSpokes > i { inset: 0; background: center / 100% 100% no-repeat; transform: scaleY(.5672); }
+#comic .cmHub { left: 698px; top: 416px; width: 250.67px; height: 161.33px; background: center / 100% 100% no-repeat; }
+@property --cd { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+#comic .cmShade { inset: 0; background: linear-gradient(to bottom, rgba(5, 3, 4, 0) calc(var(--cd) - 40%), rgba(5, 3, 4, .9) var(--cd));
+  transition: --cd 1s ease-in; }
+#comic .cmShade.gone { --cd: 140%; }
+#comic .cmShade.now { transition: none; }
+#comic .cmRim { opacity: 0; transition: opacity .6s ease-out; }
+#comic .cmRim.on { opacity: 1; }
+/* the neon: dark glass, then lit (its red wash on the wall behind it) */
+#comic .cmWash { width: 660px; height: 300px; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 40, 60, .55), rgba(255, 40, 60, .16) 55%, transparent); }
+#comic .cmWash.on { opacity: 1; }
+#comic .cmNeon { position: absolute; width: 800px; text-align: center; line-height: 1; letter-spacing: .08em; white-space: nowrap;
+  color: rgba(96, 26, 36, .9); text-shadow: 0 2px 0 rgba(0, 0, 0, .6); pointer-events: none; }
+#comic .cmNeon.on { color: #ffe3e6; text-shadow: 0 0 2px #ff8090, 0 0 8px #ff3a50, 0 0 18px #ff1a36, 0 0 40px rgba(255, 26, 54, .8),
+  0 0 80px rgba(255, 26, 54, .45); }
+
+/* the words: the dark strip at the bottom (y 576 ~ 720), cream on a soft shadow, no box */
+#comic .cmText { position: absolute; left: 0; right: 0; top: 576px; height: 144px; margin: 0; padding: 0 120px 8px; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; text-align: center; word-break: keep-all;
+  font-size: 26px; line-height: 1.5; color: #f6e8c4; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 0, 0, .9);
+  opacity: 0; transform: translateY(6px); transition: opacity .3s ease-out, transform .3s ease-out; pointer-events: none; }
+#comic .cmText.on { opacity: 1; transform: none; }
+
+/* the dark between panels, and the skip over it */
+#comic .cmDark { position: absolute; inset: 0; background: #050304; opacity: 1; pointer-events: none;
+  transition-property: opacity; transition-timing-function: ease-in-out; }
+#comic .cmSkip { position: absolute; right: 22px; top: 14px; padding: 6px 10px; margin: 0; border: 0; background: none; cursor: pointer;
+  font: 17px/1 var(--font-ui); color: rgba(246, 232, 196, .5); text-shadow: 0 1px 2px #000; transition: color .15s; }
+#comic .cmSkip:hover, #comic .cmSkip:focus-visible { color: #f6e8c4; }
+
+/* less motion (comic.js cmStill): the lights stand, nothing eases */
+#comic.cmStill .cmGlow { animation: none; }
+#comic.cmStill .cmGlow[data-m="drop"] { opacity: .5; }
+#comic.cmStill .cmText, #comic.cmStill .cmRim, #comic.cmStill .cmShade, #comic.cmStill .cmOff { transition: none; transform: none; }

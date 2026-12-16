@@ -1,0 +1,150 @@
+/* I-0003 game A v0.81.0 the pressure stages (src/press.js; style E batch 3, docs/art-e-handoff.md 6 · proto/d3/fx/pressure/plan.md).
+   The nearer the round's debt is to beating you, the darker and smokier the room: stage 0 calm .. 4 the edge (ui.js prsStage).
+   #prsRoom (z 0) sits right after the table canvas (#b3Room), so it is over the back wall and the table only: the wheel (z 2),
+   the dealer (z 3), the ball rack (z 1), the shelf (z 0, later), the people, the tray and the boxes stay over it. Its backdrop
+   is darkened (brightness · saturation · contrast); the shelf's plank and masks get the same as a filter (they stand over it), my
+   mask alone keeps its light at stage 4. Inside, in the frame: the neon's red down the wall (light, soft), wall grime (stage 4),
+   the far smoke band on the top of the wall, the near one over the table's far edge, the side columns, soot and water stains in
+   the four corners, smoke puffs rising from the floor, and the red-black edge in three hard rings that beats like a heart.
+   Light only (no flash: nothing gets brighter); a stage steps in .9 s in three (back to 0 in .6 s), a stage going up squeezes
+   once (the edge snaps in, the room dips darker). Reduced motion (or 회전·당첨 연출 off: no layer at all): nothing beats,
+   drifts or rises. Only on the 3D table (body.b3d). */
+#prsRoom { position: fixed; inset: 0; z-index: 0; pointer-events: none; display: none;
+  --b: 1; --bp: 1; --s: 1; --c: 1; --r: 0; --amp: 1; --st: calc(150 * var(--u, 1.8px));
+  transition: -webkit-backdrop-filter .9s steps(3, end), backdrop-filter .9s steps(3, end); }
+html body.b3d #prsRoom.on { display: block; }
+#prsRoom.lit { -webkit-backdrop-filter: brightness(var(--b)) saturate(var(--s)) contrast(var(--c)); backdrop-filter: brightness(var(--b)) saturate(var(--s)) contrast(var(--c)); }
+#prsRoom.s0 { transition-duration: .6s; }
+/* v0.82.0 (T-1210-05, flipbook plan L4 · 6-2) a big win: the wall and the table go dark round the lit wheel (press.js dim: --wb, the
+   darker of the win's and the stage's), in three steps in .2 s; back the way a stage steps (.9 s, at stage 0 .6 s) */
+#prsRoom.lit.win { -webkit-backdrop-filter: brightness(var(--wb, .26)) saturate(var(--s)) contrast(var(--c)); backdrop-filter: brightness(var(--wb, .26)) saturate(var(--s)) contrast(var(--c));
+  transition-duration: .2s; }
+#prsRoom > div, #prsRoom .pF > div { position: absolute; inset: 0; opacity: 0; transition: opacity .9s steps(3, end); }
+#prsRoom.s0 > div, #prsRoom.s0 .pF > div { transition-duration: .6s; }
+/* the frame (640 x 400 units): the pictures are placed in it and cut at its sides */
+#prsRoom .pF { left: var(--fxL, 0px); top: var(--fy, 0px); right: auto; bottom: auto; width: calc((640 + 2 * var(--dx, 0)) * var(--u, 1.8px)); height: calc(400 * var(--u, 1.8px));
+  overflow: hidden; opacity: 1; }
+#prsRoom .pF i { position: absolute; display: block; pointer-events: none; }
+/* the neon's red thrown down the wall (light, so soft) */
+#prsRoom .pRed { background: linear-gradient(180deg, rgba(255, 34, 52, var(--r)) 0, rgba(190, 18, 40, calc(var(--r) * .5)) 7%, rgba(120, 8, 24, calc(var(--r) * .18)) 15%, transparent 24%); }
+/* the wall's top: grime run down from it (stage 4), the far band; the near band over the table's far edge (near 65 units).
+   The bands are wider than the frame and slide (70 · 95 s there and back); their picture is the wall's height (256 -> 58 units) */
+#prsRoom .pGrime i { left: 0; top: 0; width: 100%; height: calc(58 * var(--u)); background: 0 0 / auto 100% repeat-x; }
+#prsRoom .pFar i, #prsRoom .pNear i { left: 0; width: 200%; will-change: transform; }
+#prsRoom .pFar i { top: 0; height: calc(58 * var(--u)); background: 0 0 / auto 100% repeat-x;
+  animation: prsDrift 70s linear infinite alternate; }
+#prsRoom .pNear i { top: calc(24 * var(--u)); height: calc(74.3 * var(--u)); background: 0 0 / auto 100% repeat-x;
+  animation: prsDrift 95s linear -30s infinite alternate-reverse; }
+@keyframes prsDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* the side columns: the picture (512 x 1024) the frame's height, its middle pulled 64 units past the side so about 200 px of
+   it shows; it rises (seamless upright) and sways. The right one mirrored */
+#prsRoom .pSide i { top: 0; width: calc(200 * var(--u)); height: 100%; overflow: hidden; animation: prsSway 80s ease-in-out infinite alternate; }
+#prsRoom .pSide i.l { left: calc(-64 * var(--u)); }
+#prsRoom .pSide i.r { right: calc(-64 * var(--u)); --flip: -1; animation-delay: -40s; }
+#prsRoom .pSide i b { position: absolute; left: 0; top: 0; width: 100%; height: 200%; background: 0 0 / 100% 50% repeat-y;
+  animation: prsUp 60s linear infinite; will-change: transform; }
+#prsRoom .pSide i.r b { animation-delay: -27s; }
+@keyframes prsSway { from { transform: scaleX(var(--flip, 1)) translateX(calc(-10 * var(--u))); } to { transform: scaleX(var(--flip, 1)) translateX(calc(10 * var(--u))); } }
+@keyframes prsUp { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+/* soot (top) and water (the two lower ones, turned) in the corners: the picture's corner is its top left */
+#prsRoom .pStain i { width: var(--st); height: var(--st); background: center / 100% 100% no-repeat; transition: width .9s steps(3, end), height .9s steps(3, end); }
+#prsRoom .pStain i.tl { left: 0; top: 0; }
+#prsRoom .pStain i.tr { right: 0; top: 0; transform: scaleX(-1); }
+#prsRoom .pStain i.bl { left: 0; bottom: 0; transform: rotate(-90deg); }
+#prsRoom .pStain i.br { right: 0; bottom: 0; transform: rotate(180deg); }
+#prsRoom.s4 { --st: calc(215 * var(--u, 1.8px)); }
+/* puffs from the floor (press.js makes them: --x, --sz, --rh rise, --du, --dl): they rise their height and go in steps */
+#prsRoom .pRise i { left: var(--x); top: calc(100% - var(--sz) * .45); width: var(--sz); height: var(--sz); background: center / 100% 100% no-repeat; opacity: 0;
+  animation: prsPuff var(--du) linear var(--dl) infinite, prsPuffA var(--du) steps(6, end) var(--dl) infinite; will-change: transform; }
+@keyframes prsPuff { from { transform: translate(0, 0); } to { transform: translate(var(--sx), calc(-1 * var(--rh))); } }
+@keyframes prsPuffA { 0% { opacity: 0; } 12% { opacity: .95; } 55% { opacity: .8; } 100% { opacity: 0; } }
+/* the edge: a red-black vignette in three hard rings, larger than the screen so the beat can move it; a thin band of red light
+   just inside it that brightens on each beat */
+#prsRoom .pVig, #prsRoom .pBeat { inset: -8%; transform-origin: 50% 47%; will-change: transform; }
+#prsRoom .pVig { background: radial-gradient(ellipse 62% 67% at 50% 47%, transparent 0 var(--v1, 80%), rgba(34, 3, 9, .5) var(--v1, 80%) var(--v2, 200%), rgba(14, 2, 5, .72) var(--v2, 200%) var(--v3, 300%), rgba(4, 1, 2, .9) var(--v3, 300%)); }
+/* (the preview's band was hard on both sides: on the game screen it read as a red oval drawn over the table, so here it fades in
+   from inside and stops on the vignette's first step: light thrown in from the edge, no line of its own) */
+#prsRoom .pBeat { background: radial-gradient(ellipse 62% 67% at 50% 47%, transparent 0 calc(var(--v1, 80%) - 12%), rgba(255, 30, 50, .2) var(--v1, 80%), transparent var(--v1, 80%)); }
+@keyframes prsBeat1 { 0%, 100% { transform: scale(1); } 14% { transform: scale(var(--amp)); } 42% { transform: scale(1); } }
+@keyframes prsGlow1 { 0%, 100% { opacity: .2; } 14% { opacity: 1; } 42% { opacity: .2; } }
+@keyframes prsBeat2 { 0%, 100% { transform: scale(1); } 11% { transform: scale(var(--amp)); } 21% { transform: scale(calc((1 + var(--amp)) / 2)); } 31% { transform: scale(calc(var(--amp) - .012)); } 58% { transform: scale(1); } }
+@keyframes prsGlow2 { 0%, 100% { opacity: .25; } 11% { opacity: .85; } 21% { opacity: .4; } 31% { opacity: 1; } 58% { opacity: .25; } }
+/* the stages: the room's light, the edge, the layers. Stage 4: the bands and the grime are darker and fainter, so the top of
+   the screen does not fill with flat stripes (art review: little light between the bands and the darkened wall) */
+#prsRoom.s1 { --b: .76; --s: .84; --c: 1.04; --r: .14; }
+#prsRoom.s1 .pRed { opacity: 1; } #prsRoom.s1 .pVig { opacity: 1; --v1: 76%; }
+#prsRoom.s2 { --b: .64; --s: .76; --c: 1.06; --r: .18; --amp: .97; }
+#prsRoom.s2 .pRed { opacity: 1; }
+#prsRoom.s2 :is(.pVig, .pBeat) { --v1: 70%; --v2: 86%; }
+#prsRoom.s2 .pVig { opacity: 1; animation: prsBeat1 1.8s cubic-bezier(.3, 0, .3, 1) infinite; }
+#prsRoom.s2 .pBeat { opacity: .4; animation: prsBeat1 1.8s cubic-bezier(.3, 0, .3, 1) infinite, prsGlow1 1.8s cubic-bezier(.3, 0, .3, 1) infinite; }
+#prsRoom.s2 .pFar { opacity: .5; } #prsRoom.s2 .pRise { opacity: 1; }
+#prsRoom.s3 { --b: .5; --s: .66; --c: 1.08; --r: .24; --amp: .955; }
+#prsRoom.s3 .pRed { opacity: 1; }
+#prsRoom.s3 :is(.pVig, .pBeat) { --v1: 62%; --v2: 77%; --v3: 92%; }
+#prsRoom.s3 .pVig { opacity: 1; animation: prsBeat1 1.25s cubic-bezier(.3, 0, .3, 1) infinite; }
+#prsRoom.s3 .pBeat { opacity: .5; animation: prsBeat1 1.25s cubic-bezier(.3, 0, .3, 1) infinite, prsGlow1 1.25s cubic-bezier(.3, 0, .3, 1) infinite; }
+#prsRoom.s3 .pFar { opacity: .7; filter: brightness(.8); } #prsRoom.s3 .pNear { opacity: .55; filter: brightness(.8); }
+#prsRoom.s3 .pSide { opacity: .55; } #prsRoom.s3 .pStain { opacity: .9; } #prsRoom.s3 .pRise { opacity: 1; }
+#prsRoom.s4 { --b: .36; --s: .56; --c: 1.1; --r: .3; --amp: .94; }
+#prsRoom.s4 .pRed { opacity: 1; }
+#prsRoom.s4 :is(.pVig, .pBeat) { --v1: 54%; --v2: 69%; --v3: 84%; }
+#prsRoom.s4 .pVig { opacity: 1; animation: prsBeat2 .9s cubic-bezier(.3, 0, .3, 1) infinite; }
+#prsRoom.s4 .pBeat { opacity: .6; animation: prsBeat2 .9s cubic-bezier(.3, 0, .3, 1) infinite, prsGlow2 .9s cubic-bezier(.3, 0, .3, 1) infinite; }
+#prsRoom.s4 .pGrime { opacity: .9; }
+#prsRoom.s4 .pFar { opacity: .6; filter: brightness(.5); } #prsRoom.s4 .pNear { opacity: .5; filter: brightness(.5); }
+#prsRoom.s4 .pSide { opacity: .7; filter: brightness(.7); } #prsRoom.s4 .pStain { opacity: .9; } #prsRoom.s4 .pRise { opacity: 1; filter: brightness(.8); }
+/* the squeeze when the stage goes up (1 s, once): the edge snaps in and lets go, the room dips darker and comes back */
+#prsRoom.up .pVig { animation: prsSqueeze 1s cubic-bezier(.2, .8, .3, 1) 1; }
+#prsRoom.up .pBeat { animation: prsSqueeze 1s cubic-bezier(.2, .8, .3, 1) 1, prsSqueezeG 1s cubic-bezier(.2, .8, .3, 1) 1; }
+#prsRoom.up.lit { animation: prsDip 1s cubic-bezier(.2, .8, .3, 1) 1; }
+@keyframes prsSqueeze { 0% { transform: scale(1.03); } 28% { transform: scale(.86); } 100% { transform: scale(1); } }
+@keyframes prsSqueezeG { 0% { opacity: .3; } 28% { opacity: 1; } 100% { opacity: .5; } }
+@keyframes prsDip { 0% { -webkit-backdrop-filter: brightness(var(--bp)) saturate(var(--s)) contrast(var(--c)); backdrop-filter: brightness(var(--bp)) saturate(var(--s)) contrast(var(--c)); }
+  28% { -webkit-backdrop-filter: brightness(calc(var(--b) * .55)) saturate(var(--s)) contrast(var(--c)); backdrop-filter: brightness(calc(var(--b) * .55)) saturate(var(--s)) contrast(var(--c)); }
+  100% { -webkit-backdrop-filter: brightness(var(--b)) saturate(var(--s)) contrast(var(--c)); backdrop-filter: brightness(var(--b)) saturate(var(--s)) contrast(var(--c)); } }
+/* the shelf in the same light (it stands over the layer); stage 4: my mask alone keeps its light, a warm glow round it */
+html body.b3d #headShelf .hsStand, html body.b3d #headShelf .mkBox > * { transition: filter .9s steps(3, end); }
+html body.b3d.prs1 #headShelf :is(.hsStand, .mkBox > *) { filter: brightness(.76) saturate(.84); }
+html body.b3d.prs2 #headShelf :is(.hsStand, .mkBox > *) { filter: brightness(.64) saturate(.76); }
+html body.b3d.prs3 #headShelf :is(.hsStand, .mkBox > *) { filter: brightness(.5) saturate(.66); }
+html body.b3d.prs4 #headShelf :is(.hsStand, .mkBox > *) { filter: brightness(.36) saturate(.56); }
+html body.b3d.prs4 #headShelf:not(.lost) .mkBox > .mk.me { filter: drop-shadow(0 0 2px var(--me, #ffd9a8)) drop-shadow(0 0 10px var(--me, #ffd9a8)); }
+/* the ball rack's last ball (skin.css rkWob, 2.4 s) shivers on the edge's beat */
+html body.b3d.prs2 #candles { --beat: 1.8s; }
+html body.b3d.prs3 #candles { --beat: 1.25s; }
+html body.b3d.prs4 #candles { --beat: .9s; }
+/* reduced motion: nothing beats, drifts, rises or squeezes (the stage still steps) */
+html body.prsCalm #prsRoom, html body.prsCalm #prsRoom * { animation: none !important; }
+
+/* v0.81.0 the card burn: a copy of the card over it. v0.87.13 (T-1210-19) only the tray's dice at game over burn as copies
+   (ui.js burnCards); the copy burns by an SVG filter (ui.js burnEl: see-through where burnt, a gold and red edge of light), no
+   flip book (art/e/fx/flip/card_burn ended on an opaque ink). Not clipped, so the edge's glow shows. Over the boxes while one is
+   open (the fx canvas, 56, stays over it for the embers), else under the fx canvas (45) */
+.burnG { position: fixed; z-index: 44; pointer-events: none; }
+body:has(#overlay:not([hidden])) .burnG { z-index: 55; }
+/* v0.87.13 (T-1210-19) the service box going (ui.js ovExit): no clicks on it (a click anywhere skips), the card taken lights up
+   and shrinks away as light (a streak flies from it to where it goes), the box and its dimming fade at the end */
+html body #overlay.ovExit #ovBox { pointer-events: none; }
+html body #ovBox .augc.taken:not(#_) { z-index: 2; transform: translateY(-8px) scale(.22); opacity: 0;
+  filter: brightness(1.16) drop-shadow(0 0 8px rgba(255, 220, 140, .95)) drop-shadow(0 0 22px rgba(255, 168, 60, .65));
+  transition: filter .1s ease-out, transform .38s cubic-bezier(.5, 0, .9, .5) .08s, opacity .22s ease-in .16s; }
+html body #overlay.ovOut { opacity: 0; transition: opacity .22s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  html body #ovBox .augc.taken:not(#_) { transform: none; filter: none; transition: opacity .2s ease-out; }
+  html body #overlay.ovOut { transition-duration: .15s; }
+}
+/* at game over the burnt dice stay gone from the tray (until a new game) */
+html body.trayBurnt #shop .dieCard { visibility: hidden; }
+html body.prsCalm #prsRoom .pRise i { opacity: .8; transform: translateY(calc(-.5 * var(--rh))); }
+
+/* v0.88.0 the pictures wait for the gate (src/later.js sets html.later after the title is left, or 4 s on it): the smoke, grime and
+   stains are the table's, so the title does not download them. Only the picture is here; the rest of each rule is above */
+html.later #prsRoom .pGrime i { background-image: url(art/e/fx/pressure/wall_grime.webp?h=5e7358f419); }
+html.later #prsRoom .pFar i { background-image: url(art/e/fx/pressure/smoke_band_far.webp?h=3db5d2a222); }
+html.later #prsRoom .pNear i { background-image: url(art/e/fx/pressure/smoke_band_near.webp?h=70b298858e); }
+html.later #prsRoom .pSide i b { background-image: url(art/e/fx/pressure/smoke_side.webp?h=ed2e87620b); }
+html.later #prsRoom .pStain i.tl { background-image: url(art/e/fx/pressure/stain_b.webp?h=d05d4c4e11); }
+html.later #prsRoom .pStain i.tr { background-image: url(art/e/fx/pressure/stain_b.webp?h=d05d4c4e11); }
+html.later #prsRoom .pStain i.bl { background-image: url(art/e/fx/pressure/stain_a.webp?h=929e908eb6); }
+html.later #prsRoom .pStain i.br { background-image: url(art/e/fx/pressure/stain_a.webp?h=929e908eb6); }

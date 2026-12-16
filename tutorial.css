@@ -1,0 +1,31 @@
+/* I-0003 game A: the hint bands (v0.87.57, T-1211-29a; src/tutorial.js, docs/tutorial-plan.md 1 · 2 · 5).
+   A thin line, a dark plate and one short line with a tail at what to do; never behind a character's picture. The light
+   round the target is a glow, not a shape (effects are light). Over the bag window (81) and the tips (70). */
+#coach { position: fixed; left: 0; top: 0; z-index: 85; box-sizing: border-box; max-width: calc(220 * var(--u, 1.8px));
+  padding: calc(3.2 * var(--u, 1.8px)) calc(7 * var(--u, 1.8px)); border: 1px solid rgba(255, 214, 140, .75);
+  border-radius: calc(3 * var(--u, 1.8px)); background: rgba(22, 12, 24, .93); color: #f6ead0;
+  box-shadow: 0 0 calc(10 * var(--u, 1.8px)) rgba(255, 190, 110, .22), 0 calc(2 * var(--u, 1.8px)) calc(6 * var(--u, 1.8px)) rgba(0, 0, 0, .55);
+  font-size: calc(8 * var(--u, 1.8px) * var(--tf, 1)); line-height: 1.25; letter-spacing: .01em; white-space: nowrap; cursor: pointer;
+  opacity: 0; visibility: hidden; transform: translateY(calc(2 * var(--u, 1.8px)));
+  transition: opacity .25s, transform .25s, visibility 0s linear .25s, left .15s, top .15s; }
+#coach.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .25s, visibility 0s, left .15s, top .15s; }
+#coach.under { transform: translateY(calc(-2 * var(--u, 1.8px))); }
+#coach.on.under { transform: none; }
+#coach .chLine { display: block; text-shadow: 0 1px 0 rgba(0, 0, 0, .6); }
+/* the tail: a small square turned 45° on the edge nearest the target, its two outer sides lined */
+#coach .chTail { position: absolute; left: var(--tx, 50%); top: 100%; width: calc(5 * var(--u, 1.8px)); height: calc(5 * var(--u, 1.8px));
+  margin: calc(-2.5 * var(--u, 1.8px)) 0 0 calc(-2.5 * var(--u, 1.8px)); background: rgba(22, 12, 24, .93);
+  border: solid rgba(255, 214, 140, .75); border-width: 0 1px 1px 0; transform: rotate(45deg); }
+#coach.under .chTail { top: 0; border-width: 1px 0 0 1px; }
+/* v0.87.95 beside the target (to its right): the tail on the left edge, turned to it */
+#coach.side .chTail { left: 0; top: var(--ty, 50%); border-width: 0 0 1px 1px; }
+
+/* the light round what to do (C): pulses; still with reduced motion; gone with 연출 끄기 (tutorial.js) */
+#coachRing { position: fixed; left: 0; top: 0; z-index: 84; box-sizing: border-box; pointer-events: none;
+  border-radius: calc(5 * var(--u, 1.8px)); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s linear .25s;
+  box-shadow: 0 0 0 1.5px rgba(255, 224, 166, .9), 0 0 calc(9 * var(--u, 1.8px)) calc(2 * var(--u, 1.8px)) rgba(255, 186, 96, .55),
+    inset 0 0 calc(6 * var(--u, 1.8px)) rgba(255, 204, 128, .35); }
+#coachRing.round { border-radius: 50%; }
+#coachRing.on { opacity: 1; visibility: visible; transition: opacity .25s, visibility 0s; animation: coachPulse 1.6s ease-in-out infinite; }
+#coachRing.on.still { animation: none; }
+@keyframes coachPulse { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }

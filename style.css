@@ -1,0 +1,1896 @@
+/* I-0003 game A gray box (v0.11 layout: one screen on desktop). Dark only, placeholder look; the v0.9 win show styles are at the end. */
+/* v0.84.0 the one game font (admin pick 2026-12-10, docs/ui-audit-e.md 5-2): BM Euljiro 10 years later (Woowa Brothers,
+   SIL OFL 1.1), cut to the game's letters and renamed "I3 Signboard" (fonts/README.md, tools/font-subset.py).
+   It has one weight: the face claims 100-900 and synthesis is off, so a bold value never smears the strokes, and the
+   600 - 900 / bold values the rules had are gone (F6). b, h2, h3 ... drop the browser's own bold too, so the signs the font
+   lacks (emoji, a few signs) fall through to the next fonts in --font-ui at their plain weight.
+   v0.87.18 (T-1211-01) the @font-face moved to index.html, next to its preload: here it kept an old address (?v=0.86.0)
+   after the font was made again, so browsers kept the old cut and its missing letters fell back to the system font. */
+html { font-synthesis: none; }
+b, strong, h1, h2, h3, h4, h5, h6, th, legend, optgroup { font-weight: normal; }
+:root {
+  --font-ui: "I3 Signboard", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  /* the size steps (F6): 11 13 15 18 24 32, big numbers 36 */
+  --fs-1: 11px; --fs-2: 13px; --fs-3: 15px; --fs-4: 18px; --fs-5: 24px; --fs-6: 32px; --fs-num: 36px;
+  /* text colours (F10): on ink panels, on paper; the ink edge for text laid straight on the scene */
+  --tx-ink-bg: #f9cda0; --tx-paper-bg: #2a1418; --tx-edge: #140a0e;
+  --bg: #121419; --bar: #1a1d23; --panel: #22262d; --panel2: #1c1f25; --line: #343944;
+  --ink: #e8e8ea; --muted: #9aa0aa;
+  /* v0.11.2: a wooden board (it was rose and charcoal); the wheel's number ring uses the same two */
+  --light: #b48b62; --dark: #563f2e;
+  --gold: 255, 196, 0; --cyan: #4fd1e8; --good: #5fd38a; --bad: #e86a6a;
+  --s2: #9fd3ff; --s3: #ffd34d;
+  --t1: #6b7280; --t2: #4f8a6a; --t3: #5a6fb0; --t4: #a8743a;
+  --boss: #c48af0; --medal: #f2c98a;
+  --gap: 12px;
+  /* one board square: fits the window height and width on desktop (the board is 8 of these) */
+  /* v0.13: the stage takes about 17vh and both side columns about 27vw each (from 1180px wide, v0.13.1 replaces it with #main's height) */
+  --cell: clamp(40px, min(calc((83vh - 200px) / 8), calc((100vw - 760px) / 8)), 80px);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: radial-gradient(ellipse at 50% 0%, #1c2029 0%, var(--bg) 60%) fixed, var(--bg); color: var(--ink); font: 14px/1.45 var(--font-ui); }
+.muted { color: var(--muted); font-weight: normal; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+.small { font-size: 12px; }
+kbd { display: inline-block; min-width: 1.5em; padding: 0 4px; margin-left: 6px; border: 1px solid rgba(255, 255, 255, .28); border-bottom-width: 2px; border-radius: 4px; font: 11px/1.5 var(--font-ui); color: rgba(255, 255, 255, .72); text-align: center; vertical-align: 1px; background: rgba(0, 0, 0, .22); }
+/* v0.27.2 key hints live in the help only: no key letters on buttons, bag cards or level buttons */
+button kbd, .lvBtn small, button.card > .k { display: none; }
+
+/* ---------- top bar: logo, stats, tools */
+header#top { display: flex; align-items: center; gap: 10px 16px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: linear-gradient(#1f232a, var(--bar)); box-shadow: 0 2px 12px rgba(0, 0, 0, .35); position: relative; z-index: 20; }
+h1#logo { display: flex; align-items: center; gap: 8px; font-size: 19px; margin: 0; white-space: nowrap; letter-spacing: -.3px; }
+.lgMark { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 50%; font-size: 22px; color: #1a1400; background: radial-gradient(circle at 35% 30%, #ffe27a, rgb(var(--gold)) 55%, #b07d00); box-shadow: 0 0 10px rgba(var(--gold), .35); }
+.lgText { background: linear-gradient(#fff6d0, #f2c35a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* v0.11.1 round track: one node per round to the goal, this round big and gold, boss rounds marked (the rest moved to #stat) */
+#rounds { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1; min-width: 0; }
+.rdLabel { font-size: 13px; color: var(--muted); }
+/* v0.12 the character of this run, left of the round track */
+.rdChar { display: inline-flex; align-items: center; gap: 6px; padding: 2px 11px 2px 3px; border-radius: 15px; border: 1px solid color-mix(in srgb, var(--cc, #c9a227) 70%, transparent); background: color-mix(in srgb, var(--cc, #c9a227) 12%, transparent); font-size: 13px; color: #fff; white-space: nowrap; cursor: help; }
+.rdChar i { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-style: normal; font-size: 16px; color: #fff; text-shadow: 0 1px 1px var(--cc2, #3a3426), 0 0 3px var(--cc2, #3a3426); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cc, #c9a227) 55%, #fff), var(--cc, #c9a227) 55%, var(--cc2, #3a3426)); }
+.rdTrack { display: flex; align-items: center; }
+.rdTrack i { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; margin: 0 6px; border-radius: 50%; font: 13px/1 var(--font-ui); color: var(--muted); background: var(--panel2); border: 2px solid #3a4050; cursor: default; }
+.rdTrack i + i::before { content: ""; position: absolute; right: calc(100% + 2px); top: 50%; width: 12px; height: 2px; margin-top: -1px; background: #3a4050; }
+.rdTrack i.done { color: #b6f5cb; border-color: var(--good); background: rgba(95, 211, 138, .14); }
+.rdTrack i.done + i::before { background: var(--good); }
+.rdTrack i.now { width: 40px; height: 40px; font-size: 19px; color: #1a1400; border-color: #fff3c4; background: radial-gradient(circle at 35% 30%, #ffe27a, rgb(var(--gold)) 60%, #b07d00); box-shadow: 0 0 12px rgba(var(--gold), .6); }
+.rdTrack i.boss { border-color: var(--boss); }
+.rdTrack i.boss::after { content: "⚔"; position: absolute; top: -8px; right: -8px; width: 16px; height: 16px; border-radius: 50%; font-size: 10px; line-height: 16px; text-align: center; color: #fff; background: #6b3fa0; box-shadow: 0 0 0 1px var(--boss); }
+.rdTrack i.goal:not(.now) { border-style: double; border-width: 3px; }
+.rdGoal { font-size: 12px; color: #ffe27a; white-space: nowrap; }
+.rdNum { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.rdNum b { font-size: 24px; color: #ffe27a; }
+/* v0.27.5 #stat is only the desktop tray's background (a54.css); below the desktop it is hidden (the goal card is gone) */
+#stat { width: 100%; padding: 0; }
+/* ---------- v0.27.5 the debt meter right under the wheel (ui.js renderHud): 🪙 money, a bar filling toward the debt with what is
+   short (or ✓) inside it, the debt 📜. The three numbers in one place where the eyes already are; before they were in four (the
+   goal card, the tray's head line, the money tab, the bag's money badge). On the desktop a54.css lays it over the tray's top band */
+#meter { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.mMoney, .mDebt { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 1px 10px; border: 1px solid var(--line); border-radius: 8px; line-height: 1.2; cursor: help; transition: background .3s; }
+.mIc { font-style: normal; font-size: 16px; line-height: 1; }
+.mMoney b, .mDebt b { font-size: 22px; font-variant-numeric: tabular-nums; }
+.mMoney { border-color: rgba(var(--gold), .6); background: rgba(var(--gold), .08); }
+.mMoney b { color: #ffe27a; text-shadow: 0 0 8px rgba(var(--gold), .3); }
+.mDebt b { color: #fff; }
+#meter.ok .mDebt { border-color: var(--good); }
+#meter.ok .mDebt b { color: #b6f5cb; }
+#meter.warn .mDebt { border-color: var(--bad); background: rgba(232, 106, 106, .08); }
+#meter.warn .mDebt b { color: #ffb3b3; }
+.mBar { position: relative; flex: 1 1 auto; min-width: 0; height: 24px; border-radius: 12px; background: #14161b; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.mBar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, #8a6200, rgb(var(--gold))); transition: width .3s ease-out; }
+#meter.ok .mBar > i { background: linear-gradient(90deg, #2c8a55, var(--good)); }
+.mBar > span { position: relative; display: block; padding: 0 8px; overflow: hidden; font-size: 13px; line-height: 24px; text-align: center; white-space: nowrap; text-overflow: ellipsis; color: #fff; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+/* v0.19 (mockup v7) the jackpot at the top of the wheel's centre circle and the hit chance at its bottom, #result between them.
+   Sizes follow the wheel (cqw: the mockup's 600px wheel / 6): the hub circle is 54.7cqw wide, the chips sit 4.67cqw inside its edge.
+   States of the jackpot chip (ui.js renderBadges): aim / mate = a black king is aimed at (the label says 체크! / 메이트!),
+   grow = the last spin was a 꽝 that fed the pot (beat + a rising "+N"), got = the jackpot was just paid (gold, flashing). */
+.hChip { position: absolute; z-index: 3; left: 0; right: 0; margin: 0 auto; width: max-content; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  gap: 1.33cqw; border-radius: 99px; white-space: nowrap; line-height: 1; cursor: help; }
+.hChip b { font-variant-numeric: tabular-nums; }
+/* v0.27.2 the two centre chips read at a glance: bigger label and number (the label was 9-10px) */
+.hChip.pot { top: 26.5cqw; height: 8cqw; padding: 0 2.67cqw 0 2cqw; border: 1px solid rgba(255, 196, 0, .65); background: #2a2410; transition: box-shadow .3s, background .3s; }
+.hChip.pot .hk { font-style: normal; font-size: clamp(13px, 3.6cqw, 24px); color: #ffc400; }
+.hChip.pot .lb { font-size: clamp(12px, 3.2cqw, 20px); color: #e8c79a; }
+.hChip.pot b { font-size: clamp(16px, 5cqw, 32px); color: #ffc400; }
+.hChip.pot.aim { box-shadow: 0 0 1.6cqw rgba(255, 196, 0, .6); }
+.hChip.pot.aim .lb { color: #ffe27a; }
+.hChip.pot.mate { border-color: #ff7a4a; box-shadow: 0 0 1.8cqw rgba(255, 74, 40, .75); }
+.hChip.pot.mate .lb { color: #ff9a6b; }
+.hChip.pot.grow { animation: hcBeat 1.3s ease-in-out infinite; }
+.hChip.pot.got { background: #ffc400; border-color: #fff1b8; animation: hcFlash .9s ease-in-out infinite; }
+.hChip.pot.got .hk, .hChip.pot.got b { color: #121419; }
+.hChip.pot.got b { font-size: clamp(13px, 3.6cqw, 24px); }
+.hChip .bub { position: absolute; right: -1.67cqw; top: -2.33cqw; height: 3.67cqw; min-height: 14px; padding: 0 1.17cqw; display: flex; align-items: center; border-radius: 99px;
+  background: #ffc400; color: #121419; font-size: clamp(9px, 2.17cqw, 16px); pointer-events: none; animation: hcBub 1.6s ease-out infinite; }
+.hChip.hit { bottom: 26.5cqw; height: 7.4cqw; padding: 0 2.6cqw; border: 1px solid rgba(79, 209, 232, .55); background: #15262b; }
+.hChip.hit .lb { font-size: clamp(11px, 3cqw, 18px); color: #9fd3e0; }
+.hChip.hit b { font-size: clamp(14px, 4.3cqw, 28px); color: #4fd1e8; }
+.hChip.hit.zero b { color: var(--muted); }
+@keyframes hcBeat { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0); } 40% { box-shadow: 0 0 0 1.17cqw rgba(255, 196, 0, .28); } }
+@keyframes hcFlash { 0%, 100% { box-shadow: 0 0 1cqw .33cqw rgba(255, 196, 0, .5); } 50% { box-shadow: 0 0 3.67cqw 1.33cqw rgba(255, 196, 0, .85); } }
+@keyframes hcBub { 0% { opacity: 0; transform: translateY(1.33cqw); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-4.33cqw); } }
+/* v0.27.5 the pieces on the board against the room for them (판 ●●○) in the bag's head line, gold when the board is full
+   (ui.js slotPips; it took the place of the bag's money badge, the money is on the meter). The desktop shows it in the tray (.lvPips) */
+.slotPips { display: inline-flex; align-items: center; gap: 5px; margin-left: 6px; font-size: 12px; color: var(--muted); cursor: help; }
+/* v0.40 die sockets instead of dots: one per slot. Empty = a dashed gold outline; filled = the placed die's face; .next = the socket
+   the die in hand goes to (pulses); .full = every socket filled (gold glow); .pop = a die just put on the wheel */
+.pipRow { display: inline-flex; align-items: center; gap: 4px; }
+.pipRow > i.sock { display: inline-flex; flex: 0 1 18px; width: 18px; min-width: 0; aspect-ratio: 1; box-sizing: border-box; font-size: 18px;
+  border: 1.5px dashed rgba(242, 217, 138, .55); border-radius: 22%; background: rgba(255, 210, 58, .07); }
+.pipRow > i.sock.on { border: 0; background: none; }
+.pipRow > i.sock > .die { width: 100%; height: 100%; font-size: inherit; }
+.pipRow > i.sock.next { border-style: solid; border-color: #ffd23a; animation: sockNext 1s ease-in-out infinite; }
+@keyframes sockNext { 0%, 100% { transform: scale(1); background: rgba(255, 210, 58, .08); box-shadow: 0 0 0 rgba(255, 210, 58, 0); }
+  50% { transform: scale(1.14); background: rgba(255, 210, 58, .3); box-shadow: 0 0 .45em rgba(255, 210, 58, .75); } }
+.pipRow > i.sock.pop > .die { animation: sockPop .42s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes sockPop { 0% { transform: scale(.3); opacity: .2; } 100% { transform: scale(1); opacity: 1; } }
+.slotPips.full .pipRow > i.sock > .die { box-shadow: inset 0 -.06em 0 rgba(0, 0, 0, .28), 0 0 0 .07em rgb(var(--gold)), 0 0 .42em rgba(var(--gold), .8); }
+@media (prefers-reduced-motion: reduce) { .pipRow > i.sock.next, .pipRow > i.sock.pop > .die { animation: none; } }
+/* v0.41 the label over the sockets: 주사위 2/3 (the word only in the desktop tray, a54.css) */
+.spLb { font-size: 12px; line-height: 1; color: #d8c690; white-space: nowrap; }
+.spLb b { color: #f2d98a; }
+.spW { display: none; }
+.slotPips.full .spLb b { color: #ffe27a; }
+.lvPips { display: none; }
+.kst { padding: 0 4px; border: 1px solid var(--line); border-radius: 9px; background: rgba(0, 0, 0, .3); font-size: 10.5px; line-height: 15px; color: var(--ink); white-space: nowrap; }
+.kst.kaim { border-color: rgb(var(--gold)); color: #ffe27a; }
+.kst.kmate { border-color: #ff4a28; color: #ffb39a; background: rgba(255, 74, 40, .2); }
+.spinPips { display: inline-flex; gap: 3px; }
+.spinPips i { width: 10px; height: 10px; border-radius: 50%; background: #3a4050; box-shadow: inset 0 0 0 1px #4a5060; }
+.spinPips i.on { background: var(--cyan); box-shadow: 0 0 6px rgba(79, 209, 232, .7); }
+/* 훈장 in the relic shop bar, where it is spent */
+.medalBadge { display: inline-flex; align-items: center; gap: 3px; padding: 1px 9px; border: 1px solid var(--medal); border-radius: 10px; background: rgba(242, 201, 138, .12); color: var(--medal); font-size: 13px; cursor: help; }
+.medalBadge b { font-size: 15px; }
+#tools { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+#tools summary, #soundBtn { list-style: none; display: inline-flex; align-items: center; justify-content: center; height: 34px; min-width: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); cursor: pointer; font-size: 13px; user-select: none; }
+#tools summary::-webkit-details-marker { display: none; }
+#tools summary:hover, #soundBtn:hover { background: #2e333c; }
+#tools details[open] > summary { border-color: var(--cyan); }
+#settings > summary { font-size: 17px; padding: 0 8px; }
+#soundBtn { font-size: 16px; padding: 0 8px; }
+.pop { position: relative; }
+.popBody { position: absolute; right: 0; top: calc(100% + 8px); width: 330px; max-height: 70vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); z-index: 30; }
+.popBody h2 { font-size: 14px; margin: 0 0 8px; }
+.popBody h2 .muted { font-size: 11px; margin-left: 4px; }
+.pop.drawer .popBody { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100vw); max-height: none; border-radius: 0; border-width: 0 0 0 1px; padding: 16px 18px 24px; }
+/* v0.27.2 the pop-up's own close button (top right, stays in view while its body scrolls) */
+.popX { float: right; position: sticky; top: 0; z-index: 1; width: 30px; height: 30px; margin: -4px -6px 4px 8px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: #2a2f38; color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.popX:hover { background: #3a404c; }
+#logPop .popBody { width: 380px; }
+.ver { margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+/* boss round banner: this round (now) or the next one (soon) */
+#boss { font-size: 13px; text-align: center; }
+#boss:empty { display: none; }
+#boss .now { display: inline-block; border: 1px solid var(--boss); border-radius: 6px; padding: 4px 10px; background: rgba(196, 138, 240, 0.12); }
+#boss .now b, .bossName { color: var(--boss); }
+#boss .soon { color: var(--muted); }
+
+/* ---------- v0.13 stage under the top bar: dealer portrait | dealer line | stat card | player line | player portrait */
+#stage { display: grid; grid-template-columns: var(--portW) minmax(0, 1fr) var(--statW) minmax(0, 1fr) var(--portW); align-items: stretch; gap: var(--gap); padding: var(--gap) 16px 0; min-height: var(--stageH);
+  --portW: clamp(150px, 14.5vw, 270px); --statW: clamp(360px, 30vw, 520px); --stageH: clamp(120px, 17vh, 176px); }
+#stage > #stat { align-self: center; }
+/* v0.27.2 the character stands with no frame (the admin's rule 2026-12-04): no card, border, backdrop or shadow box, just the cutout
+   on the table. The art (docs/art-spec-stand.md: one 2:3 canvas for all six, transparent PNG, knee-up) is scaled whole (contain) and
+   stands on the bottom edge; the name is a small label at its feet. Until the art exists the character's glyph stands there, no box */
+.port { position: relative; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: help; }
+.port .pArt { position: absolute; inset: 0 0 calc(var(--pnH, 22px) - 4px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.port.hasArt .pArt { background: var(--art) 50% 100% / contain no-repeat; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .5)); }
+.pGlyph { font-style: normal; font-size: clamp(64px, 12vh, 120px); line-height: 1; color: color-mix(in srgb, var(--cc, #9aa0aa) 45%, #fff);
+  text-shadow: 0 4px 0 var(--cc2, #2a2d33), 0 0 30px color-mix(in srgb, var(--cc, #9aa0aa) 70%, transparent), 0 0 60px color-mix(in srgb, var(--cc, #9aa0aa) 35%, transparent); }
+.pName { position: absolute; left: 0; right: 0; bottom: 0; height: var(--pnH, 22px); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pName small { display: none; }
+.pName b { padding: 1px 10px; border-radius: 999px; background: rgba(8, 8, 12, .62); font-size: 15px; line-height: 1.2; color: #fff; white-space: nowrap;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cc, #9aa0aa) 45%, transparent); }
+.port.empty { cursor: default; }
+.port.empty .pGlyph { color: #5d636e; text-shadow: none; }
+.port.empty .pName b { color: #9aa0aa; box-shadow: 0 0 0 1px #4a505c; }
+/* speech: a box in the speaker's colour with a tail toward the portrait (the dealer's points left, the player's right) */
+.talk { position: relative; align-self: center; display: flex; flex-direction: column; gap: 4px; min-height: min(100%, 104px); padding: 9px 14px 11px; border: 1px solid color-mix(in srgb, var(--cc, #4a505c) 75%, transparent); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--cc2, #2a2d33) 55%, #1d1f24), #1b1d22); box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 14px color-mix(in srgb, var(--cc, #4a505c) 22%, transparent); }
+.talk::before { content: ""; position: absolute; top: 50%; width: 12px; height: 12px; margin-top: -6px; background: inherit; border: inherit; transform: rotate(45deg); }
+.talk.npc::before { left: -7px; border-width: 0 0 1px 1px; }
+.talk.me::before { right: -7px; border-width: 1px 1px 0 0; }
+/* v0.27.4 the player's lines read from the left like the dealer's (right-aligned, they broke oddly); the tail still shows who speaks */
+/* v0.16 bigger lines: the box was mostly empty around 16px text */
+.tName { font-size: 16px; color: color-mix(in srgb, var(--cc, #9aa0aa) 70%, #fff); }
+.tName small { margin-left: 5px; font-size: 13px; font-weight: normal; color: var(--muted); }
+.tLine { margin: 0; font-size: 21px; line-height: 1.42; color: #f4f0e6; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.talk.pop .tLine { animation: talkPop .32s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes talkPop { 0% { opacity: 0; transform: translateY(5px); } 100% { opacity: 1; transform: none; } }
+/* v0.44 a hushed bubble (ui.js hush): the old line fades out when Odel starts a new exchange or the wheel spins, so the two
+   bubbles never show lines about different things */
+.talk { transition: opacity .18s ease-out, visibility 0s linear 0s; }
+html body .talk.quiet { opacity: 0; visibility: hidden; transition: opacity .18s ease-out, visibility 0s linear .18s; }
+
+/* ---------- main grid (desktop): side (augments, relics, shop) | board over the bench | play (wheel, buttons, held piece) */
+main#main { display: grid; gap: var(--gap); padding: var(--gap) 16px; justify-content: center; align-items: start;
+  grid-template-columns: minmax(340px, 540px) max-content minmax(340px, 520px);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "side board play" "side bench play"; }
+#side { grid-area: side; display: flex; flex-direction: column; gap: var(--gap); min-width: 0; }
+/* the side column top: the augments (v0.24: the synergy panel next to them is gone, so one column) */
+#sideTop { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); align-items: stretch; }
+#sideTop > .panel { min-width: 0; }
+/* v0.27.5 the board and the debt meter share one column (index.html #boardCol), so a taller right column never pushes the meter */
+#boardCol { grid-area: board; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+#boardCol > #meter { align-self: stretch; }
+#benchPanel { grid-area: bench; }
+#play { grid-area: play; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+/* v0.13.1 the wheel's box and the dock under it only take part in the layout on desktop (see the desktop block further down) */
+#wheelBox, #dock { display: contents; }
+/* The boss banner lives in the dock now; below desktop it still comes first, above the wheel. */
+#boss { order: -1; }
+@media (min-width: 1180px) {
+  body { display: grid; grid-template-rows: auto auto minmax(0, 1fr); height: 100vh; overflow: hidden; }
+  main#main { min-height: 0; height: 100%; overflow: auto; grid-template-rows: auto minmax(0, 1fr); }
+  /* v0.17 letterbox: on screens wider than rail + board + wheel the top bar, the stage and #main narrow to that width and stand in
+     the middle (ui.js fitZoom sets --frameW and html.framed), with a darker backdrop on both sides instead of an empty strip inside.
+     The stage's portraits and stat card follow the frame's width, not the window's. */
+  header#top, #stage, main#main { width: min(100%, var(--frameW, 100%)); justify-self: center; }
+  #stage { --portW: clamp(130px, calc(var(--frameW, 100vw) * .12), 230px); --statW: clamp(360px, calc(var(--frameW, 100vw) * .26), 450px); }
+  html.framed body { background: #090a0d; }
+  html.framed #stage { background: radial-gradient(ellipse at 50% 0%, #1c2029 0%, var(--bg) 75%); }
+  html.framed main#main { background: var(--bg); }
+  html.framed #stage, html.framed main#main { box-shadow: 1px 0 0 var(--line), -1px 0 0 var(--line); }
+  html.framed header#top { box-shadow: 0 2px 12px rgba(0, 0, 0, .35), 1px 0 0 var(--line), -1px 0 0 var(--line); }
+  /* contain: size keeps the long side and play columns from stretching the board rows; they scroll inside instead */
+  #side, #play { align-self: stretch; overflow: auto; min-height: 0; contain: size; scrollbar-width: thin; scrollbar-color: #3a404c transparent; }
+  #play { padding-bottom: 4px; }
+  #benchPanel { align-self: start; }
+  /* the relics and the shop keep their full height so the shop never needs a scroll; the augments take what is left and scroll inside */
+  #sideTop { flex: 1 1 0; min-height: 96px; }
+  #sideTop > .panel { overflow: auto; scrollbar-width: thin; scrollbar-color: #3a404c transparent; }
+  #relicPanel, #shopDock { flex: none; }
+}
+/* a box other than the picker opens under the stage, which stays above the dimmed page so the two voices stay readable.
+   v0.27.4 every width (ui.js renderOverlay turns ovTalk off below desktop when the box would not fit under the stage),
+   and the box stands in the middle of the room it has instead of at its top (auto margins shrink to 0 when it is tall) */
+body.ovTalk #stage { position: relative; z-index: 51; }
+body.ovTalk #overlay { padding-top: calc(var(--stageB, 9vh) + 14px); }
+body.ovTalk #ovBox { max-height: calc(100vh - var(--stageB, 9vh) - 28px); }
+body.ovTalk .cQuote { display: none; }
+#overlay:not(.picking) > #ovBox { margin-block: auto; }
+/* the bench is one row: its title on the left, five seats on the right */
+#benchPanel { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; }
+#benchPanel h2 { margin: 0; display: flex; flex-direction: column; font-size: 13px; line-height: 1.25; }
+#benchPanel h2 .muted { margin: 0; font-size: 11px; }
+#benchPanel #merges { grid-column: 1 / 3; }
+
+/* board */
+.board { display: grid; grid-template-columns: repeat(8, var(--cell)); grid-template-rows: repeat(8, var(--cell)); border: 6px solid #3a2718; border-radius: 6px; box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 12px 32px rgba(0, 0, 0, .6); user-select: none; width: max-content; }
+.cell { position: relative; cursor: pointer; background-image: linear-gradient(135deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .07)); }
+.cell.light { background-color: var(--light); }
+.cell.dark { background-color: var(--dark); }
+.cell::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+/* v0.10 square heat: the bigger the number a square pays, the hotter its tint */
+.cell.h1::after { background: rgba(var(--gold), .20); }
+.cell.h2::after { background: rgba(var(--gold), .40); }
+.cell.h3::after { background: rgba(255, 140, 30, .52); }
+.cell.h4::after { background: rgba(255, 74, 40, .62); }
+.val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: max(13px, calc(var(--cell) * .31))/1 var(--font-ui); font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, .7); z-index: 3; pointer-events: none; }
+.val:empty { display: none; }
+.cell.h4 .val, .cell.h4 .win { color: #fff3b0; }
+.cell.vup .val, .cell.vup .win { color: var(--cyan); }
+.cell.vdn .val, .cell.vdn .win { color: #ff9b9b; }
+.cell.vdn::before { content: ""; position: absolute; inset: 3px; border-radius: 4px; pointer-events: none; z-index: 2; border: 2px solid #ff9b9b; }
+/* v0.10 black king: a black king with a gold glow, the pot under it; aimed = gold edge, mate = pulsing */
+.cell.jack .glyph { color: #111; text-shadow: 0 0 2px #fff, 0 0 9px rgba(var(--gold), .95); }
+.cell.jack::after { background: radial-gradient(circle, rgba(var(--gold), .28), rgba(0, 0, 0, .25)); }
+.cell.jack .val { inset: auto 0 1px 0; font-size: 10px; color: #000; background: rgb(var(--gold)); border-radius: 3px; margin: 0 4px; padding: 0 2px; text-shadow: none; white-space: nowrap; }
+.cell.jack .cnt { background: #222; color: rgb(var(--gold)); border: 1px solid rgb(var(--gold)); }
+.cell.kaim { box-shadow: inset 0 0 0 3px rgb(var(--gold)); }
+.cell.kmate { box-shadow: inset 0 0 0 3px #ff4a28, 0 0 12px rgba(255, 74, 40, .8); animation: matePulse 1s ease-in-out infinite; z-index: 5; }
+@keyframes matePulse { 50% { box-shadow: inset 0 0 0 3px rgb(var(--gold)), 0 0 4px rgba(255, 74, 40, .4); } }
+.cell.kn { box-shadow: inset 0 0 0 1px rgba(var(--gold), .35); }
+.cell.kn.kon { box-shadow: inset 0 0 0 3px rgba(var(--gold), .9); }
+.wt.wjack { fill: #111; stroke: rgb(var(--gold)); stroke-width: 3px; paint-order: stroke; }
+.cell.nodrop::after { background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .35) 0 4px, transparent 4px 9px); }
+.cell.pv::before, .cell.hv::before, .cell.gold::before, .cell.fhv::before { content: ""; position: absolute; inset: 3px; border-radius: 4px; pointer-events: none; z-index: 2; }
+.cell.gold::before { inset: 1px; border: 2px dotted rgb(var(--gold)); }
+.cell.pv::before { border: 2px dashed var(--cyan); }
+.cell.hv::before { border: 2px solid #fff; }
+.num { position: absolute; left: 3px; top: 1px; font: max(10px, calc(var(--cell) * .19))/1.2 var(--font-ui); color: rgba(255, 246, 230, .78); text-shadow: 0 1px 1px rgba(0, 0, 0, .7); z-index: 3; }
+.glyph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: calc(var(--cell) * .68); color: #f7f3ea; text-shadow: 0 0 1px #000, 0 0 2px #000, 0 2px 3px rgba(0, 0, 0, .8); z-index: 3; }
+.cell.s2 .glyph { color: var(--s2); }
+.cell.s3 .glyph { color: var(--s3); }
+.cell.fresh .glyph { text-shadow: 0 2px 2px #000, 0 0 8px rgba(255, 243, 176, .9); }
+.cell.ghost .glyph, .cell.lifted .glyph { opacity: .45; }
+.star { position: absolute; left: 3px; bottom: 1px; font-size: 10px; color: #000; background: var(--s2); border-radius: 3px; padding: 0 3px; z-index: 3; }
+.cell.s3 .star { background: var(--s3); }
+.cell .win { position: absolute; right: 3px; bottom: 1px; font-size: 11px; color: #fff; background: rgba(0, 0, 0, .55); border-radius: 3px; padding: 0 3px; z-index: 3; }
+.cell .win:empty, .cnt:empty, .star:empty { display: none; }
+.cnt { position: absolute; right: 3px; top: 1px; font-size: 10px; color: #000; background: rgb(var(--gold)); border-radius: 3px; padding: 0 3px; z-index: 3; }
+.ring { position: absolute; inset: 0; border: 4px solid var(--good); display: none; z-index: 4; pointer-events: none; }
+.cell.hit .ring { display: block; }
+.cell.pinned .win { color: #fff; background: var(--boss); }
+.cell.pinned .glyph { opacity: .6; }
+.cell.sel { outline: 3px solid var(--cyan); outline-offset: -3px; z-index: 5; }
+.cell.tr .glyph { color: #ffe08a; }
+.cell.tr { box-shadow: inset 0 0 0 3px #ffe08a; }
+.cell.won .glyph { animation: pop .5s ease 2; }
+@keyframes pop { 50% { transform: scale(1.3); } }
+body.busy .cell { cursor: default; }
+/* v0.6 winning move: candidates glow, the drawn square waits, the old square keeps a faint trail */
+.cell.cand { outline: 3px solid var(--good); outline-offset: -3px; z-index: 5; animation: candPulse 1s ease-in-out infinite; }
+.cell.cand.lifted { outline-color: var(--cyan); animation: none; }
+@keyframes candPulse { 50% { outline-color: rgba(95, 211, 138, .3); } }
+.cell.tgt .ring { display: block; border: 4px dashed var(--good); }
+.cell.mvfrom .ring { display: block; inset: 16px; border: 2px dashed rgba(255, 255, 255, .5); border-radius: 50%; }
+.flyer { position: fixed; display: flex; align-items: center; justify-content: center; color: #f5f5f5; text-shadow: 0 2px 2px #000, 0 0 6px rgba(0, 0, 0, .6); z-index: 40; pointer-events: none; transition-property: transform; transition-timing-function: cubic-bezier(.3, .7, .3, 1); }
+.flyer.s2 { color: var(--s2); }
+.flyer.s3 { color: var(--s3); }
+/* v0.7 enemies: black pieces with a red edge; squares they aim at get red stripes */
+.th { position: absolute; inset: 0; z-index: 1; display: none; pointer-events: none; }
+.cell.thr .th { display: block; background: repeating-linear-gradient(-45deg, rgba(232, 106, 106, .30) 0 3px, transparent 3px 8px); }
+.cell.thr2 .th { display: block; background: repeating-linear-gradient(-45deg, rgba(232, 106, 106, .55) 0 4px, transparent 4px 8px); }
+.cell.foe .glyph, .flyer.foe { color: #111; text-shadow: 0 0 2px #fff, 0 0 7px rgba(232, 106, 106, .95); }
+.cell.foe { box-shadow: inset 0 0 0 2px var(--bad); }
+.cell.foe .win { background: var(--bad); }
+.cell.foeg { box-shadow: inset 0 0 0 3px var(--good); }
+.cell.foeg .win { background: #2f7a4d; }
+.cell.fsel { outline: 3px solid var(--bad); outline-offset: -3px; z-index: 5; }
+.cell.fhv::before { border: 2px solid var(--bad); }
+.cell.grd { box-shadow: inset 0 0 0 3px var(--good); }
+.cell.fcaught .ring { display: block; inset: 10px; border: 3px solid rgba(232, 106, 106, .6); border-radius: 50%; }
+/* 한 수 targets (purple: dashed = move, round = capture, pulsing = armed); the v0.8 mark badge is gone (v0.24) */
+.cell.tmv .ring { display: block; inset: 5px; border: 3px dashed var(--boss); border-radius: 6px; }
+.cell.tcat .ring { display: block; inset: 3px; border: 4px solid var(--boss); border-radius: 50%; }
+.cell.tarm .ring { border-style: solid; box-shadow: 0 0 12px var(--boss); animation: tempoPulse .8s ease-in-out infinite; }
+@keyframes tempoPulse { 50% { opacity: .35; } }
+
+/* bench, shop */
+#benchPanel { padding: 8px 10px; }
+#bench { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; padding: 3px 2px; min-height: 60px; background: linear-gradient(180deg, #343a45, #2a2f38); border-color: #4a515e; border-radius: 9px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05); }
+.slot .g { font-size: 28px; line-height: 1.1; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.slot .nm { font-size: 12px; }
+.slot em { font-style: normal; font-size: 11px; color: #b39b6a; }
+.slot.s2 .g { color: var(--s2); }
+.slot.s3 .g { color: var(--s3); }
+.slot.fresh .g { text-shadow: 0 0 8px rgba(255, 243, 176, .9); }
+.slot.sel { background: #2d6f8f; border-color: var(--cyan); }
+.slot.empty { border-style: dashed; border-color: #3e4450; background: rgba(0, 0, 0, .12); box-shadow: none; justify-content: center; }
+#merges { display: flex; flex-wrap: wrap; gap: 6px; }
+#merges:not(:empty) { margin-top: 8px; }
+button.merge { border-color: var(--s3); color: #ffe9a8; }
+/* v0.13 shop dock: two rows, relics (bought with 훈장) over pieces (bought with money); each row is a title bar over its cards */
+#shopDock { display: flex; flex-direction: column; gap: 10px; padding: 8px 10px 10px; background: linear-gradient(180deg, #262b33, #1f2329); }
+.shopRow { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.shopRow + .shopRow { padding-top: 8px; border-top: 1px solid var(--line); }
+.shopRow[hidden] { display: none; }
+.shopHead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; }
+.shopHead h2 { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 15px; color: #f2d98a; }
+.shopHead h2::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: currentColor; }
+#relicRow .shopHead h2 { color: var(--medal); }
+.shopBtns { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+/* v0.13 one row whatever the slot count (정찰 makes six) */
+#shop { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 7px; }
+/* v0.11.2 shop cards: the tier colour is the whole frame (grey, green, blue, bronze); one more for a star-up glows gold */
+.card { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 3px 5px; min-height: 106px; border: 1px solid var(--tc, var(--t1)); border-top-width: 4px; border-radius: 9px; background: linear-gradient(180deg, var(--tb, #343a46), #262a32 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06); transition: transform .12s, box-shadow .12s; }
+.card:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 16px rgba(0, 0, 0, .5), 0 0 0 1px var(--tc, var(--t1)); filter: brightness(1.08); }
+.card.t1 { --tc: var(--t1); --tb: #363b45; }
+.card.t2 { --tc: #5fa57f; --tb: #2f4239; }
+.card.t3 { --tc: #7086cc; --tb: #2f3a58; }
+.card.t4 { --tc: #c88f4c; --tb: #4a3a28; }
+.card .k { position: absolute; left: 5px; top: 3px; font: 11px var(--font-ui); color: rgba(255, 255, 255, .45); }
+.card .g { font-size: 34px; line-height: 1.1; text-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+.card .nm { font-size: 12.5px; }
+.card .c { margin-top: 3px; font-size: 13px; color: #1a1400; background: radial-gradient(circle at 35% 30%, #ffe27a, rgb(var(--gold)) 60%, #c08a00); border-radius: 10px; padding: 0 9px; box-shadow: 0 1px 0 rgba(0, 0, 0, .4); }
+.card .tr { margin-top: 4px; font-size: 11px; color: #a3a9b3; text-align: center; line-height: 1.25; }
+.card .own { position: absolute; right: 3px; top: 3px; font-size: 10.5px; color: #000; background: var(--s2); border-radius: 4px; padding: 0 4px; }
+.card.pair { box-shadow: 0 0 0 2px rgb(var(--gold)), 0 0 14px rgba(var(--gold), .5); animation: pairGlow 1.4s ease-in-out infinite; }
+.card.pair .own { background: rgb(var(--gold)); }
+.card.pair .own::before { content: "★ "; }
+@keyframes pairGlow { 50% { box-shadow: 0 0 0 2px rgba(var(--gold), .6), 0 0 6px rgba(var(--gold), .25); } }
+.card.sel { background: #2d6f8f; border-color: var(--cyan); }
+.card.sold { opacity: .45; justify-content: center; border-style: dashed; }
+/* v0.27.3 a free place in the bag (ui.js renderShop): a dim dashed slot, nothing to press or read */
+#shop .card.empty, #shop .card.empty:hover:not(:disabled) { border: 1px dashed rgba(255, 255, 255, .3); background: rgba(0, 0, 0, .22); box-shadow: none; transform: none; filter: none; cursor: default; pointer-events: none; }
+/* v0.25 a pledge type that would go past the limit: dim, the cost in red */
+.card.over { opacity: .5; }
+.card.over .c { color: #fff; background: var(--bad); }
+.card.over.sel { opacity: 1; }
+.slot { position: relative; }
+.shopBtns button { font-size: 12px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 4px; }
+.shopBtns button kbd { margin-left: 2px; }
+#shopBar .cost { color: #ffe27a; }
+#shopBar .odds { font-size: 11px; line-height: 1.35; }
+
+.sw { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; border-radius: 2px; margin: 0 3px 0 10px; }
+.sw:first-child { margin-left: 0; }
+.sw.thrsw { background: repeating-linear-gradient(-45deg, rgba(232, 106, 106, .7) 0 2px, transparent 2px 5px); border: 1px solid var(--bad); }
+.sw.foesw { background: #111; box-shadow: inset 0 0 0 2px var(--bad); }
+.sw.foegsw { background: #111; box-shadow: inset 0 0 0 2px var(--good); }
+.sw.hsw { margin-left: 1px; }
+.sw.kingsw { width: 14px; height: 14px; background: radial-gradient(circle, rgba(255, 196, 0, .45), #1a1400); box-shadow: inset 0 0 0 1px rgb(var(--gold));
+  color: #000; font-size: 11px; line-height: 14px; text-align: center; text-shadow: 0 0 2px rgb(var(--gold)); }
+.foetx { color: #ff9a9a; }
+
+/* wheel */
+#wheelWrap { position: relative; width: min(100%, 460px, max(240px, calc(100vh - 560px))); aspect-ratio: 1 / 1; flex: none; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .55)); }
+#wheel { width: 100%; height: 100%; display: block; }
+/* v0.16 help: a ? opens the help box on hover or a click (ui.js helpOpen); it replaces the legend that sat under the play column.
+   v0.27.3 it is the last button of the top row (#tools), shaped like 기록, ⚙ and the sound, no longer on the wheel's corner */
+#helpBtn { flex: none; width: 34px; height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 16px; line-height: 1; cursor: help; }
+#helpBtn:hover, #helpBtn[aria-expanded="true"] { color: #fff; border-color: var(--cyan); background: #2e333c; }
+#helpBtn.pinned { box-shadow: 0 0 0 2px var(--cyan); }
+#helpPop { position: fixed; z-index: 60; left: 0; top: 0; width: min(580px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto; padding: 16px 20px 18px; border: 1px solid #5d6676; border-radius: 14px; background: rgba(20, 23, 29, .98); box-shadow: 0 18px 48px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .45); font-size: 15.5px; line-height: 1.55; color: #dfe2e7; word-break: keep-all; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #3a404c transparent; }
+#helpPop[hidden] { display: none; }
+#helpPop h3 { margin: 0 0 8px; font-size: 18px; color: #fff; }
+#helpPop section + section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+#helpPop .hpRow { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin-top: 7px; }
+#helpPop .hpRow .sw { width: 20px; height: 20px; margin: 0; flex: none; }
+#helpPop .hpRow .sw.kingsw { width: 22px; height: 22px; font-size: 15px; line-height: 22px; }
+#helpPop .hpRow .sws { display: inline-flex; gap: 2px; }
+#helpPop ul { margin: 0; padding-left: 20px; }
+#helpPop li + li { margin-top: 5px; }
+#helpPop .hpKeys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 14px; align-items: center; }
+#helpPop kbd { font-size: 13.5px; }
+#helpPop .hpPcs { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) max-content; gap: 7px 10px; align-items: center; }
+#helpPop .hpPcs .g { font-size: 24px; line-height: 1; }
+#helpPop .hpX { position: absolute; z-index: 1; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 22px; line-height: 1; color: #c8ccd3; background: rgba(44, 49, 59, .9); border: 1px solid #4a5262; cursor: pointer; }
+#helpPop .hpX:hover { color: #fff; border-color: var(--cyan); }
+/* wide screens: two columns (how to read the board and the rules | keys) so it stays well under the screen's height */
+@media (min-width: 900px) {
+  #helpPop { display: grid; width: min(820px, calc(100vw - 24px)); grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 24px; align-content: start; }
+  #helpPop > section:nth-of-type(1) { grid-area: 1 / 1; }
+  #helpPop > section:nth-of-type(2) { grid-area: 2 / 1; }
+  #helpPop > section:nth-of-type(3) { grid-area: 1 / 2; margin-top: 0; padding: 0 0 0 22px; border-top: 0; border-left: 1px solid var(--line); }
+  #helpPop > section:nth-of-type(4) { grid-area: 2 / 2; padding-left: 22px; border-left: 1px solid var(--line); }
+}
+#rot { transform-origin: 0px 0px; }
+.bowl { fill: #4a3424; stroke: #24180f; stroke-width: 2; }
+.track { fill: #17191e; stroke: #2c2f36; stroke-width: 1; }
+.defl { fill: #c9a24a; stroke: #5a4520; stroke-width: .5; }
+.fret { stroke: #b8bdc6; stroke-width: 1; opacity: .7; }
+.ball { stroke: #3a3d44; stroke-width: .8; }
+.wl { fill: var(--light); stroke: #222; stroke-width: .5; }
+.wd { fill: var(--dark); stroke: #222; stroke-width: .5; }
+/* v0.25 the bench, the black chip pot and the character card's piece line are gone (hidden in index.html;
+   their own display rules would show them otherwise) */
+#benchPanel[hidden], #potBadge[hidden], #cheatMore .chLine[hidden] { display: none; }
+/* v0.25 Odel's pocket (0): a grey slot that pays nothing */
+.wo { fill: #3b3d42; stroke: #222; stroke-width: .5; }
+.wseal { opacity: .35; }
+.wthr { stroke: var(--bad); stroke-width: 2; }
+.wcap { stroke: var(--good); stroke-width: 2; }
+.wlast { stroke: var(--good); stroke-width: 3; opacity: 1; }
+/* v0.11.1: numbers run along the radius, bold and bigger (9 -> 15 units) */
+.wt { font: 15px/1 var(--font-ui); fill: #fff; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgba(0, 0, 0, .55); stroke-width: 1.6px; letter-spacing: -.3px; }
+.wt.wgold { fill: rgb(var(--gold)); }
+.wt.wfoe { text-decoration: underline; }
+.wt.wodl { fill: #8d929b; }
+.wm0 { fill: #23262c; }
+.wm1 { fill: rgba(var(--gold), .55); }
+.wm2 { fill: rgb(var(--gold)); }
+.wpv { stroke: var(--cyan); stroke-width: 1.5; }
+.hub { fill: var(--bar); stroke: #555; stroke-width: 2; }
+#result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); text-align: center; pointer-events: none; width: 47%; font-size: 13px; }
+#result .big { font-size: 44px; line-height: 1.1; }
+#result .big.ld { color: #f0d0a4; }
+#result .big.dk { color: #c09a78; }
+#result .big.od { color: #8d929b; }
+#result .goldtx { color: rgb(var(--gold)); }
+.mvtx { color: var(--cyan); }
+.vuptx { color: var(--cyan); }
+.kingtx { color: rgb(var(--gold)); }
+.ckNum { font-size: 26px; text-shadow: 0 0 10px rgba(var(--gold), .7); }
+.ckNum.mate { color: #ff8a5c; text-shadow: 0 0 12px rgba(255, 74, 40, .8); }
+.relictx { color: #f2c98a; }
+
+button { font: inherit; color: var(--ink); background: #3a4150; border: 1px solid #556; border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover:not(:disabled) { background: #4a5366; }
+button:disabled { opacity: .4; cursor: default; }
+/* v0.17.1 the spin bar's buttons (돌리기, 조기 상환, 멈추기) are one size: equal widths side by side, the same big label over the
+   same small line (spins left, what it gives, or why it is off) with the key at its end. Only the colour tells them apart. */
+#spinRow { display: flex; align-items: stretch; justify-content: center; gap: 8px; width: 100%; max-width: 440px; }
+#spinRow > button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 66px; padding: 6px 10px 8px; border-radius: 12px; font-size: 20px; line-height: 1.15; letter-spacing: 1px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); white-space: nowrap; }
+#spinRow > button .sub { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 6px; max-width: 100%; font-size: 12px; font-weight: normal; line-height: 1.25; letter-spacing: 0; white-space: normal; text-align: center; opacity: .88; }
+#spinRow > button[hidden] { display: none; }
+#spinRow > button .sub kbd { margin-left: 0; }
+#spinRow > button:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 4px 10px rgba(0, 0, 0, .45); }
+#spinRow > button:disabled { opacity: .5; }
+#spinBtn { background: linear-gradient(#45a36c, #2c6d48); border: 1px solid #5fc489; box-shadow: 0 4px 0 #1d4a31, 0 8px 18px rgba(0, 0, 0, .45); }
+#spinBtn:hover:not(:disabled) { background: linear-gradient(#52b77b, #317a50); }
+#spinBtn.no { background: linear-gradient(#4f4040, #3e3232); border-color: #6a4a4a; box-shadow: 0 4px 0 #2a1f1f, 0 8px 18px rgba(0, 0, 0, .45); }
+#cashBtn { background: linear-gradient(#5d4a7c, #3f3156); border: 1px solid var(--boss); box-shadow: 0 4px 0 #2a2038, 0 8px 18px rgba(0, 0, 0, .45); }
+#cashBtn:hover:not(:disabled) { background: linear-gradient(#6b5690, #4a3a63); }
+#cashBtn.armed { background: linear-gradient(#7d4cb8, #5a3488); box-shadow: 0 4px 0 #2a2038, 0 0 0 2px var(--boss), 0 0 14px var(--boss); }
+/* v0.20.1 cheats (testing): a thin row of small buttons right over 돌리기, rust-coloured so they never pass for game buttons */
+#cheatRow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; }
+#cheatRow[hidden] { display: none; }
+#cheatRow .chTag { padding: 0 5px; border: 1px dashed rgba(255, 159, 110, .6); border-radius: 4px; font-size: 10px; line-height: 18px; letter-spacing: 1px; color: #ff9f6e; }
+#cheatRow > button { min-height: 20px; padding: 1px 8px; border-color: #7a5a4a; border-radius: 5px; background: #3b3230; font-size: 11.5px; line-height: 1.4; color: #f3dccd; white-space: nowrap; }
+#cheatRow > button:hover:not(:disabled) { background: #4d3e39; }
+#cheatRow > button:active:not(:disabled) { transform: translateY(1px); }
+/* v0.20.2 the tag is the toggle of the more panel; the panel floats above the row (over the wheel's foot), so the row keeps its width */
+#cheatRow { position: relative; }
+#cheatRow > button.chTag { min-height: 20px; padding: 0 5px; border: 1px dashed rgba(255, 159, 110, .6); background: transparent; font-size: 10px; line-height: 18px; color: #ff9f6e; cursor: pointer; }
+#cheatRow > button.chTag:hover { background: rgba(255, 159, 110, .12); }
+#cheatRow > button.chTag[aria-expanded="true"] { border-style: solid; background: rgba(255, 159, 110, .18); }
+#cheatMore { position: absolute; z-index: 40; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); display: grid; gap: 4px; width: max-content; max-width: calc(100vw - 32px); padding: 6px 8px; border: 1px dashed rgba(255, 159, 110, .6); border-radius: 8px; background: rgba(35, 28, 27, .97); box-shadow: 0 8px 22px rgba(0, 0, 0, .55); }
+#cheatMore[hidden] { display: none; }
+#cheatMore .chLine { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+#cheatMore .chSub { min-width: 28px; font-size: 10px; color: #c9876a; }
+#cheatMore button { min-height: 20px; padding: 1px 8px; border-color: #7a5a4a; border-radius: 5px; background: #3b3230; font-size: 11.5px; line-height: 1.4; color: #f3dccd; white-space: nowrap; }
+#cheatMore button.chPc { min-width: 26px; padding: 1px 5px; font-size: 13px; }
+#cheatMore button:hover:not(:disabled) { background: #4d3e39; }
+#cheatMore button:active:not(:disabled) { transform: translateY(1px); }
+#cheatMore button:disabled { opacity: .5; }
+.tempotx { color: #d7b4f7; }
+.tempoHead { margin-top: 10px !important; padding-top: 6px; border-top: 1px solid var(--line); color: #d7b4f7; font-size: 12px; }
+button.mvc.tempo { border-color: #7a5aa0; }
+button.mvc.tempo.best { border-color: var(--boss); box-shadow: 0 0 0 1px var(--boss); }
+#selPanel { width: 100%; }
+#selbox { font-size: 13px; }
+#selbox > div { margin-top: 4px; }
+.selhead { display: flex; align-items: center; gap: 10px; }
+.big.g { font-size: 40px; line-height: 1; }
+.big.g.s2 { color: var(--s2); }
+.big.g.s3 { color: var(--s3); }
+.tag { font-size: 11px; border: 1px solid var(--s3); color: #ffe9a8; border-radius: 8px; padding: 0 6px; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px !important; }
+button.sell { border-color: #8a6a3a; }
+.lockNote { color: #ffd77a; font-size: 12px; }
+.mvList { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+button.mvc { display: grid; grid-template-columns: 14px 30px 1fr auto; align-items: center; gap: 0 8px; width: 100%; text-align: left; padding: 6px 8px; border-color: #3f8f60; }
+button.mvc.best { border-color: var(--good); box-shadow: 0 0 0 1px var(--good); }
+.mvc .k { font-size: 11px; color: var(--muted); }
+.mvc .g { font-size: 26px; line-height: 1; text-align: center; }
+.mvc .g.s2 { color: var(--s2); }
+.mvc .g.s3 { color: var(--s3); }
+.mvc .t { font-size: 12px; line-height: 1.35; }
+.mvc .d { text-align: right; white-space: nowrap; }
+.mvc .d small { display: block; font-size: 10px; font-weight: normal; color: var(--good); }
+
+/* side column, panels */
+.panel { background: linear-gradient(180deg, #272b33, var(--panel) 44px); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 2px 8px rgba(0, 0, 0, .25); }
+.panel h2 { font-size: 13px; margin: 0 0 8px; color: #cfd3da; letter-spacing: .2px; }
+/* v0.11.2: side panel titles get a colour bar (augments gold, relics medal) */
+#side .panel > h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 14px; color: #fff; }
+#side .panel > h2::before { content: ""; width: 4px; height: 15px; border-radius: 2px; background: var(--acc, var(--muted)); }
+#augPanel { --acc: rgb(var(--gold)); }
+#relicPanel { --acc: var(--medal); }
+.panel h2[title] { cursor: help; }
+.panel h2 .muted { font-size: 11px; margin-left: 4px; }
+.empty-note { color: var(--muted); font-size: 12px; }
+/* v0.13 augments: owned ones as gold icon tiles (name and rule in the tooltip), then a dashed tile for the next one */
+.augGrid { display: grid; grid-template-columns: repeat(auto-fill, 50px); gap: 7px; }
+.augIc { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 50px; height: 50px; border-radius: 11px; border: 1px solid rgb(var(--gold)); background: radial-gradient(circle at 40% 30%, #6a5726, #3a321f 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 10px rgba(var(--gold), .2); cursor: help; transition: transform .12s, box-shadow .12s; }
+.augIc i { font-style: normal; font-size: 26px; line-height: 1; }
+.augIc:hover, .augIc:focus-visible { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 0 14px rgba(var(--gold), .55); outline: none; }
+.augIc.next { border-style: dashed; border-color: #5d5640; background: rgba(0, 0, 0, .18); box-shadow: none; color: var(--muted); }
+.augIc.next small { font-size: 10.5px; }
+.augIc.next b { font-size: 14px; color: #c8b98a; }
+.augGrid + .empty-note { margin-top: 6px; }
+.offers { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+/* offers inside the small panel: icon + name only (the rule is in the tooltip; the pick box keeps the full card) */
+#augs .augc { display: flex; align-items: center; gap: 6px; padding: 6px 9px; }
+#augs .augc .tx, #augs .augc .kind { display: none; }
+#augs .augc kbd { margin: 0; }
+#augs .augc b { font-size: 14px; }
+.aIc { font-style: normal; font-size: 20px; line-height: 1; margin-right: 6px; vertical-align: -3px; }
+#augs .aIc { margin: 0; }
+.augc { display: block; width: 100%; text-align: left; padding: 9px 11px 10px; border: 1px solid rgb(var(--gold)); border-radius: 9px; background: linear-gradient(180deg, #4a3f22, #2c2a26); box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 0 12px rgba(var(--gold), .18); transition: transform .12s, box-shadow .12s; }
+.augc:hover:not(:disabled) { transform: translateY(-1px); background: linear-gradient(180deg, #5a4c26, #34302a); box-shadow: 0 0 0 1px rgba(0, 0, 0, .4), 0 0 16px rgba(var(--gold), .4); }
+.augc b { color: #fff3b0; font-size: 15px; }
+.augc .kind { font-size: 11px; color: #c8b98a; margin-left: 6px; padding: 0 6px; border: 1px solid rgba(var(--gold), .4); border-radius: 8px; }
+.augc .tx { display: block; font-size: 12.5px; line-height: 1.4; margin-top: 4px; color: #e6dcc0; }
+/* v0.13 relics: big square slots ready for the coming art (the icon stands in), name strip at the bottom, rule in the tooltip */
+#relics { display: grid; grid-template-columns: repeat(var(--rs, 5), minmax(0, 1fr)); gap: 8px; }
+.relic { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 11px; border: 1px solid var(--medal); color: #fff3b0; background: radial-gradient(circle at 50% 38%, rgba(242, 201, 138, .3), rgba(242, 201, 138, .06) 62%, #1d1f24); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 3px 10px rgba(0, 0, 0, .35); cursor: help; transition: transform .12s, box-shadow .12s; }
+.relic:hover, .relic:focus-visible { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 0 0 1px var(--medal), 0 0 16px rgba(242, 201, 138, .45); outline: none; }
+.rArt { position: absolute; inset: 0 0 22%; display: flex; align-items: center; justify-content: center; }
+.rArt i { font-style: normal; font-size: clamp(26px, 2.6vw, 46px); line-height: 1; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.rArt[style] { inset: 0; background: var(--art) center / cover no-repeat; }
+.rName { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 4px; font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, transparent, rgba(8, 8, 12, .85) 45%); }
+.relic.empty { border-style: dashed; border-color: #464c58; color: #5d636e; background: rgba(0, 0, 0, .15); box-shadow: none; }
+.relic.empty .rArt i { font-size: clamp(20px, 1.8vw, 30px); filter: none; opacity: .6; }
+.relic.empty .rName { font-weight: normal; background: none; }
+.relic.flash { animation: relicFlash .9s ease-out; }
+@keyframes relicFlash { 0% { box-shadow: 0 0 0 0 rgba(242, 201, 138, .95); background: rgba(242, 201, 138, .55); } 100% { box-shadow: 0 0 0 8px rgba(242, 201, 138, 0); background: rgba(242, 201, 138, .08); } }
+/* sell sits in the corner and shows on hover or focus (always on touch screens, and while armed) */
+button.rsell { position: absolute; top: 4px; right: 4px; z-index: 1; font-size: 11px; padding: 1px 7px; border-radius: 8px; border-color: #8a6a3a; background: rgba(0, 0, 0, .65); color: #d8c7a6; opacity: 0; transition: opacity .12s; }
+.relic:hover button.rsell, .relic:focus-within button.rsell, button.rsell.armed { opacity: 1; }
+button.rsell.armed { background: #7a4a2a; border-color: #f2c98a; color: #fff; }
+@media (hover: none) { button.rsell { opacity: 1; } }
+/* the relic display: three cards with a picture (the medal price hangs on it like a tag), the name over two lines of rule */
+#relicShop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; container: rshop / inline-size; }
+.rcard { position: relative; display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 7px; min-height: 64px; padding: 6px 8px 6px 6px; text-align: left; border: 1px solid #5a4e38; border-left: 3px solid var(--medal); border-radius: 9px; background: linear-gradient(180deg, #3a3326, #26241f); transition: transform .12s, box-shadow .12s; }
+.rcard:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, .45), 0 0 0 1px var(--medal); }
+.rcard .rArt { position: relative; inset: auto; width: 44px; height: 44px; border-radius: 8px; background: radial-gradient(circle at 50% 40%, rgba(242, 201, 138, .32), rgba(0, 0, 0, .25)); }
+.rcard .rArt[style] { background: var(--art) center / cover no-repeat; }
+.rcard .rArt i { font-size: 26px; }
+.rT { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.rT b { font-size: 13px; color: #f2c98a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rT small { font-size: 11px; line-height: 1.3; color: #b9b2a2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rc { position: absolute; left: 6px; bottom: 4px; width: 44px; text-align: center; border-radius: 8px; font-size: 11.5px; line-height: 16px; color: #2a1d08; background: linear-gradient(#f7dcae, #d9a85a); box-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.rcard:disabled .rc { filter: grayscale(.6); opacity: .75; }
+/* a narrow side column (about 1180–1600 wide screens): smaller picture, the name may take two lines, the rule moves to the tooltip */
+@container rshop (max-width: 470px) {
+  .rcard { grid-template-columns: 36px minmax(0, 1fr); gap: 6px; padding: 5px 6px 5px 5px; }
+  .rcard .rArt { width: 36px; height: 36px; }
+  .rcard .rArt i { font-size: 21px; }
+  .rc { left: 5px; width: 36px; font-size: 11px; }
+  .rT b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12.5px; line-height: 1.25; }
+  .rT small { display: none; }
+}
+.rcard.sold { display: flex; justify-content: center; color: var(--muted); border-style: dashed; border-left-width: 1px; background: none; font-size: 12px; }
+#relicBar .medalBadge { margin-left: 0; }
+#log { margin: 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.45; font-family: var(--font-ui); }
+#log li { padding: 4px 0; border-bottom: 1px solid rgba(255, 255, 255, .05); overflow-wrap: anywhere; }
+#log li:empty { display: none; }
+#setForm { display: grid; grid-template-columns: 1fr 96px; gap: 5px 10px; align-items: center; margin-top: 8px; font-size: 12px; }
+#setForm .sec { grid-column: 1 / 3; margin: 10px 0 2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12px; color: #f2d98a; }
+#setForm .sec:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+#setForm input[type=checkbox] { justify-self: start; width: 16px; height: 16px; accent-color: #c9394a; }   /* v0.84.1 (U7) style E red, not the browser blue */
+#setForm input[type=number], #setForm input[type=text], #setForm select { width: 100%; background: #1b1e24; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: 3px 5px; font: inherit; }
+#setForm .full { grid-column: 1 / 3; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: calc(100vw - 32px); background: rgba(0, 0, 0, .88); border: 1px solid #666; padding: 8px 14px; border-radius: 8px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
+#toast.on { opacity: 1; }
+#overlay { position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(10, 12, 16, .55), rgba(0, 0, 0, .78)); backdrop-filter: blur(2px); display: flex; align-items: flex-start; justify-content: center; padding: 9vh 16px 16px; z-index: 50; }
+#overlay[hidden] { display: none; }
+#ovBox { background: linear-gradient(180deg, #2a2f38, #22262d); border: 1px solid #4a505c; border-top: 3px solid rgb(var(--gold)); border-radius: 14px; padding: 20px 24px; width: 480px; max-width: 100%; max-height: 84vh; overflow: auto; box-shadow: 0 16px 60px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .4); animation: ovIn .22s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes ovIn { 0% { transform: translateY(12px) scale(.97); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#ovBox h2 { margin: 0 0 10px; font-size: 24px; text-align: center; letter-spacing: -.3px; }
+#ovBox h2.win { color: #ffe27a; text-shadow: 0 0 14px rgba(var(--gold), .5); }
+#ovBox h2.lose { color: #ff9b9b; }
+#ovBox p { margin: 6px 0; }
+#ovBox table { border-collapse: collapse; margin: 8px auto 12px; }
+#ovBox td { padding: 3px 14px 3px 0; vertical-align: top; }
+#ovBox td:first-child { color: var(--muted); }
+.ovActs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; }
+.ovActs button { font-size: 15px; padding: 9px 18px; border-radius: 10px; }
+#ovGo { font-size: 17px; padding: 10px 24px; color: #fff; background: linear-gradient(#45a36c, #2c6d48); border-color: #5fc489; box-shadow: 0 3px 0 #1d4a31; }
+#ovGo:hover:not(:disabled) { background: linear-gradient(#52b77b, #317a50); }
+.ovStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 10px 0; }
+.ovStat { background: rgba(0, 0, 0, .25); border: 1px solid var(--line); border-radius: 8px; padding: 6px 4px; text-align: center; font-size: 11px; color: var(--muted); }
+.ovStat b { display: block; font-size: 18px; color: #fff; }
+.ovStat.gold b { color: #ffe27a; }
+.ovStat.bad b { color: #ff9b9b; }
+.ovStat.good b { color: #b6f5cb; }
+.augList { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.sellList { margin-top: 6px; border-top: 1px solid var(--line); }
+.srow { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.srow .g { font-size: 20px; width: 24px; text-align: center; }
+.srow .t { flex: 1; font-size: 13px; }
+
+/* ---------- v0.11 text polish: the small pieces ui.js now writes */
+.gold { color: #ffe27a; }
+button .cost { color: #ffe27a; }
+button small { font-size: 10px; opacity: .8; }
+#result .idle { font-size: 12px; line-height: 1.45; color: var(--muted); }
+#result .idle b { display: block; margin-top: 2px; font-size: 24px; letter-spacing: 1px; color: #ffe27a; text-shadow: 0 0 10px rgba(var(--gold), .45); }
+#result .rsub { margin-top: 2px; font-size: 11px; }
+/* the held piece: three small numbers */
+.selStats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px !important; }
+.selStats > span { background: rgba(0, 0, 0, .22); border: 1px solid var(--line); border-radius: 6px; padding: 3px 4px 4px; text-align: center; font-size: 11px; color: var(--muted); }
+.selStats b { display: block; font-size: 16px; line-height: 1.2; color: #fff; }
+.selStats b.gold { color: #ffe27a; }
+.selStats b small { font-size: 10px; font-weight: normal; color: var(--muted); }
+/* shop odds as tier-coloured pills */
+#shopBar .odds { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; cursor: help; }
+#shopBar .odds i { font-style: normal; min-width: 21px; padding: 0 2px; border-radius: 3px; text-align: center; color: #fff; line-height: 15px; }
+#shopBar .odds i.t1 { background: var(--t1); }
+#shopBar .odds i.t2 { background: var(--t2); }
+#shopBar .odds i.t3 { background: var(--t3); }
+#shopBar .odds i.t4 { background: var(--t4); }
+.augc kbd { margin: 0 8px 0 0; vertical-align: 2px; }
+/* v0.13 tooltip (ui.js fills it from data-tip): the first line is the title */
+/* v0.27.2 small: a 14px name and 13px lines, at most 260px wide (the v0.16 tip was 420px with 18px titles). ui.js opens it only
+   after the mouse rests and puts it where it covers nothing (ui.js also turns every native title into one of these) */
+#tip { position: fixed; left: 0; top: 0; z-index: 70; max-width: min(260px, calc(100vw - 12px)); padding: 6px 10px 7px; border: 1px solid #5a606c; border-radius: 8px; background: rgba(18, 20, 25, .96); box-shadow: 0 6px 16px rgba(0, 0, 0, .55); font-size: 13px; line-height: 1.4; color: #b9bfc9; pointer-events: none; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+#tip[hidden] { display: none; }
+#tip b { display: block; font-size: 14px; line-height: 1.35; color: #fff; }
+#tip > * + * { margin-top: 2px; }
+/* overlays */
+.ovSub { text-align: center; }
+.ovMore { margin-top: 6px; }
+.ovMore summary { cursor: pointer; text-align: center; font-size: 12px; color: var(--muted); }
+.ovMore summary:hover { color: var(--ink); }
+#ovBox .ovMore table { font-size: 12px; margin-top: 6px; }
+.who { margin-right: 2px; color: color-mix(in srgb, var(--cc, #c9a227) 70%, #fff); }
+/* v0.42 two voices in one line (루체 & 노테, ui.js lineHtml): one row each; the name a small chip in the speaker's colour (data.js
+   voices) and the words beside it, so a wrapped line starts under the words, not under the name */
+.vRow { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .4em; align-items: baseline; }
+.vRow + .vRow { margin-top: .25em; }
+.vRow > .who { margin: 0; padding: 0 .45em; border-radius: 999px; font-size: .74em; line-height: 1.55; white-space: nowrap; color: var(--vc, #f2d98a);
+  background: color-mix(in srgb, var(--vc, #f2d98a) 18%, rgba(0, 0, 0, .35)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vc, #f2d98a) 60%, transparent); }
+.vTx { text-wrap: balance; }
+/* a sentence of a longer line (ui.js sayHtml): a box that wraps on its own, so the line breaks between sentences first */
+.tLine .sen, .cQuote .sen { display: inline-block; max-width: 100%; vertical-align: top; text-wrap: balance; }
+/* v0.43 a "·" list (ui.js dotHtml: abilities, cards, help rules, tips): a piece breaks only when it is longer than a line */
+.dch { display: inline-block; max-width: 100%; vertical-align: top; text-wrap: balance; }
+#tip > * { text-wrap: pretty; }   /* no lone word on a tip's last line ("라운드마다 / 한 번") */
+.cTag { color: #fff3b0; }
+/* v0.12.1 speech: a face disc and a quote in the round / game-over / goal boxes (v0.13 moved the live lines to the stage) */
+.cFace { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-style: normal; font-size: 19px; line-height: 1; color: #fff; text-shadow: 0 1px 1px var(--cc2, #3a3426), 0 0 3px var(--cc2, #3a3426); background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cc, #c9a227) 55%, #fff), var(--cc, #c9a227) 55%, var(--cc2, #3a3426)); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.cQuote { display: flex; align-items: center; gap: 9px; width: fit-content; max-width: 100%; margin: 6px auto 10px; padding: 6px 12px 6px 6px; border-left: 3px solid var(--cc, #c9a227); border-radius: 0 10px 10px 0; font-size: 13.5px; line-height: 1.4; text-align: left; color: #f4f0e6; background: color-mix(in srgb, var(--cc, #c9a227) 13%, transparent); }
+/* spin log: number and result first */
+#log li { display: block; }
+#log .lgR { display: inline-block; min-width: 3.6em; font-size: 12px; }
+#log .lgN { display: inline-block; min-width: 1.6em; text-align: right; margin-right: 4px; color: #fff; }
+#log .lgM { float: right; margin-left: 6px; }
+#log li.w { background: linear-gradient(90deg, rgba(95, 211, 138, .07), transparent 60%); }
+
+/* v0.13.1 desktop: every column ends on the same bottom line, with no tall empty box.
+   - The board fills the height #main has left under the bench (100cqh is #main's inner height); no more 80px cap on a square.
+   - The wheel takes the play column's free height (#wheelBox is a size container, the wheel is its shorter side); no more 460px cap.
+   - On screens taller than the design height the side column and the bench are zoomed by --z (ui.js fitZoom: #main's inner
+     height / 693, from 1 to 1.6), so they grow with the board instead of leaving the augments a tall empty box.
+     693 = synergy and augments 240 + relics 147 + shop 282 + two gaps, at zoom 1 (measured before v0.24 dropped the synergy panel).
+   It sits after the base rules on purpose so it wins over them. */
+@media (min-width: 1180px) {
+  :root { --benchH: 94px;
+    --cell: clamp(40px, min(calc((100cqh - var(--benchH) * var(--z, 1) - var(--gap) - 12px) / 8), calc((100vw - 384px - 2 * var(--gap) - 340px * var(--z, 1)) / 8)), 150px); }
+  main#main { container-type: size;
+    grid-template-columns: minmax(calc(340px * var(--z, 1)), calc(540px * var(--z, 1))) max-content minmax(340px, calc(520px * var(--z, 1))); }
+  #side, #benchPanel { zoom: var(--z, 1); }
+  /* the bench keeps one height (the board's formula counts on it): five seats on the right, the title over the merge buttons on the left */
+  #benchPanel { height: var(--benchH); grid-template-rows: auto minmax(0, 1fr); align-items: start; }
+  #benchPanel h2 { grid-area: 1 / 1; }
+  #bench { grid-area: 1 / 2 / 3 / 3; align-self: stretch; }
+  #bench .slot { min-height: 0; }
+  /* v0.13.1 the bench never widens the board's column: "여기로 회수" in the empty seats used to push the side and play columns in
+     (by about 40px each at 1280) whenever a board piece was picked. The seats share the board's width and the note wraps instead. */
+  #benchPanel { contain: inline-size; }
+  #bench { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  #bench .slot em { white-space: normal; text-align: center; line-height: 1.15; }
+  #benchPanel #merges { grid-area: 2 / 1; align-self: end; flex-wrap: nowrap; margin-top: 0; }
+  #merges button { padding: 3px 8px; font-size: 12px; white-space: nowrap; }
+  #merges .mgNm, #merges .muted { display: none; }
+  /* v0.16 the play column is the wheel over the spin bar, beside the board over the bench.
+     ui.js fitZoom sets --wheelS (the board's size where the width allows) and --playW (v0.17: the wheel's size; the v0.16 lane
+     between the board and the wheel is gone). The bar fills the bench row, so nothing the bar shows (the buttons' small lines, the boss
+     line) changes the wheel's size. The picked-piece card floats in #main right of the board, over the wheel's left part
+     (ui.js placeSide moves #selPanel there, placeFloat puts it by the piece). */
+  #play { display: flex; flex-direction: column; align-items: stretch; gap: var(--gap); padding-bottom: 0; container: play / size; }
+  #wheelBox { display: flex; flex: none; width: 100%; height: var(--wheelS, 400px); justify-content: center; }
+  #wheelWrap { width: var(--wheelS, 400px); }
+  /* v0.17.1 the bar is the buttons only: the boss line on top while bosses are on, the buttons share the rest side by side at one
+     size (the hint that stood right of them is gone). They fill the bar's height but no more than 130px (x zoom): at 1180 wide the
+     wheel is narrower than the board and the bar gets tall. */
+  #dock { display: grid; flex: 1 1 0; min-height: 0; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-items: center; gap: 0; padding: 8px 10px; border: 1px solid #343a45; border-radius: 12px; background: linear-gradient(180deg, rgba(38, 43, 52, .92), rgba(27, 30, 37, .92)); }
+  /* v0.20.1 the cheat row shares the top line with the boss line: cheats left (over 돌리기), the boss line in the rest */
+  #dock > #cheatRow { grid-row: 1; grid-column: 1; flex-wrap: nowrap; justify-content: flex-start; margin: 0 8px 5px 0; }
+  #dock > #cheatRow > #cheatMore { left: -2px; transform: none; }   /* v0.20.2 opens up from the 치트 + tag, over the wheel's foot */
+  #dock > #spinRow { grid-row: 2; grid-column: 1 / -1; max-width: none; height: 100%; max-height: calc(130px * var(--z, 1)); gap: calc(8px * var(--z, 1)); }
+  #spinRow > button { min-height: 0; gap: calc(5px * var(--z, 1)); padding: calc(4px * var(--z, 1)) calc(10px * var(--z, 1)) calc(6px * var(--z, 1)); font-size: calc(21px * var(--z, 1)); }
+  #spinRow > button .sub { gap: 2px calc(7px * var(--z, 1)); font-size: calc(12px * var(--z, 1)); }
+  /* the boss line stays one line over the buttons (two lines left them too low at 1280x720); the whole sentence and its advice
+     are its tip */
+  #boss { order: 0; grid-row: 1; grid-column: 2; max-width: 100%; min-width: 0; margin-bottom: 5px; font-size: 13.5px; line-height: 1.35; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: help; }
+  #boss .now { display: inline; padding: 1px 6px; }
+  #boss .muted { display: none; }
+  /* a narrow bar (the wheel under ~520px, e.g. 1280x720) with three buttons (조기 상환 on): the keys go (they are in the tips and
+     the help) so the small lines keep to one or two short lines */
+  @container play (max-width: 520px) {
+    #boss { font-size: 12.5px; }
+    #spinRow:has(> #cashBtn:not([hidden])) .sub kbd { display: none; }
+    #spinRow:has(> #cashBtn:not([hidden])) > button { letter-spacing: 0; }
+  }
+  /* the picked-piece card: placeFloat sets left, top and max-height. v0.18: fixed in the page (ui.js placeSide moves it to the
+     body), left of the board where there is room, else right of it over the wheel's left part. Under the drawer, the boxes and
+     the tooltip. (v0.27.2 the hover peek that shared these rules is gone.) */
+  body > #selPanel { position: fixed; z-index: 14; left: 0; top: 0; width: calc(var(--cardW) * var(--z, 1)); margin: 0; box-shadow: 0 14px 34px rgba(0, 0, 0, .6), 0 0 0 1px rgba(0, 0, 0, .45); }
+  body > #selPanel > * { zoom: var(--z, 1); }
+  body > .flOff { display: none !important; }
+  body > #selPanel { display: flex; flex-direction: column; padding: 10px 12px 12px; border-color: #5d6676; background: rgba(28, 31, 38, .97); }
+  body > #selPanel #selHead { margin-bottom: 2px; }
+  body > #selPanel #selbox { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; overflow-y: auto; font-size: 14px; line-height: 1.45; scrollbar-width: thin; scrollbar-color: #3a404c transparent; }
+  /* the buttons right under the piece's name, so they stay in sight when the rest scrolls */
+  #selbox > .selhead { order: -2; margin-top: 0; }
+  #selbox > .acts { order: -1; margin-top: 8px !important; margin-bottom: 2px; }
+  #selbox .big.g { font-size: 44px; }
+}
+
+/* short desktop screens (720–820 tall): a lower stage, tighter gaps and smaller shop cards so the board and the whole shop still fit.
+   It sits after the base rules on purpose so it wins over them. */
+@media (min-width: 1180px) and (max-height: 820px) {
+  :root { --gap: 9px; }
+  #stage { --portW: clamp(130px, calc(var(--frameW, 100vw) * .11), 200px); }
+  .talk { min-height: 0; padding: 7px 12px 8px; }
+  .tName { font-size: 14.5px; }
+  .tLine { font-size: 18px; line-height: 1.38; }
+  .pGlyph { font-size: 50px; }
+  .pName b { font-size: 17px; }
+  #shopDock { gap: 7px; }
+  #relics { gap: 6px; }
+  #sideTop { min-height: 84px; }
+  #side { gap: 7px; }
+  .shopHead h2 { font-size: 14px; }
+  .shopBtns button { padding: 2px 7px; }
+  .rcard { min-height: 54px; }
+  .card { min-height: 96px; padding-top: 4px; }
+  .card .g { font-size: 30px; }
+  .card .tr { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* v0.16 the spin bar is as low as the bench here (94px): less padding (v0.17.1: on every button, so they keep one size) */
+  #dock { padding: 6px 10px; }
+  #spinRow > button { padding: 3px 8px 5px; }
+}
+
+/* v0.15 the side column on desktop is a narrow rail: the toggle button, one button per info panel with its count (augments,
+   relics, relic shop; the synergy one is gone in v0.24) and the piece shop as short rows, since the shop is used every spin. The board and the wheel
+   take the middle: the board keeps its height-bound size and the wheel grows to the board's size where the width allows
+   (v0.16: over the spin bar, ui.js fitZoom sets --wheelS and --playW).
+   v0.15.1 the rail no longer unfolds into a column (that changed the board's and the wheel's size each time): the info panels
+   open as a drawer over the board instead (ui.js placeSide moves them into #sideDrawer and back, setDrawer opens it with the
+   toggle, a rail button or the I key; Esc or a press outside closes it). It sits after the desktop and short-screen blocks so it wins over them. */
+#sideFold, #sideRail, #sideDrawer { display: none; }
+/* v0.18 the HUD strips, the level block and the pair badge are desktop only (the block after the rail's) */
+#hudStrips, #lvBlock, .card .pairB { display: none; }
+#sinkBlock { display: none; }   /* v0.54 the desktop's 소모처 block (a54.css); the narrow tray has the buttons in #shopBar */
+#candles { display: none; }     /* v0.54 the desktop's spin candles (a54.css); the narrow layout keeps the count in the wheel */
+#headShelf { display: none; }   /* v0.55 the desktop's shelf of pawned heads (a54.css) */
+#dealer { display: none; }      /* v0.56 the desktop's dealer across the table (a54.css, 입체 판 only) */
+@media (min-width: 1180px) {
+  :root { --railW: 150px; --cardW: 330px;
+    --cell: clamp(40px, min(calc((100cqh - var(--benchH) * var(--z, 1) - var(--gap) - 12px) / 8), calc((100vw - 384px - 2 * var(--gap) - var(--railW) * var(--z, 1)) / 8)), 150px); }
+  main#main { position: relative; grid-template-columns: calc(var(--railW) * var(--z, 1)) max-content var(--playW, minmax(340px, calc(520px * var(--z, 1)))); }
+  /* until ui.js moves them into the drawer (and if it never does) the info panels stay out of the rail */
+  #side > #sideTop, #side > #relicPanel, #shopDock > #relicRow { display: none; }
+  #side { gap: 7px; }
+  #sideFold { display: inline-flex; align-items: center; justify-content: center; gap: 4px; width: 100%; padding: 5px 6px; font-size: 12.5px; color: #cfd3da; background: rgba(44, 49, 59, .94); border-color: #4a5262; }
+  #sideFold:hover { color: #fff; border-color: var(--cyan); }
+  #sideFold[aria-expanded="true"] { color: #fff; border-color: var(--cyan); background: rgba(34, 66, 84, .96); }
+  #sideFold .fdIc { font-size: 9px; }
+  #sideFold kbd { margin-left: 2px; }
+  #sideRail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .rchip { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ic n" "lb lb"; align-items: center; gap: 0 4px; min-width: 0; padding: 4px 7px 3px; text-align: left; border-color: #414856; border-radius: 8px; background: linear-gradient(180deg, #2d323c, #22262e); }
+  .rchip:hover { border-color: var(--cyan); }
+  .rchip .rcIc { grid-area: ic; font-style: normal; font-size: 15px; line-height: 1.25; }
+  .rchip b { grid-area: n; justify-self: end; font-size: 16px; line-height: 1.25; color: #fff; }
+  .rchip small { grid-area: lb; font-size: 10.5px; opacity: 1; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rchip.lit { border-color: rgb(var(--gold)); animation: pairGlow 1.4s ease-in-out infinite; box-shadow: 0 0 0 2px rgb(var(--gold)), 0 0 14px rgba(var(--gold), .5); }
+  .rchip.lit b { color: #ffe27a; }
+  /* the piece shop in the rail: its title over the two buttons and the odds, then one short row per card */
+  #shopDock { gap: 6px; padding: 7px 6px 7px; }
+  #pieceRow { gap: 5px; padding-top: 0; border-top: 0; }
+  #pieceRow .shopHead { flex-direction: column; align-items: stretch; gap: 4px; }
+  #pieceRow .shopHead h2 { font-size: 13.5px; }
+  #shopBar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  #shopBar button { justify-content: center; padding: 3px 4px; white-space: nowrap; }
+  #shopBar .odds { justify-content: center; font-size: 10.5px; }
+  #shop { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* the key number sits in the left padding and the n/need badge in the bottom right corner, so the bet line gets the width */
+  #shop .card { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "g nm c" "g tr tr"; align-items: center; gap: 0 4px; min-height: 0; padding: 3px 5px 3px 10px; text-align: left; border-top-width: 1px; border-left-width: 4px; }
+  #shop .card:hover:not(:disabled) { transform: translateX(2px); }
+  #shop .card .k { left: 2px; top: 2px; font-size: 9.5px; }
+  #shop .card .g { grid-area: g; font-size: 23px; line-height: 1; text-align: center; }
+  #shop .card .nm { grid-area: nm; min-width: 0; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #shop .card .c { grid-area: c; justify-self: end; margin: 0; padding: 0 6px; font-size: 12px; }
+  #shop .card .tr { grid-area: tr; min-width: 0; max-width: none; margin: 0; font-size: 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #shop .card:has(> .own) .tr { padding-right: 27px; }
+  #shop .card .own { top: auto; right: 4px; bottom: 3px; font-size: 9.5px; line-height: 1.3; }
+  #shop .card.sold { display: flex; flex-direction: row; justify-content: center; gap: 8px; min-height: 26px; padding: 2px 6px; }
+  #shop .card.sold .k { position: static; }
+  /* v0.15.1 the info drawer: it hangs from the rail's right edge over the board (the rail's grid area is its containing block),
+     as tall as its panels up to #main's height. It is not in the grid flow, so opening it never moves or resizes anything.
+     Above the board (squares go up to z-index 5), under the flying pieces, the win effects, the boxes, the toast and the tooltip. */
+  #sideDrawer { position: absolute; z-index: 15; grid-area: side; left: calc(100% + var(--gap)); top: 0; max-height: 100%; flex-direction: column; overflow: auto; padding: 8px; border: 1px solid #4a5262; border-radius: 12px; background: rgba(20, 23, 29, .97); box-shadow: 0 18px 48px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .45); scrollbar-width: thin; scrollbar-color: #3a404c transparent; }
+  body.drawerOpen #sideDrawer { display: flex; animation: drawerIn .16s ease-out; }
+  @keyframes drawerIn { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+  /* the panels are zoomed like the rail and the bench; the augments give way first (and scroll inside) when it is too tall */
+  #drawerIn { zoom: var(--z, 1); width: 440px; flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: var(--gap); }
+  #drawerIn > #sideTop { flex: 0 1 auto; min-height: 96px; }
+  #drawerIn > #relicPanel, #drawerShop { flex: none; }
+  #drawerShop { padding: 8px 10px 10px; background: linear-gradient(180deg, #262b33, #1f2329); }
+  #drawerShop:not(:has(> .shopRow:not([hidden]))) { display: none; }
+  /* a rail button lights the panel it opened */
+  .railHit { animation: railHit 1.3s ease-out; }
+  @keyframes railHit { 0%, 35% { box-shadow: 0 0 0 2px var(--cyan), 0 0 18px rgba(90, 200, 255, .45); } 100% { box-shadow: 0 0 0 0 transparent; } }
+}
+@media (min-width: 1180px) and (prefers-reduced-motion: reduce) {
+  body.drawerOpen #sideDrawer { animation: none; }
+}
+/* v0.15 short desktop screens: the rail's buttons go on one row (icon over count, the name is in the tip), so a sixth shop card
+   (정찰) still fits without a scroll */
+@media (min-width: 1180px) and (max-height: 820px) {
+  #sideRail { grid-template-columns: repeat(auto-fit, minmax(30px, 1fr)); gap: 4px; }
+  .rchip { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ic" "n"; justify-items: center; padding: 3px 2px 2px; }
+  .rchip b { justify-self: center; font-size: 14px; }
+  .rchip small { display: none; }
+  #drawerIn > #sideTop { min-height: 84px; }
+  #sideDrawer { padding: 6px; }
+}
+
+/* v0.18 desktop (the accepted layout, proposal v6): left, two icon strips as tall as the board (v0.24: augments | relics and the
+   relic shop tile; the effects are in their tooltips) over the level block (level, board count, shop odds, level up, reroll); middle,
+   the board over the bench and the piece shop, both as wide as the board; right, the wheel over the spin bar. ui.js fitZoom sets the
+   board's square (--cellD) and size (--boardPx), the wheel (--wheelS, --playW) and the frame (--frameW); the side column, the bench
+   and the shop are zoomed by --z on tall screens. The rail, the info toggle and the shop titles are gone here; the drawer still opens
+   from the strip tiles and the I key. It sits after the rail block on purpose so it wins over it. */
+@media (min-width: 1180px) {
+  :root { --cell: var(--cellD, 56px); --benchH: 72px; --shopH: 100px; --rowG: 18px; }
+  main#main { container-type: normal; padding: 14px 24px 16px; column-gap: 24px; row-gap: calc(var(--rowG) * var(--z, 1));
+    grid-template-columns: calc(140px * var(--z, 1)) max-content var(--playW, 400px);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "side board play" "side bench play" "side shop play"; }
+  /* the stage is a fixed height here, a little lower than v0.17's, so a three-line speech never grows it and shrinks the board
+     (fitZoom measures #main); speech lines stop at three */
+  #stage { --stageH: clamp(120px, 15vh, 168px); height: var(--stageH); }
+  /* v0.42 no three-line cut any more (admin "대사가 잘리지 않도록"): the PC frame's speech is fixed over the stage (a54.css) and grows up */
+  .tLine { font-size: 18px; line-height: 1.36; }
+  #sideFold, #sideRail, #side > #shopDock, #shopSide, #benchPanel > h2 { display: none; }
+  /* the side column is zoomed, so its gap is --rowG x zoom on screen like the board column's */
+  #side { gap: var(--rowG); overflow: hidden; }
+  #hudStrips { display: flex; flex: none; gap: 12px; height: calc(var(--boardPx, 480px) / var(--z, 1)); }
+  .strip { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; gap: calc(var(--ts, 50px) * .16); min-width: 0; padding: 6px 0 8px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); }
+  /* a tile: the icon (augments) or the icon and the multiplier (relics); v0.24: the synergy tiles (count badge, lit, near, cut) are gone */
+  .sTile { --tb: var(--panel); position: relative; display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: var(--ts, 50px); height: var(--ts, 50px); padding: 0; border: 1px solid #6b7280; border-radius: 10px; background: var(--tb); color: var(--ink); line-height: 1; }
+  .sTile:hover:not(:disabled) { background: var(--tb); filter: brightness(1.2); }
+  .sTile > i { font-style: normal; font-size: calc(var(--ts, 50px) * .5); line-height: 1; }
+  .sTile.relic { --tb: #2b3040; border-color: #5a6fb0; border-radius: 9px; }
+  .sTile.relic > i, .sTile.aug > i { font-size: calc(var(--ts, 44px) * .46); }
+  .sTile .sMul { font-size: max(9px, calc(var(--ts, 44px) * .25)); color: #ffe27a; }
+  .sTile.empty { --tb: transparent; border: 1px dashed #4a505c; color: #6b7280; }
+  .sTile.empty > i { font-size: calc(var(--ts, 44px) * .36); }
+  .sTile.aug { --tb: #2a2340; border-color: var(--boss); }
+  .sTile.aug.pick { --tb: #3a2a55; border: 2px solid var(--boss); color: #fff; animation: augPick 1.2s ease-in-out infinite; }
+  .sTile.aug.pick > b { font-size: calc(var(--ts, 44px) * .5); }
+  @keyframes augPick { 50% { box-shadow: 0 0 0 3px rgba(196, 138, 240, .45), 0 0 14px rgba(196, 138, 240, .6); } }
+  .sTile.aug.odl { --tb: #2a2c30; border: 1px dashed #7a7f88; color: #c3c7ce; }
+  .sTile.aug.odl > b { font-size: calc(var(--ts, 44px) * .42); }
+  .sTile small { font-size: max(8px, calc(var(--ts, 44px) * .23)); opacity: 1; color: inherit; }
+  .sTile.next > b, .sTile.shop > b { font-size: max(10px, calc(var(--ts, 44px) * .3)); white-space: nowrap; }
+  .sTile.shop { --tb: #2a2418; margin-top: auto; border-color: var(--medal); color: var(--medal); }
+  .sTile.shop.lit { border-color: rgb(var(--gold)); color: #ffe27a; box-shadow: 0 0 0 2px rgb(var(--gold)), 0 0 14px rgba(var(--gold), .5); animation: pairGlow 1.4s ease-in-out infinite; }
+  /* the level block: as tall as the bench, the shop and the gap between them; the two buttons share what the text rows leave */
+  #lvBlock { display: flex; flex: none; flex-direction: column; gap: 8px; height: calc(var(--benchH) + var(--shopH) + var(--rowG)); min-height: 0; padding: 9px 9px 10px; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--bar); }
+  .lvHead { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+  .lvHead b { font-size: 16px; white-space: nowrap; }
+  .lvCap { display: inline-flex; align-items: center; height: 22px; padding: 0 6px; border: 1px solid var(--good); border-radius: 11px; font-size: 11.5px; color: var(--good); white-space: nowrap; cursor: help; }
+  .lvCap.full { border-color: rgb(var(--gold)); color: #ffe27a; }
+  .lvOdds { display: grid; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; cursor: help; }
+  .lvOdds > i { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 34px; border: 1px solid; border-radius: 6px; font-style: normal; font-size: 10px; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lvOdds > i > s { text-decoration: none; font-size: 12px; letter-spacing: -2px; }
+  .lvOdds > i.t1 { background: #2a2d33; border-color: #6b7280; color: #c9ccd2; }
+  .lvOdds > i.t2 { background: #1f2e27; border-color: #4f8a6a; color: #9fd8b8; }
+  .lvOdds > i.t3 { background: #222839; border-color: #5a6fb0; color: #b8c4f0; }
+  .lvOdds > i.t4 { background: #2e2618; border-color: #a8743a; color: #f2c98a; }
+  .lvOdds > i.zero { background: transparent; border-color: var(--line); color: #5d636e; }
+  .lvBtn { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 0; max-height: 46px; padding: 2px 6px; border: 1px solid #5a6fb0; border-radius: 10px; background: #2b3040; font-size: 13px; line-height: 1.15; white-space: nowrap; }
+  .lvBtn:hover:not(:disabled) { border-color: #8094d8; background: #363c50; }
+  .lvBtn small { font-size: 12px; opacity: 1; color: #ffe27a; }
+  /* the bench: five seats as wide as the board, no title (the count is in the level block); the merge buttons straddle its top edge */
+  #benchPanel { display: block; position: relative; height: var(--benchH); padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #bench { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; height: 100%; }
+  #bench .slot { min-height: 0; padding: 2px; }
+  #bench .slot .g { font-size: 34px; line-height: 1.05; }
+  #bench .slot .nm { font-size: 11px; line-height: 1.2; }
+  #bench .slot:not(.empty) em { display: none; }
+  #bench .slot.empty em { font-size: 11.5px; }
+  #benchPanel #merges { position: absolute; z-index: 6; right: 0; bottom: calc(100% - 10px); margin: 0; flex-wrap: nowrap; }
+  /* the piece shop: a row of #main under the bench (ui.js placeSide moves it there), as wide as the board; no title (the money is
+     in the stat card, level up, reroll and the odds in the level block) */
+  #main > #pieceRow { grid-area: shop; height: var(--shopH); min-width: 0; gap: 0; padding: 0; border: 0; zoom: var(--z, 1); contain: inline-size; }
+  #pieceRow > #shop { flex: 1 1 auto; min-height: 0; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: minmax(0, 1fr); grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+  #shop .card { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; align-items: baseline; gap: 0 6px; min-height: 0; padding: 4px; text-align: center; border-width: 2px; border-radius: 10px; }
+  #shop .card:hover:not(:disabled) { transform: translateY(-3px); }
+  #shop .card .k { left: 6px; top: 4px; font-size: 10.5px; }
+  #shop .card .g { flex: 0 0 100%; font-size: 38px; line-height: 1.05; }
+  #shop .card .nm { max-width: 100%; font-size: 14px; }
+  #shop .card .c { margin: 0; padding: 0 8px; font-size: 13px; }
+  #shop .card .tr { display: none; }
+  #shop .card .own { top: 4px; right: 5px; bottom: auto; font-size: 10.5px; }
+  #shop .card.pair { border-color: rgb(var(--gold)); }
+  #shop .card.pair .own { display: none; }
+  #shop .card .pairB { display: block; position: absolute; z-index: 1; top: -10px; right: 4px; height: 20px; padding: 0 8px; border-radius: 10px; font-size: 11px; line-height: 20px; color: #121419; background: rgb(var(--gold)); white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+  #play { gap: calc(var(--rowG) * var(--z, 1)); }
+  /* the chip over a picked piece or shop card (ui.js renderSel adds .chip; placeFloat puts it over the piece, its arrow at --ax) */
+  body > #selPanel.chip { width: auto; max-width: calc(100vw - 16px); flex-direction: row; align-items: center; padding: 5px 8px 5px 10px; border: 1px solid var(--cyan); border-radius: 9px; background: rgba(34, 38, 45, .98); box-shadow: 0 8px 22px rgba(0, 0, 0, .55); overflow: visible; }
+  body > #selPanel.chip #selHead { display: none; }
+  body > #selPanel.chip #selbox { flex-direction: row; align-items: center; gap: 10px; overflow: visible; font-size: 13px; line-height: 1.3; }
+  .chipRow { display: flex; flex: 0 1 auto; align-items: center; gap: 7px; min-width: 0; white-space: nowrap; }
+  .chipRow .g { font-size: 22px; line-height: 1; }
+  .chipRow .g.s2 { color: var(--s2); }
+  .chipRow .g.s3 { color: var(--s3); }
+  .chipRow > b { font-size: 14px; }
+  .chipRow .muted { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+  .chipRow .lockIc { font-size: 13px; cursor: help; }
+  body > #selPanel.chip #selbox > .acts { order: 0; flex: none; flex-wrap: nowrap; gap: 5px; margin: 0 !important; }
+  body > #selPanel.chip .acts button { padding: 3px 9px; font-size: 12.5px; white-space: nowrap; }
+  body > #selPanel.chip .acts button.sell { border-color: rgba(var(--gold), .6); background: #2a2410; color: #ffe27a; }
+  body > #selPanel.chip::after { content: ""; position: absolute; left: var(--ax, 50%); top: 100%; width: 10px; height: 10px; margin: -5px 0 0 -5px; transform: rotate(45deg); border: solid var(--cyan); border-width: 0 1px 1px 0; background: rgba(34, 38, 45, .98); }
+  body > #selPanel.chip.below::after { top: auto; bottom: 100%; margin: 0 0 -5px -5px; border-width: 1px 0 0 1px; }
+}
+@media (min-width: 1180px) and (prefers-reduced-motion: reduce) {
+  .sTile.aug.pick, .sTile.shop.lit { animation: none; }
+}
+/* v0.18 short desktop screens: a lower bench and shop and tighter rows, so the board keeps its size */
+@media (min-width: 1180px) and (max-height: 820px) {
+  :root { --benchH: 60px; --shopH: 84px; --rowG: 10px; }
+  main#main { padding: 10px 20px 12px; }
+  .tLine { font-size: 17px; line-height: 1.34; }
+  #bench .slot .g { font-size: 28px; }
+  #shop .card .g { font-size: 31px; }
+  #shop .card .nm { font-size: 13px; }
+  #lvBlock { gap: 5px; padding: 7px 8px 8px; }
+  .lvOdds > i { height: 29px; }
+}
+
+/* narrower windows: two columns (the ring board | the bag over the spin button), the debt meter under the board, the cards below and
+   the page scrolls. The stage keeps both voices on one row (v0.27.5: the goal card under them is gone, the meter has its numbers) */
+@media (max-width: 1179px) {
+  :root { --cell: clamp(36px, calc((100vw - 420px) / 8), 60px); }
+  header#top { flex-wrap: wrap; gap: 8px 12px; }
+  /* v0.27.5 the top row fits a tablet: the logo and the tools keep their size, the round track gives way. No 라운드 label and no
+     ★ 목표 (the goal dot has its double ring and its tip), the character as its icon only (its name is on the player's stand) */
+  h1#logo, #tools { flex: none; }
+  .rdLabel, .rdGoal { display: none; }
+  .rdChar { gap: 0; padding: 2px; font-size: 0; }
+  .rdTrack i { width: 26px; height: 26px; margin: 0 4px; font-size: 12px; }
+  .rdTrack i + i::before { width: 8px; }
+  .rdTrack i.now { width: 34px; height: 34px; font-size: 16px; }
+  #stage { --portW: 104px; grid-template-columns: var(--portW) minmax(0, 1fr) minmax(0, 1fr) var(--portW); grid-template-areas: "np ns ms mp"; min-height: 0; }
+  #npcPort { grid-area: np; min-height: 112px; }
+  #npcSay { grid-area: ns; }
+  #stage > #stat { display: none; }
+  #mySay { grid-area: ms; }
+  #myPort { grid-area: mp; min-height: 112px; }
+  .pGlyph { font-size: 52px; }
+  /* v0.27.2 a short spot: head and shoulders of the same art (docs/art-spec-stand.md: the head 8..24% from the top, centred) */
+  .port.hasArt .pArt { background-size: 157% auto; background-position: 50% 4%; }
+  .port { --pnH: 20px; }
+  .pName b { font-size: 13px; padding: 0 8px; }
+  .tLine { font-size: 17px; }
+  /* v0.27.5 #side melts into the grid (as on phones since v0.27.3): the bag stands right of the board, over the spin button, so
+     placing a piece is a short move; the cards fill the right column under the button (it was empty); the meter under the board */
+  main#main { grid-template-columns: max-content minmax(260px, 420px); grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-areas: "board bag" "board play" "board cards"; }
+  #boardCol { align-self: start; }
+  #side { display: contents; }
+  #shopDock { grid-area: bag; }
+  #sideTop, #relicPanel { grid-area: cards; align-self: start; }
+  #play { align-items: stretch; }
+  /* the bag in three columns (two rows of three) in the narrow column */
+  #pieceRow > #shop { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* the picked-piece panel only when a piece is picked: its empty note was a key hint (E-24 on phones, now on tablets too) */
+  #selPanel:has(.empty-note) { display: none; }
+  /* the page scrolls here, so the wheel is sized by the column width instead of the window height */
+  #wheelWrap { width: min(100%, 380px); }
+  #relics { grid-template-columns: repeat(var(--rs, 5), minmax(0, 110px)); }
+}
+/* phones: one column (board, wheel, bench, shop, side) */
+@media (max-width: 760px) {
+  :root { --cell: clamp(34px, calc((100vw - 38px) / 8), 60px); --gap: 10px; }
+  header#top { padding: 8px 16px; gap: 6px 10px; }
+  h1#logo { font-size: 16px; }
+  .lgMark { width: 26px; height: 26px; font-size: 17px; }
+  #rounds { order: 3; flex-basis: 100%; }
+  .rdTrack i { width: 22px; height: 22px; margin: 0 3px; font-size: 11px; }
+  .rdTrack i + i::before { width: 6px; }
+  .rdTrack i.now { width: 30px; height: 30px; font-size: 15px; }
+  main#main { padding: 10px 16px; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "board" "bag" "play" "cards"; }
+  #boardCol { align-self: auto; }
+  .cell .win, .star, .cnt { font-size: 9px; }
+  .cell.jack .val { font-size: 8px; margin: 0 1px; }
+  /* v0.17.1 a phone has no keys: the buttons' small lines drop them (they stay in the tips and the help), so every button keeps
+     the same two lines */
+  #spinRow > button .sub kbd { display: none; }
+  #wheelWrap { width: min(100%, 290px); }
+  /* stage: the dealer's line (portrait left), then the player's line (portrait right). v0.27.5 the goal card on top is gone */
+  #stage { --portW: 62px; padding: 10px 16px 0; grid-template-columns: var(--portW) minmax(0, 1fr) var(--portW); grid-template-areas: "np ns ns" "ms ms mp"; }
+  #npcPort, #myPort { min-height: 72px; }
+  .pGlyph { font-size: 38px; }
+  /* v0.27.2 the phone shows the face of the same art (the head's fixed place in docs/art-spec-stand.md) */
+  .port.hasArt .pArt { background-size: 315% auto; background-position: 50% 5%; }
+  .port { --pnH: 16px; }
+  .pName b { padding: 0 5px; font-size: 11px; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .talk { min-height: 0; padding: 7px 11px 8px; }
+  .tName { font-size: 13.5px; }
+  .tLine { font-size: 16px; line-height: 1.4; }
+  #sideTop { grid-template-columns: minmax(0, 1fr); }
+  .shopBtns { flex: 1; justify-content: flex-end; }
+  #shopBar .odds { display: none; }
+  #relicShop { grid-template-columns: minmax(0, 1fr); container-type: normal; }
+  #relics { grid-template-columns: repeat(var(--rs, 5), minmax(0, 1fr)); gap: 6px; }
+  .rArt i { font-size: 26px; }
+  .rName { font-size: 10.5px; }
+  #shop { gap: 5px; }
+  .card { min-height: 84px; }
+  .card .g { font-size: 26px; }
+  .card .tr { display: none; }
+  .slot .nm { font-size: 11px; }
+  .pop:not(.drawer) .popBody { position: fixed; left: 16px; right: 16px; top: 56px; width: auto; }
+}
+
+/* ---------- v0.9 win show (fx.js draws the sparks, coins and banners on #fxLayer; these are the DOM parts) */
+#fxLayer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
+/* v0.87.9 (T-1210-14) the settlement close-up (ui.js szIn): the page (html) is scaled, so no scroll bars; a clear cover over
+   everything takes the clicks (a click skips the show, nothing under it is pressed). The room behind the board dims and goes a
+   little out of focus (#szDim, its opacity follows the zoom); the board is lifted over it, the stage's fans and seals stay under
+   it, the effects canvas (z 45, later in the page) over the board */
+html.szOn { overflow: hidden; }
+#szLock { position: fixed; inset: 0; z-index: 99; background: transparent; }
+#szDim { position: fixed; inset: 0; z-index: 44; pointer-events: none; opacity: 0; background: rgba(10, 4, 8, .32);
+  -webkit-backdrop-filter: blur(2.4px) brightness(.5) saturate(.75); backdrop-filter: blur(2.4px) brightness(.5) saturate(.75); }
+#szLock[hidden], #szDim[hidden] { display: none; }
+html.szOn body #slate { z-index: 45; }
+html.szOn body #stgHi { z-index: 43; }
+.glyph.wpop { animation: wpop .45s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes wpop { 0% { transform: scale(1); } 35% { transform: scale(1.45) rotate(-6deg); filter: brightness(1.8); } 70% { transform: scale(.92) rotate(2deg); } 100% { transform: scale(1); } }
+#result .big.land { animation: land .35s cubic-bezier(.2, .9, .3, 1.5); }
+@keyframes land { 0% { transform: scale(1.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
+#result .winNum { font-size: 26px; line-height: 1.2; display: inline-block; transition: color .2s, text-shadow .2s; }
+#result .winNum.bump { animation: bump .22s ease-out; }
+#result .ckNum.bump { animation: bump .35s ease-out, hue 2.4s linear infinite; }
+@keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+#result .winNum.swell { animation: swell .38s ease-in forwards; }
+@keyframes swell { 0% { transform: scale(1); } 100% { transform: scale(1.5); filter: brightness(1.6); } }
+#result .winNum.t1 { color: #8ff0b3; text-shadow: 0 0 8px rgba(111, 227, 154, .6); }
+#result .winNum.t2 { color: #ffd23a; font-size: 30px; text-shadow: 0 0 10px rgba(255, 196, 0, .8); }
+#result .winNum.t3 { color: #ff9a6b; font-size: 33px; text-shadow: 0 0 12px rgba(255, 122, 89, .9), 0 0 2px #fff; }
+#result .winNum.t4 { color: #e2b0ff; font-size: 36px; text-shadow: 0 0 14px rgba(211, 139, 255, .95), 0 0 2px #fff; animation: hue 2.4s linear infinite; }
+#result .winNum.t4.bump { animation: bump .22s ease-out, hue 2.4s linear infinite; }
+@keyframes hue { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(360deg); } }
+#result .bad.nope { animation: nope .32s ease; }
+@keyframes nope { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+/* a steady glow round the wheel and the board after a big win (it fades in and out, it never blinks) */
+#wheelWrap::before { content: ""; position: absolute; inset: 2%; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 0 transparent; opacity: 0; transition: opacity .35s, box-shadow .35s; }
+#wheelWrap.heat2::before { opacity: 1; box-shadow: 0 0 26px 6px rgba(255, 196, 0, .55); }
+#wheelWrap.heat3::before { opacity: 1; box-shadow: 0 0 34px 10px rgba(255, 122, 89, .6); }
+#wheelWrap.heat4::before { opacity: 1; box-shadow: 0 0 42px 14px rgba(211, 139, 255, .7); animation: hue 3s linear infinite; }
+#board { transition: box-shadow .35s; }
+#board.heat2 { box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 0 18px 6px rgba(255, 196, 0, .45); }
+#board.heat3 { box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 0 24px 8px rgba(255, 122, 89, .5); }
+#board.heat4 { box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 0 30px 10px rgba(211, 139, 255, .55); }
+.mMoney.pop { animation: mpop .25s ease-out; }
+@keyframes mpop { 0% { transform: scale(1); } 40% { transform: scale(1.18); background: #4d4420; border-color: rgb(var(--gold)); } 100% { transform: scale(1); } }
+.mMoney.drain { animation: drain .35s ease-out; }
+@keyframes drain { 0% { transform: translateX(0); } 30% { transform: translateX(-3px); background: #4a2224; border-color: var(--bad); } 60% { transform: translateX(3px); } 100% { transform: translateX(0); } }
+.mDebt.stamp { animation: stamp .5s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes stamp { 0% { transform: scale(1); } 30% { transform: scale(1.35) rotate(-4deg); box-shadow: 0 0 12px var(--good); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  #result .winNum.t4, #wheelWrap.heat4::before, .cell.kmate, .relic.flash, #result .ckNum.bump, .card.pair, .talk.pop .tLine { animation: none; }
+}
+
+/* ---------- v0.14 a bigger win show: the hub text grows with the wheel (#wheelWrap is an inline-size container;
+   the clamps keep the small-wheel sizes as they were) and the glows round the wheel and the board are stronger */
+#wheelWrap { container-type: inline-size; }
+#result { font-size: clamp(13px, 3cqw, 19px); }
+#result .big { font-size: clamp(44px, 12cqw, 96px); text-shadow: 0 2px 0 rgba(0, 0, 0, .55); }
+#result .winNum { font-size: clamp(28px, 7cqw, 54px); text-shadow: 0 0 8px rgba(111, 227, 154, .45); }
+#result .winNum.t1 { font-size: clamp(30px, 7.6cqw, 60px); text-shadow: 0 0 12px rgba(111, 227, 154, .8); }
+#result .winNum.t2 { font-size: clamp(33px, 8.4cqw, 66px); text-shadow: 0 0 16px rgba(255, 196, 0, .95), 0 0 2px #fff; }
+#result .winNum.t3 { font-size: clamp(35px, 9cqw, 72px); text-shadow: 0 0 20px rgba(255, 122, 89, 1), 0 0 3px #fff; }
+#result .winNum.t4 { font-size: clamp(38px, 9.6cqw, 78px); text-shadow: 0 0 24px rgba(211, 139, 255, 1), 0 0 4px #fff; }
+#result .ckNum { font-size: clamp(26px, 7cqw, 54px); }
+#result .idle { font-size: clamp(12px, 2.8cqw, 17px); }
+#result .idle b { font-size: clamp(24px, 6cqw, 44px); }
+#result .rsub { font-size: clamp(11px, 2.5cqw, 15px); }
+#result > .bad:not(.small) { font-size: clamp(13px, 3.6cqw, 24px); }
+#wheelWrap.heat2::before { box-shadow: 0 0 44px 14px rgba(255, 196, 0, .7), inset 0 0 34px rgba(255, 196, 0, .35); }
+#wheelWrap.heat3::before { box-shadow: 0 0 56px 18px rgba(255, 122, 89, .75), inset 0 0 40px rgba(255, 122, 89, .4); }
+#wheelWrap.heat4::before { box-shadow: 0 0 70px 24px rgba(211, 139, 255, .85), inset 0 0 48px rgba(211, 139, 255, .45); }
+#board.heat2 { box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 0 30px 10px rgba(255, 196, 0, .6); }
+#board.heat3 { box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 0 40px 14px rgba(255, 122, 89, .65); }
+#board.heat4 { box-shadow: 0 0 0 1px #7a5634, 0 0 0 5px #20150d, 0 0 50px 18px rgba(211, 139, 255, .7); }
+@keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.45); filter: brightness(1.5); } 100% { transform: scale(1); } }
+@keyframes swell { 0% { transform: scale(1); } 100% { transform: scale(1.7); filter: brightness(1.8); } }
+
+/* ---------- v0.14 the boxes (augment pick, round end, game over, goal, character pick): a width per kind,
+   a small line above a bigger title, icons on every tile and row, entrances when a box is new (#ovBox.enter, set by ui.js),
+   and on desktop the box grows with the board (zoom: var(--z)). The effects layer sits above an open box. */
+body:has(#overlay:not([hidden])) #fxLayer { z-index: 56; }
+#ovBox { padding: 22px 26px; }
+#overlay[data-kind="aug"] #ovBox { width: 920px; }
+#overlay[data-kind="end"] #ovBox, #overlay[data-kind="over"] #ovBox, #overlay[data-kind="cleared"] #ovBox { width: 640px; }
+/* v0.27.1 a paid round ends in two boxes: the settlement (the sum and the rows), then the card pick (the wheel and three cards).
+   Both stay between the two portraits and their speech boxes on the desktop frame (they sit above the overlay, a54.css) */
+#overlay[data-kind="settle"] #ovBox { width: 640px; }
+#overlay[data-kind="card"] #ovBox { width: 680px; }
+#ovBox > .ovNext { margin: 10px 0 0; font-size: 14px; text-align: center; }
+#overlay[data-kind="over"] #ovBox, #overlay[data-kind="end"] #ovBox:has(h2.lose) { border-top-color: #d9534f; }
+#ovBox h2 { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 0 0 12px; font-size: 32px; line-height: 1.15; }
+#ovBox h2.win { color: #ffe27a; text-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 0 18px rgba(var(--gold), .55); }
+#ovBox h2.lose { color: #ff8f8f; text-shadow: 0 2px 0 rgba(0, 0, 0, .5), 0 0 16px rgba(255, 70, 70, .45); }
+.ovKick { font-size: 13px; letter-spacing: .12em; color: #aab1bd; text-shadow: none; }
+#ovBox > .ovSub { margin: -4px 0 12px; font-size: 14px; }
+.ovWhy { color: #c9ced6; }
+.ovNote { margin-top: 10px !important; padding: 6px 10px; border-radius: 8px; font-size: 13px; color: #9fe6f2; background: rgba(79, 209, 232, .08); }
+/* crest: a trophy with turning rays (goal) or a king that falls over (game over) */
+.ovCrest { position: relative; display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; margin: 12px auto 8px; }
+.ovCrest span { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 84px; height: 84px; border-radius: 50%; font-size: 50px; line-height: 1; }
+.ovCrest.win span { background: radial-gradient(circle at 35% 30%, #fff3b0, #ffc400 45%, #8a5a00); box-shadow: 0 0 0 3px rgba(255, 230, 140, .6), 0 0 34px rgba(255, 196, 0, .7); }
+.ovCrest.win::before { content: ''; position: absolute; inset: -34px; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 220, 110, .7) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(circle closest-side, #000 52%, transparent 100%); mask: radial-gradient(circle closest-side, #000 52%, transparent 100%); animation: crestSpin 10s linear infinite; }
+.ovCrest.lose span { color: #2a1616; transform: rotate(78deg); background: radial-gradient(circle at 35% 30%, #ffd0d0, #d9534f 52%, #4a1517); box-shadow: 0 0 0 3px rgba(255, 140, 140, .4), 0 0 26px rgba(217, 83, 79, .6); }
+#ovBox.enter .ovCrest.win span { animation: crestIn .65s cubic-bezier(.2, .9, .3, 1.4) .05s backwards; }
+#ovBox.enter .ovCrest.lose span { animation: crestFall 1s ease-out .05s backwards; }
+@keyframes crestSpin { to { transform: rotate(360deg); } }
+@keyframes crestIn { 0% { transform: scale(.3) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.18) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes crestFall { 0% { transform: scale(.5); opacity: 0; } 30% { transform: scale(1.06); opacity: 1; } 45% { transform: rotate(0); } 75% { transform: rotate(90deg); } 88% { transform: rotate(72deg); } 100% { transform: rotate(78deg); } }
+/* the round's payment as one sum: money − debt = left (+ interest), or short */
+.ovEq { display: flex; align-items: stretch; justify-content: center; gap: 6px; margin: 4px 0 12px; }
+.eqT { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 6px 11px; border: 1px solid var(--line); border-radius: 12px; text-align: center; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .28)); }
+.eqT i, .ovStat i { font-style: normal; font-size: 22px; line-height: 1.15; }
+.eqT small, .ovStat small { font-size: 12px; color: #aab1bd; white-space: nowrap; }
+.eqT b { font-size: 30px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.eqT.gold b { color: #ffe27a; }
+.eqT.good b { color: #8ff0b4; }
+.eqT.bad b { color: #ff9b9b; }
+.eqT.boss { border-color: rgba(255, 120, 80, .65); background: linear-gradient(180deg, rgba(255, 90, 60, .14), rgba(0, 0, 0, .28)); }
+.eqT.after { flex-grow: 1.3; border-color: rgba(111, 227, 154, .65); box-shadow: inset 0 0 18px rgba(111, 227, 154, .16), 0 0 14px rgba(111, 227, 154, .12); }
+.eqT.after b { font-size: 36px; }
+.eqT.bad.after { border-color: rgba(255, 107, 107, .7); background: linear-gradient(180deg, rgba(255, 80, 80, .18), rgba(0, 0, 0, .3)); box-shadow: inset 0 0 18px rgba(255, 80, 80, .16); }
+.eqOp { align-self: center; font-size: 26px; color: #7d8592; }
+#ovBox.enter .eqT, #ovBox.enter .eqOp, #ovBox.enter .ovStat { animation: eqIn .42s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+#ovBox.enter .ovEq > :nth-child(2) { animation-delay: .06s; }
+#ovBox.enter .ovEq > :nth-child(3) { animation-delay: .12s; }
+#ovBox.enter .ovEq > :nth-child(4) { animation-delay: .18s; }
+#ovBox.enter .ovEq > :nth-child(5) { animation-delay: .28s; }
+#ovBox.enter .ovEq > :nth-child(6) { animation-delay: .36s; }
+#ovBox.enter .ovEq > :nth-child(7) { animation-delay: .42s; }
+#ovBox.enter .ovStat:nth-child(2) { animation-delay: .08s; }
+#ovBox.enter .ovStat:nth-child(3) { animation-delay: .16s; }
+@keyframes eqIn { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: none; } }
+.ovWarn { margin: 0 0 10px !important; padding: 8px 12px; border: 1px solid rgba(255, 107, 107, .45); border-radius: 10px; font-size: 14px; line-height: 1.45; text-align: center; background: rgba(255, 80, 80, .09); }
+/* rows: an icon, a label, the line */
+.ovRows { display: flex; flex-direction: column; margin: 4px 0 6px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: rgba(0, 0, 0, .18); }
+.ovRow { display: grid; grid-template-columns: 26px 92px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 8px 12px; font-size: 14px; line-height: 1.45; text-align: left; }
+.ovRow + .ovRow { border-top: 1px solid rgba(255, 255, 255, .06); }
+.ovRow > i { align-self: center; font-style: normal; font-size: 18px; text-align: center; }
+.ovRow .k { font-size: 12.5px; color: #aab1bd; }
+.ovRow.boss { background: linear-gradient(90deg, rgba(255, 90, 60, .16), transparent 75%); }
+/* big tiles (game over, goal) */
+.ovStats { gap: 10px; margin: 6px 0 12px; }
+.ovStat { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 10px 6px 12px; border-radius: 12px; background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(0, 0, 0, .28)); }
+.ovStat b { font-size: 32px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ovStat.gold { border-color: rgba(var(--gold), .55); box-shadow: inset 0 0 16px rgba(var(--gold), .12); }
+.ovMore { margin-top: 10px; }
+.ovMore summary { padding: 6px; font-size: 13px; }
+#ovBox .ovMore table { width: 100%; font-size: 13px; }
+#ovBox .ovMore tr:nth-child(odd) { background: rgba(255, 255, 255, .04); }
+#ovBox .ovMore td { padding: 5px 10px; }
+#ovBox .ovMore td:first-child { width: 42%; }
+/* buttons */
+.ovActs { gap: 10px; margin-top: 16px; }
+.ovActs button { font-size: 16px; padding: 10px 20px; border-radius: 11px; }
+#ovGo { min-width: 260px; font-size: 19px; padding: 13px 30px; border-radius: 12px; box-shadow: 0 4px 0 #1d4a31, 0 0 22px rgba(95, 196, 137, .3); }
+/* augment cards: the key and the kind on the top corners, a medallion in the kind's colour, the name, the rule, a pick bar */
+#ovBox .augList { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+#ovBox .augc { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 18px 14px 14px; text-align: center; border: 1px solid color-mix(in srgb, var(--kc, #ffd23a) 55%, #3a3a3a); border-radius: 14px; background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--kc, #ffd23a) 24%, transparent), transparent 70%), linear-gradient(180deg, #30343c, #22252b); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 8px 22px rgba(0, 0, 0, .35); transition: transform .14s, box-shadow .14s, border-color .14s; }
+#ovBox .augc:hover:not(:disabled), #ovBox .augc:focus-visible, #ovBox .augc.armed { transform: translateY(-5px); border-color: var(--kc, #ffd23a); box-shadow: 0 0 0 1px rgba(0, 0, 0, .45), 0 14px 30px rgba(0, 0, 0, .45), 0 0 28px color-mix(in srgb, var(--kc, #ffd23a) 50%, transparent); }
+#ovBox.enter .augc { animation: augIn .45s cubic-bezier(.2, .9, .3, 1.25) backwards; animation-delay: calc(var(--i, 0) * 90ms + 80ms); }
+@keyframes augIn { 0% { transform: translateY(26px) scale(.9); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#ovBox .augc > kbd { position: absolute; top: 10px; left: 10px; margin: 0; }
+#ovBox .augc .kind { position: absolute; top: 10px; right: 10px; margin: 0; padding: 1px 9px; border: 1px solid color-mix(in srgb, var(--kc, #ffd23a) 70%, transparent); border-radius: 10px; font-size: 12px; color: var(--kc, #ffd23a); background: color-mix(in srgb, var(--kc, #ffd23a) 13%, transparent); }
+#ovBox .augc .aIc { display: flex; align-items: center; justify-content: center; width: 78px; height: 78px; margin: 8px 0 2px; border-radius: 50%; font-size: 40px; line-height: 1; vertical-align: 0; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--kc, #ffd23a) 55%, #ffffff), color-mix(in srgb, var(--kc, #ffd23a) 35%, #1a1c20) 58%, #15171b); box-shadow: 0 0 0 2px color-mix(in srgb, var(--kc, #ffd23a) 70%, transparent), 0 0 24px color-mix(in srgb, var(--kc, #ffd23a) 42%, transparent), inset 0 -5px 9px rgba(0, 0, 0, .4); }
+#ovBox .augc b { font-size: 21px; color: #fff; letter-spacing: -.2px; }
+#ovBox .augc .tx { flex: 1; display: block; width: 100%; margin: 0; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, .09); font-size: 14px; line-height: 1.5; color: #e6e1d4; word-break: keep-all; }
+#ovBox .augc .aPick { width: 100%; padding: 6px 0; border-radius: 8px; font-size: 14px; color: #15171b; background: var(--kc, #ffd23a); opacity: .8; transition: opacity .14s; }
+#ovBox .augc:hover:not(:disabled) .aPick, #ovBox .augc:focus-visible .aPick { opacity: 1; }
+/* v0.36 a card armed by a first tap (a touch screen): lit like a hovered card, its button pulses for the second tap */
+#ovBox .augc.armed .aPick { opacity: 1; animation: aPickPulse 1s ease-in-out infinite; }
+@keyframes aPickPulse { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--kc, #ffd23a) 45%, transparent), 0 0 14px var(--kc, #ffd23a); } }
+@media (prefers-reduced-motion: reduce) { #ovBox .augc.armed .aPick { animation: none; } }
+#augs .augc .aPick { display: none; }
+/* v0.27.1 a card's wheel cost: a band at its foot, big and red (+N칸 and N red squares); a card that adds nothing is
+   green (그대로). v0.27.2 no label or before -> after in the band (the wheel bar above shows it) */
+#ovBox .augc .aPen { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "n c"; align-items: center; gap: 2px 8px; width: 100%; padding: 8px 12px 9px; border: 2px solid #ff6b5a; border-radius: 10px; text-align: left; background: linear-gradient(180deg, rgba(255, 90, 70, .22), rgba(255, 90, 70, .07)); box-shadow: inset 0 0 14px rgba(255, 80, 60, .14); }
+#ovBox .augc .aPen b { grid-area: n; padding: 0; font-size: 26px; line-height: 1.05; color: #ff8f7a; letter-spacing: -.3px; }
+#ovBox .augc .aPen .pCells { grid-area: c; display: flex; justify-content: flex-end; gap: 2px; filter: drop-shadow(0 0 3px rgba(255, 90, 70, .6)); }
+/* v0.35 the added cells as roulette slices (wide at the rim, narrow towards the hub) instead of squares */
+#ovBox .augc .aPen .pCells i { width: 15px; height: 17px; background: linear-gradient(180deg, #ff8f7a, #d9372a); border-radius: 50% 50% 0 0 / 24% 24% 0 0; clip-path: polygon(0 0, 100% 0, 66% 100%, 34% 100%); }
+#ovBox .augc .aPen.free { grid-template-columns: 1fr; grid-template-areas: "n"; text-align: center; border-color: color-mix(in srgb, var(--good) 75%, transparent); background: color-mix(in srgb, var(--good) 12%, transparent); box-shadow: none; }
+/* v0.27.2 a piece card's reach as dots (own cell = ring, aimed cells = filled) and its pay */
+#ovBox .augc .tx.pRch { display: flex; align-items: center; justify-content: center; gap: 12px; }
+#ovBox .augc .tx.pRch b { font-size: 22px; }
+.rDots { display: inline-flex; gap: 4px; }
+.rDots i { width: 13px; height: 13px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+.rDots i.on { background: var(--kc, #ffd23a); box-shadow: 0 0 6px color-mix(in srgb, var(--kc, #ffd23a) 60%, transparent); }
+.rDots i.me { background: none; box-shadow: inset 0 0 0 2px #fff; }
+#ovBox .augc .aPen.free .pT { color: #b8f0cc; }
+#ovBox .augc .aPen.free b { color: var(--good); }
+#ovBox .augc .aPen.free small { color: #c6ecd4; }
+#ovBox .augc:hover:not(:disabled) .aPen:not(.free), #ovBox .augc:focus-visible .aPen:not(.free), #ovBox .augc.armed .aPen:not(.free) { background: linear-gradient(180deg, rgba(255, 90, 70, .34), rgba(255, 90, 70, .1)); }
+#augs .augc .aPen { display: none; }
+/* v0.27.1 the card box's wheel; v0.35 (admin "칸이 일렬로 나와서 무슨 칸인지 알기 어렵다 → 룰렛 모양으로") a small roulette
+   like the board: light / dark slices with frets, a wooden rim, the cell count in the hub. A card's hover or focus grows
+   its cells as red slices after the last cell, the count turns red, and the text writes the before -> after (ui.js wheelPeek) */
+.wBar { display: flex; align-items: center; gap: 18px; margin: 2px 0 12px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, .22); transition: border-color .14s, box-shadow .14s; }
+.wWheel { flex: none; width: 116px; height: 116px; overflow: visible; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); }
+.wWheel path { stroke: #1e130b; stroke-width: .9; stroke-linejoin: round; }
+.wWheel path.l { fill: var(--light); }
+.wWheel path.d { fill: var(--dark); }
+.wWheel path.nw { fill: #ff6b5a; stroke: #7a1b12; filter: drop-shadow(0 0 2.5px rgba(255, 90, 70, .9)); }
+.wWheel .wRim { fill: none; stroke: #5a3d1f; stroke-width: 1.6; }
+.wWheel .wHub { fill: #17301f; stroke: #8a6a34; stroke-width: 2.4; }
+.wWheel text { text-anchor: middle; fill: #fff; }
+.wWheel .wHubN { font-size: 17px; font-variant-numeric: tabular-nums; }
+.wWheel .wHubK { font-size: 11px; fill: #c9ced6; }   /* v0.84.0 was 8px: nothing under 11 (docs/ui-audit-e.md F7) */
+.wWheel.peek .wHubN { fill: #ff8f7a; }
+.wTx { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; font-size: 14px; color: #c9ced6; }
+.wN { font-size: 24px; color: #fff; font-variant-numeric: tabular-nums; }
+.wP b { font-size: 17px; color: #ffe27a; font-variant-numeric: tabular-nums; }
+.wCap { font-size: 12.5px; color: #8a919c; }
+.wBar em { font-style: normal; color: #ff8f7a; }
+.wBar.same em { color: var(--good); }
+.wBar.peek { border-color: rgba(255, 107, 90, .65); box-shadow: inset 0 0 18px rgba(255, 80, 60, .12); }
+@media (prefers-reduced-motion: reduce) {
+  .ovCrest.win::before, #ovBox.enter .ovCrest span, #ovBox.enter .eqT, #ovBox.enter .eqOp, #ovBox.enter .ovStat, #ovBox.enter .augc { animation: none; }
+}
+@media (min-width: 761px) and (max-height: 760px) {
+  #ovBox { padding: 16px 22px; }
+  #ovBox h2 { margin-bottom: 8px; font-size: 28px; }
+  #ovBox .augList { margin-top: 10px; }
+  #ovBox .augc { gap: 6px; padding: 14px 12px 12px; }
+  #ovBox .augc .aIc { width: 62px; height: 62px; margin: 4px 0 0; font-size: 32px; }
+  .ovCrest { margin-top: 6px; }
+  .ovActs { margin-top: 12px; }
+}
+/* desktop: the box grows with the board; its heights are divided by the zoom so it still fits the screen */
+@media (min-width: 1180px) {
+  #ovBox { zoom: var(--z, 1); max-height: calc(84vh / var(--z, 1)); }
+  body.ovTalk #ovBox { max-height: calc((100vh - var(--stageB, 9vh) - 28px) / var(--z, 1)); }
+}
+/* phones: smaller tiles and type, rows with the label above the line, augment cards as rows */
+@media (max-width: 760px) {
+  #ovBox { padding: 16px 14px; }
+  #ovBox h2 { font-size: 25px; }
+  .ovCrest { width: 72px; height: 72px; }
+  .ovCrest span { width: 62px; height: 62px; font-size: 36px; }
+  .ovCrest.win::before { inset: -34px; }
+  .ovEq { gap: 3px; }
+  .eqT { padding: 7px 2px 8px; border-radius: 9px; }
+  .eqT i { font-size: 16px; }
+  .eqT small { font-size: 10.5px; }
+  .eqT b { font-size: 19px; }
+  .eqT.after b { font-size: 22px; }
+  .eqOp { font-size: 16px; }
+  .ovRow { grid-template-columns: 22px minmax(0, 1fr); gap: 0 8px; padding: 7px 10px; font-size: 13px; }
+  .ovRow > i { grid-row: span 2; }
+  .ovStats { gap: 6px; }
+  .ovStat b { font-size: 24px; }
+  #ovGo { min-width: 0; width: 100%; }
+  #ovBox .augList { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #ovBox .augc { display: grid; grid-template-columns: 52px minmax(0, 1fr); grid-template-areas: "ic nm" "ic tx" "pen pen"; justify-items: start; align-items: center; gap: 2px 12px; padding: 12px; text-align: left; }
+  #ovBox .augc .aPen { grid-area: pen; margin-top: 6px; padding: 6px 10px 7px; }
+  #ovBox .augc .aPen b { font-size: 21px; }
+  .wBar { gap: 12px; padding: 8px 10px; }
+  .wWheel { width: 84px; height: 84px; }
+  .wN { font-size: 20px; }
+  #ovBox .augc .aIc { grid-area: ic; width: 50px; height: 50px; margin: 0; font-size: 26px; }
+  #ovBox .augc b { grid-area: nm; padding-right: 52px; font-size: 17px; }
+  #ovBox .augc .tx { grid-area: tx; padding: 0; border: 0; font-size: 13px; }
+  #ovBox .augc .aPick, #ovBox .augc > kbd { display: none; }
+}
+
+/* ---------- v0.19 the result between the two chips (mockup v7 proportions): the number, one main line (+won / 꽝 / 체크! +jack),
+   one small line, then the move and enemy lines when there are any. Overrides the v0.14 sizes so it all fits the ~32cqw between
+   the jackpot chip and the hit-chance chip. */
+#result { width: 44%; font-size: clamp(10px, 2.2cqw, 15px); line-height: 1.3; }
+#result .big { font-size: clamp(28px, 11cqw, 80px); line-height: 1; }
+#result .winNum { font-size: clamp(18px, 5.4cqw, 40px); line-height: 1.15; }
+#result .winNum.t1 { font-size: clamp(19px, 5.8cqw, 43px); }
+#result .winNum.t2 { font-size: clamp(20px, 6.4cqw, 47px); }
+#result .winNum.t3 { font-size: clamp(21px, 7cqw, 51px); }
+#result .winNum.t4 { font-size: clamp(22px, 7.6cqw, 56px); }
+#result .ckNum { font-size: clamp(18px, 5.4cqw, 40px); line-height: 1.15; }
+#result > .bad:not(.small) { font-size: clamp(16px, 4.33cqw, 32px); line-height: 1.15; }
+#result .rsm { color: #c9ccd2; }
+#result .rsm.one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#result .rsm.kingtx { color: #e8c79a; }
+#result .rsm.goldtx { color: rgb(var(--gold)); }
+#result .rsm.mvtx { color: var(--cyan); }
+#result .rsm.rbad { color: var(--bad); }
+#result .rsm.rgood { color: var(--good); }
+#result .idle { font-size: clamp(11px, 2.6cqw, 16px); }
+#result .idle b { font-size: clamp(20px, 5.4cqw, 40px); }
+
+/* ---------- v0.19 side-margin decorations (mockup v7 ②). On a framed desktop each dark side margin gets a checker wall, a gold rod
+   with a hanging scroll and a row of bulbs. The scroll unrolls with the result (teal on a win, grey and drooping on a 꽝, long and
+   gold on a check) and rolls up when the next spin starts. ui.js initDeco builds it, renderDeco sets the state, fitZoom sets
+   --decoW (the margin), --ds (the scale of the 158x900 box) and html.decoOn. Decoration only: all it shows is also in the wheel centre. */
+.deco { display: none; }
+@media (min-width: 1180px) {
+  html.framed.decoOn .deco { display: block; position: fixed; z-index: 0; top: 0; bottom: 0; width: var(--decoW, 0px); overflow: hidden; pointer-events: none;
+    background: repeating-conic-gradient(#171a20 0 25%, #121419 0 50%) 0 0 / 28px 28px; }
+  html.framed.decoOn .deco.l { left: 0; }
+  html.framed.decoOn .deco.r { right: 0; }
+}
+.deco .dBox { position: absolute; top: 0; width: 158px; height: 900px; transform: scale(var(--ds, 1)); }
+.deco.l .dBox { right: 0; transform-origin: 100% 0; }
+.deco.r .dBox { left: 0; transform-origin: 0 0; }
+.deco .dRays { position: absolute; left: -121px; top: 220px; width: 400px; height: 400px; border-radius: 50%; opacity: 0; transition: opacity .5s;
+  background: repeating-conic-gradient(rgba(255, 196, 0, .15) 0deg 10deg, rgba(255, 196, 0, 0) 10deg 24deg); }
+.deco.open.check .dRays { opacity: 1; animation: dcSpin 9s linear infinite; }
+.deco .dGlyph { position: absolute; left: 0; right: 0; top: 690px; text-align: center; font-size: 110px; line-height: 1; }
+.deco.l .dGlyph { color: rgba(224, 113, 138, .08); }
+.deco.r .dGlyph { color: rgba(255, 154, 102, .08); }
+.deco .dRod { position: absolute; top: 58px; width: 124px; height: 10px; border-radius: 5px; background: linear-gradient(#ffe08a, #c99a00); box-shadow: 0 2px 4px rgba(0, 0, 0, .5); }
+.deco.l .dRod { left: 12px; }
+.deco.r .dRod { left: 22px; }
+.deco .dKnob { position: absolute; top: 55px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff1b8, #c99a00); }
+.deco .ban { position: absolute; top: 66px; width: 106px; display: flex; flex-direction: column; align-items: center; transform-origin: 53px 0; transition: transform .4s ease-out; }
+.deco.l .ban { left: 21px; }
+.deco.r .ban { left: 31px; }
+.deco .cloth { width: 106px; height: 0; overflow: hidden; box-sizing: border-box; background: #1c1f25; border: 2px solid #343944; border-top: 0; border-bottom: 0;
+  box-shadow: inset 0 0 0 4px rgba(0, 0, 0, .22); transition: height .45s ease-in; }
+.deco .roll { width: 114px; height: 14px; flex-shrink: 0; border-radius: 7px; background: linear-gradient(#6a5838, #2e2618); border: 1px solid #7a6420; box-sizing: border-box; box-shadow: 0 3px 5px rgba(0, 0, 0, .5); }
+.deco .cin { padding: 22px 4px 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: #e8e8ea; word-break: keep-all; }
+.deco .cl { font-size: 14px; color: #9fe6f2; }
+.deco .cbig { font-size: 50px; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.deco .cbig.n4 { font-size: 40px; }
+.deco .cbig.n5 { font-size: 32px; }
+.deco .cbig.n6 { font-size: 26px; }
+.deco .cmid { font-size: 18px; color: #c9ccd2; }
+.deco .cico { margin-top: 18px; font-size: 34px; line-height: 1.25; color: #9fe6f2; }
+.deco .csm { margin-top: 16px; font-size: 13px; line-height: 1.5; color: #c9ccd2; }
+.deco .cking { font-size: 44px; line-height: 1; color: #ffc400; }
+.deco .cchk { font-size: 24px; line-height: 1.1; color: #fff; }
+.deco .gold { color: #ffc400; }
+.deco .gold2 { color: #ffe08a; }
+.deco .grey { color: #8a909c; }
+.deco .tan { color: #e8c79a; }
+/* the colour belongs to the state, the length to .open, so a scroll keeps its colour while it rolls up */
+.deco.win .cloth { background: linear-gradient(#1d5560, #17414a 60%, #123238); border-color: #4fd1e8; }
+.deco.check .cloth { background: linear-gradient(#6a5000, #3a2e08 55%, #2a2410); border-color: #ffc400; }
+.deco.miss .cloth, .deco.pend .cloth { background: #2e323b; border-color: #4a505c; }
+.deco.open.win .cloth { height: 460px; transition: height 1s cubic-bezier(.2, .8, .3, 1); }
+.deco.open.check .cloth { height: 700px; transition: height 1.1s cubic-bezier(.2, .8, .3, 1); }
+.deco.open.miss .cloth, .deco.open.pend .cloth { height: 220px; transition: height .8s ease-out; }
+.deco.r.open .cloth { transition-delay: .15s; }
+.deco.l.open.miss .ban { transform: rotate(3deg); transition: transform .7s ease-in-out .8s; }
+.deco.r.open.miss .ban { transform: rotate(-3deg); transition: transform .7s ease-in-out .95s; }
+.deco .bulb { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #3a3222; box-shadow: inset 0 0 0 1px #5a4a30; }
+.deco.open.win .bulb { animation: dcChase 1.2s linear infinite; animation-delay: calc(var(--i) * -.08s); }
+.deco.open.check .bulb { animation: dcChase3 .5s linear infinite; animation-delay: calc(var(--i) * -.04s); }
+.deco.open.miss .bulb.fl { animation: dcFlick 2.4s steps(1, end) infinite; }
+@keyframes dcSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes dcChase { 0%, 38% { background: #ffd34d; box-shadow: 0 0 8px 2px rgba(255, 211, 77, .75); } 40%, 100% { background: #4a3e26; box-shadow: inset 0 0 0 1px #7a6420; } }
+@keyframes dcChase3 { 0%, 45% { background: #fff1b8; box-shadow: 0 0 10px 3px rgba(255, 196, 0, .9); } 48%, 100% { background: #c99a00; box-shadow: 0 0 4px 1px rgba(255, 196, 0, .4); } }
+@keyframes dcFlick { 0% { background: #ffd34d; box-shadow: 0 0 6px 1px rgba(255, 211, 77, .7); } 6% { background: #3a3222; box-shadow: none; }
+  10% { background: #ffd34d; box-shadow: 0 0 6px 1px rgba(255, 211, 77, .7); } 14%, 100% { background: #3a3222; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .hChip.pot.grow, .hChip.pot.got, .hChip .bub, .deco .bulb, .deco .dRays { animation: none !important; }
+  .deco .cloth, .deco .ban { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+
+/* ---------- v0.19.2 a boss round opens (ui.js bossOpen, bossBand; mockup proto/boss option B): a dark red band crosses
+   the board for 1.8 s with the rule, and the two speech boxes glow red for a moment. Clicks pass through the band. */
+#boardWrap { position: relative; }
+#bossBand { position: absolute; left: -8px; right: -8px; top: 40%; z-index: 30; padding: 14px 20px; text-align: center;
+  background: linear-gradient(90deg, transparent, rgba(84, 14, 18, .94) 12%, rgba(84, 14, 18, .94) 88%, transparent);
+  border-top: 1px solid rgba(255, 143, 143, .35); border-bottom: 1px solid rgba(255, 143, 143, .35);
+  pointer-events: none; opacity: 0; transform: translateY(-50%); word-break: keep-all; }
+#bossBand.show { animation: bossCut 1.8s ease forwards; }
+@keyframes bossCut { 0% { opacity: 0; transform: translateY(-50%) scaleY(.2); } 12% { opacity: 1; transform: translateY(-50%) scaleY(1); }
+  78% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%) scaleY(1); } }
+#bossBand small { display: block; font-size: 13px; letter-spacing: .2em; color: #ffb3b3; }
+#bossBand b { display: block; margin: 2px 0; font-size: clamp(26px, 4vw, 38px); color: #fff; text-shadow: 0 0 14px rgba(255, 80, 80, .7); }
+#bossBand span { font-size: 15px; color: #ffd6d6; }
+.talk.bossHot { animation: bossHot 2.6s ease-out; }
+@keyframes bossHot { 0%, 55% { box-shadow: 0 0 0 2px rgba(255, 107, 107, .6), 0 0 20px rgba(255, 80, 80, .4); }
+  100% { box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 14px color-mix(in srgb, var(--cc, #4a505c) 22%, transparent); } }
+/* reduced motion: the band just shows for 1.8 s and goes (no slide or scale), the boxes do not glow */
+@keyframes bossShow { 0% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  #bossBand.show { animation: bossShow 1.8s steps(1, end) forwards; }
+  .talk.bossHot { animation: none; }
+}
+
+/* ---------- v0.21 the wheel to the middle while it spins (ui.js wfUp / wfDown / wfEnd). The wheel is fixed for that time (the
+   play column and the narrow main scroll and would clip it; #wfHold keeps its place) and ui.js moves it with a transform; it sits
+   over the dim (z 38) and under the stage (#stg z 40), the effects, the toast and the tip, as it did in its place. No blur on the
+   dim: a full-screen backdrop blur under a moving wheel costs too much on phones. */
+#wheelWrap.wfLift { position: fixed; margin: 0; z-index: 39; transform-origin: 50% 50%; will-change: transform; }
+#wfHold { flex: none; }
+#wfDim { position: fixed; inset: 0; z-index: 38; background: rgba(6, 8, 12, .62); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .35s ease, visibility 0s linear .35s; }
+body.wfOn #wfDim { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .35s ease, visibility 0s; }
+/* v0.21.1 a win, a check or a bounty keeps the wheel in the middle through the show: the dim lightens so the board's lights and
+   the money count read under it, and presses go through (a press skips the show and still does what it pressed, as before) */
+body.wfOn.wfShow #wfDim { opacity: .5; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  #wfDim { display: none; }
+}
+
+/* ---------- v0.22 (A안) the ring board: the pieces stand on n cells around the wheel (cell 1 at the top, clockwise), the wheel sits
+   in the middle of #board (ui.js buildBoard moves #wheelWrap in and sets --rcf = a cell's share of the board and --rIn = the wheel's
+   inset). The board is a round table as wide as --ringPx (desktop, ui.js fitZoom) or the 8x8 board's size below desktop.
+   The wheel rests with pocket 1 at the top, so the ball stops right inside the cell it names. */
+/* v0.38 below the PC frame the bowl (v0.39 14% of the ring past its edge each side, see #bowl) fits in the ring's old box: the
+   ring is 1.28 times smaller with the bowl's width as its margin (a54.css keeps the frame's ring at 288 units, no margin) */
+body.ringMode #board { --ringS: calc(var(--ringPx, calc(8 * var(--cell) + 12px)) / 1.28); margin: calc(var(--ringS) * .14);
+  display: block; position: relative; width: var(--ringS); height: var(--ringS);
+  border-radius: 50%; background: radial-gradient(circle at 50% 50%, #1f3a2c 0 58%, #17301f 70%, #10241a 100%); }
+body.ringMode #board > .cell { position: absolute; width: calc(var(--rcf) * 100%); height: calc(var(--rcf) * 100%); border-radius: 16%;
+  --cell: calc(var(--ringS) * var(--rcf)); box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+body.ringMode #board > .cell::after, body.ringMode #board > .cell > .th,
+body.ringMode #board > .cell.hit > .ring, body.ringMode #board > .cell.tgt > .ring { border-radius: inherit; }
+body.ringMode #board > #wheelWrap { position: absolute; left: var(--rIn); top: var(--rIn); width: calc(100% - 2 * var(--rIn)); margin: 0; z-index: 2; }
+body.ringMode #wheelBox { display: none; }
+@media (min-width: 1180px) {
+  /* the ring spans the three rows; the right column is the spin bar (at the bottom of its row) over the bench and the shop */
+  body.ringMode main#main { grid-template-rows: minmax(0, 1fr) auto auto; grid-template-areas: "side board play" "side board bench" "side board shop"; }
+  body.ringMode #boardWrap { align-self: start; }
+  body.ringMode #play { justify-content: flex-end; }
+  body.ringMode #dock { flex: none; height: calc(170px * var(--z, 1)); }
+}
+
+/* ---- v0.28 dice (ui.js dieHtml, renderBoard, renderShop; docs/dice-bet.md) ---- */
+/* a die: a 3x3 grid of pips, sized by font-size (1em square). One pip is red, the rest dark (genre look only) */
+.die { display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); align-items: stretch; justify-items: stretch; width: 1em; height: 1em; padding: .13em; gap: .05em; box-sizing: border-box;
+  background: linear-gradient(160deg, #fffaf0, #e6dcc6); border-radius: .2em; box-shadow: inset 0 -.06em 0 rgba(0, 0, 0, .28), 0 .05em .12em rgba(0, 0, 0, .7);
+  vertical-align: middle; flex: none; text-shadow: none; }
+.die > i { border-radius: 50%; background: #1d1b22; }
+.die.f1 > i { background: #d0213c; }
+/* on a cell: the die on its first cell; .cnt = more dice start there (+1); .star = the overlap multiplier (x1.25) */
+.cell .glyph .die { width: .78em; height: .78em; }
+.cell.ghost .glyph .die { opacity: .55; }
+/* the multiplier sits top right (the money badge keeps the bottom right), the +N count bottom left */
+.cell .star { left: auto; right: 3px; top: 1px; bottom: auto; background: #9fe8ff; }
+.cell .cnt { right: auto; left: 3px; top: auto; bottom: 1px; }
+/* the cells the dice cover: a bar along the cell's foot, thicker and warmer with more dice on it */
+.cell.cov .th { display: block; top: auto; height: 4px; background: #8fd3ff; box-shadow: 0 0 4px rgba(143, 211, 255, .6); }
+.cell.cov.n2 .th { height: 7px; background: #5fe3c0; box-shadow: 0 0 6px rgba(95, 227, 192, .7); }
+.cell.cov.n3 .th { height: 10px; background: #ff7ad9; box-shadow: 0 0 8px rgba(255, 122, 217, .8); }
+/* Odel's jackpot cell: the gold mark (or the die on it with a gold rim); covered = gold edge, covered twice or more = pulsing */
+.cell.jack .glyph { color: rgb(var(--gold)); text-shadow: 0 0 2px #000, 0 0 9px rgba(var(--gold), .95); }
+.cell.jack.occ .num::after { content: " ♦"; color: rgb(var(--gold)); }
+.cell.jack.aim { box-shadow: inset 0 0 0 3px rgb(var(--gold)); }
+.cell.jack.mate { box-shadow: inset 0 0 0 3px #ff4a28, 0 0 12px rgba(255, 74, 40, .8); animation: matePulse 1s ease-in-out infinite; z-index: 5; }
+/* the jackpot chip after the jackpot was won this round (it comes back next round) */
+.hChip.pot.gone { opacity: .55; filter: grayscale(.7); }
+.hChip.pot.jup { animation: jtUp .45s ease-out; }
+/* v0.28.1 the jackpot tag on the jackpot cell's top edge: the jackpot it holds (x the overlap once covered). Not covered = a dark
+   tag with a dashed gold edge (not yours yet); covered = solid gold and glowing (land here and it is yours). */
+.cell .jt, .cell .jh { display: none; }
+.cell.jack .jt { display: flex; align-items: baseline; gap: .25em; position: absolute; left: 50%; top: 0; transform: translate(-50%, -62%); z-index: 7;
+  padding: .12em .5em .14em; border: 1px dashed rgba(var(--gold), .9); border-radius: 999px; background: #241c08; color: rgb(var(--gold));
+  font-size: calc(clamp(12px, calc(var(--cell) * .22), 17px) * var(--tf, 1)); line-height: 1.05; white-space: nowrap; box-shadow: 0 2px 5px rgba(0, 0, 0, .6); pointer-events: none; }
+/* v0.43 at least 12px (a 21-cell wheel made it 9px, "잭팟" 7px); ui.js nudgeJt steps it aside off the cell's number */
+.cell.jack .jt i { font-style: normal; font-size: .8em; opacity: .9; }
+.cell.jack .jt b { }
+.cell.jack.aim .jt { border: 1px solid #fff1b8; background: linear-gradient(180deg, #ffe27a, #ffb300); color: #2a1a00;
+  box-shadow: 0 0 10px rgba(var(--gold), .85), 0 2px 5px rgba(0, 0, 0, .6); }
+.cell.jack.mate .jt { background: linear-gradient(180deg, #fff1b8, #ff9d00); box-shadow: 0 0 14px rgba(255, 140, 40, .95), 0 2px 5px rgba(0, 0, 0, .6); }
+.cell.jack .jt.jup { animation: jtUp .45s ease-out; }
+.cell.jack .star { top: 34%; }   /* the tag holds the top edge: the overlap multiplier steps down */
+@keyframes jtUp { 0% { scale: 1; } 35% { scale: 1.35; } 100% { scale: 1; } }
+/* the uncovered jackpot mark glints now and then; Odel's coin lands with a small jump of the cell */
+.cell.jack:not(.aim) .glyph { animation: jackGlint 2.6s ease-in-out infinite; }
+@keyframes jackGlint { 0%, 70%, 100% { filter: none; } 82% { filter: brightness(1.6) drop-shadow(0 0 6px rgb(var(--gold))); } }
+.cell.jack.jdrop { animation: jDrop .5s ease-out; }
+@keyframes jDrop { 0% { scale: 1; } 30% { scale: 1.12; } 100% { scale: 1; } }
+/* "덮으면 잭팟!" (round 1 until a jackpot has been won once): toward the wheel, above the tag for a cell in the lower half and
+   under the cell in the upper half, bobbing */
+.cell.jack.hint .jh { display: block; position: absolute; left: 50%; bottom: calc(100% + var(--cell) * .2 + 6px); transform: translateX(-50%); z-index: 8;
+  padding: .3em .6em; border-radius: 7px; background: #ffc400; color: #1a1205; font-size: clamp(10px, calc(var(--cell) * .2), 13px); 
+  white-space: nowrap; box-shadow: 0 3px 8px rgba(0, 0, 0, .6); pointer-events: none; animation: jhBob 1.1s ease-in-out infinite; }
+.cell.jack.hint .jh::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: #ffc400; }
+.cell.jack.hint.up .jh { bottom: auto; top: calc(100% + 6px); }
+.cell.jack.hint.up .jh::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: #ffc400; }
+@keyframes jhBob { 50% { translate: 0 -3px; } }
+/* v0.28.1 the dice Odel throws at a round's start (ui.js rollIn): they fly over everything but the boxes; their tray slots stay
+   empty until each one lands, then the die squashes a little */
+#diceFly { position: fixed; inset: 0; pointer-events: none; z-index: 46; }
+#diceFly .fd { position: absolute; width: 1em; height: 1em; line-height: 0; will-change: transform; filter: drop-shadow(0 .1em .12em rgba(0, 0, 0, .6)); }
+#diceFly .fd .die { width: 1em; height: 1em; }
+.dieCard.inAir .die.g, .dieCard.inAir .c { visibility: hidden; }
+.dieCard.landed .die.g { animation: dieLand .3s ease-out; }
+@keyframes dieLand { 0% { scale: 1.16 .82; } 55% { scale: .95 1.06; } 100% { scale: 1 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cell.jack:not(.aim) .glyph, .cell.jack.hint .jh, .cell.jack .jt.jup, .hChip.pot.jup, .cell.jack.jdrop, .dieCard.landed .die.g { animation: none; }
+}
+/* the tray: a die on the wheel is dimmed with a cyan dot; a die with no room left on the wheel is greyed */
+.card.on { opacity: .62; }
+.card.on::after { content: ""; position: absolute; right: 4px; bottom: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 4px var(--cyan); }
+.card.wait { opacity: .4; }
+.dieCard { --tc: #8a8f9a; --tb: #2c3038; }
+.dieCard.f1 { --tc: #e0566c; --tb: #3e2329; }
+.dieCard.f2 { --tc: #d79a4a; --tb: #3a2e1f; }
+.dieCard .die.g { font-size: 34px; }
+.dieCard .c { }
+.augN { position: absolute; right: 2px; bottom: 1px; font-size: 11px; line-height: 1; color: #ffe27a; text-shadow: 0 1px 2px #000; }
+/* the side chip / card of the picked die, and the dice in the help */
+#selbox .die.g { font-size: 22px; margin-right: 6px; }
+#selbox .die.big { font-size: 40px; }
+#helpPop .hpPcs { grid-template-columns: max-content max-content max-content max-content; }   /* v0.29 + the chance */
+/* v0.29 a face card's die in the card box: the card name rule (#ovBox .augc b: grid area, padding) must not reach the
+   die's empty cells (dieHtml draws them as <b>) */
+#ovBox .augc .aIc .die > b { grid-area: auto; padding: 0; }
+#helpPop .hpPcs .die { font-size: 22px; }
+/* v0.30 character abilities: the ability tile in the character's colour (--cc, --cc2), its name on the pick card,
+   리라's flipped die and the flip, 루체 & 노테's day / night cells, 로카's last spin on the spin button */
+.augIc.abil { border-color: var(--cc, rgb(var(--gold))); background: radial-gradient(circle at 40% 30%, var(--cc2, #6a5726), #2a2620 75%); }
+.augIc.abil i { color: var(--cc, #fff3b0); text-shadow: 0 0 6px var(--cc, #fff3b0); }
+.sTile.aug.abil { --tb: #2e2814; border: 2px solid var(--cc, rgb(var(--gold))); background: radial-gradient(circle at 40% 30%, var(--cc2, #6a5726), #1e1b16 80%); }
+.sTile.aug.abil i { color: var(--cc, #fff3b0); text-shadow: 0 0 6px var(--cc, #fff3b0); }
+/* v0.55.2 the ability icons (art/icon/ability_*.webp): the picture fills the tile with a glow in the character's colour */
+.augIc.abil i.abIc, .sTile.aug.abil i.abIc { display: grid; place-items: center; width: 84%; height: 84%; }
+.abIc img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 0 3px var(--cc, #fff3b0)); pointer-events: none; }
+.dieCard .flp { position: absolute; left: 3px; bottom: 3px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+  font-size: 12px; line-height: 1; color: #f1e6ff; background: #3d2370; border: 1px solid #a874ff; box-shadow: 0 0 6px rgba(168, 116, 255, .8); pointer-events: none; }
+.dieCard.flipped { box-shadow: inset 0 0 0 2px rgba(168, 116, 255, .75); }
+.dieCard.flipA .die.g, .cell.flipA .glyph { animation: dieFlip .42s ease-out; }
+@keyframes dieFlip { 0% { transform: rotateY(0); } 50% { transform: rotateY(90deg) scale(1.25); filter: brightness(1.8); } 100% { transform: rotateY(0); } }
+.flipBtn { color: #e4d4ff; }
+/* v0.54 소모처: the price in gold, a small die before 강화, the ▲ of a face paying more on its tray card, the pop when it goes up */
+.rrDice .cost, .upFace .cost, .rrCard .cost { color: #ffe27a; }
+.rrDice .cost .wc, .upFace .cost .wc, .rrCard .cost .wc { margin-right: .1em; }
+.rrCard .cost { margin-left: .4em; }
+.upFace .skL { display: inline-flex; align-items: center; gap: .25em; }
+.upFace .skL .die { font-size: 1em; }
+#shopBar .rrDice, #shopBar .upFace { gap: .35em; }
+.dieCard .upM { position: absolute; right: 3px; top: 2px; font-size: 10px; line-height: 1; letter-spacing: -1px; color: #ffe27a;
+  text-shadow: 0 0 4px rgba(255, 190, 60, .85); pointer-events: none; }
+.dieCard.upA .die.g { animation: dieUp .5s ease-out; }
+@keyframes dieUp { 0% { transform: scale(1); } 40% { transform: scale(1.3); filter: brightness(1.6) drop-shadow(0 0 6px #ffd23a); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dieCard.upA .die.g { animation: none; } }
+.cell.light.dnx { background-image: radial-gradient(ellipse at 50% 0%, rgba(255, 236, 150, .8), rgba(255, 214, 110, .25) 55%, transparent 80%); }
+.cell.dark.dnx { background-image: radial-gradient(ellipse at 50% 0%, rgba(130, 170, 255, .75), rgba(110, 150, 255, .22) 55%, transparent 80%); }
+.cell.dnx .num::before { content: "☀"; margin-right: 1px; color: #fff0a8; text-shadow: 0 0 5px #ffb300, 0 1px 1px #000; }
+.cell.dark.dnx .num::before { content: "☾"; color: #d6e2ff; text-shadow: 0 0 5px #6f9cff, 0 1px 1px #000; }
+#spinBtn.roka .sub { color: #fff3b0; text-shadow: 0 0 8px rgba(255, 196, 0, .9); }
+@media (prefers-reduced-motion: reduce) { .dieCard.flipA .die.g, .cell.flipA .glyph { animation: none; } }
+/* the card box: new cards for a coin */
+#ovBox .coinBtn { border-color: rgb(var(--gold)); color: #ffe27a; }
+/* the card box has the money sum and the round rows above the cards: keep it on one screen at 1280x800 */
+@media (min-width: 761px) and (max-height: 900px) {
+  #ovBox { padding: 14px 22px; }
+  #ovBox h2 { margin-bottom: 6px; font-size: 28px; }
+  .ovEq { margin: 2px 0 8px; }
+  #ovBox .augList { margin-top: 8px; }
+  #ovBox .augc { gap: 5px; padding: 12px 12px 10px; }
+  #ovBox .augc .aIc { width: 56px; height: 56px; margin: 9px 0 0; font-size: 28px; }
+  .ovActs { margin-top: 10px; }
+}
+/* ---- v0.27.3 phones: the wheel, the bag and the spin button stand together (E-23) ----
+   Before, the bag sat under the spin button and the picked-piece note, so placing a piece meant scrolling up and down between
+   the bag and the wheel. Now #side melts into #main's grid: the bag comes right under the wheel, then the spin button, and the
+   cards (sideTop) go last. The top part (header, stat, the two lines) is tighter so most of the play fits on one screen.
+   The picked-piece panel shows only when a piece is picked (its empty note was a keyboard hint, E-24).
+   v0.27.5: #side's melting, the cards' area and the picked-piece rule moved to the tablet block (≤1179), which covers phones too */
+@media (max-width: 760px) {
+  :root { --cell: clamp(34px, calc((100vw - 44px) / 8), 60px); }
+  header#top { padding: 6px 16px; gap: 4px 10px; }
+  #tools summary, #soundBtn, html body #helpBtn { width: 30px; min-width: 30px; height: 30px; padding: 0; justify-content: center; font-size: 14px; }
+  #tools > details > summary { vertical-align: top; }
+  .rdChar i { width: 22px; height: 22px; font-size: 14px; }
+  .rdTrack i.now { width: 26px; height: 26px; font-size: 14px; }
+  #stage { --portW: 54px; row-gap: 6px; column-gap: 8px; padding-top: 6px; }
+  #npcPort, #myPort { min-height: 54px; }
+  .pGlyph { font-size: 32px; }
+  .talk .tName { display: none; }
+  .talk { padding: 6px 10px 7px; }
+  .tLine { font-size: 15px; line-height: 1.35; }
+  /* v0.27.5 the debt meter between the wheel and the bag, one slim line */
+  main#main { padding: 6px 16px 12px; row-gap: 8px; grid-template-areas: "board" "bag" "play" "cards"; }
+  #boardCol { gap: 8px; }
+  #meter { gap: 6px; }
+  .mMoney, .mDebt { padding: 0 8px; }
+  .mIc { font-size: 14px; }
+  .mMoney b, .mDebt b { font-size: 18px; }
+  .mBar { height: 22px; }
+  .mBar > span { padding: 0 6px; font-size: 12px; line-height: 22px; }
+  #shopDock { grid-area: bag; padding: 6px 10px 8px; }
+  #pieceRow { padding-top: 0; gap: 5px; }
+  #pieceRow .shopHead h2 { margin: 0; }
+  /* the full-width bag keeps its six slots in one row */
+  #pieceRow > #shop { grid-auto-flow: column; grid-template-columns: none; }
+  #play { gap: 8px; }
+  #spinRow > button { min-height: 50px; padding: 4px 10px 5px; gap: 2px; }
+  .card { min-height: 62px; padding: 4px 2px 3px; }
+  .card .g { font-size: 22px; line-height: 1; }
+  .card .nm { font-size: 11.5px; line-height: 1.25; }
+  .card .c { font-size: 12px; line-height: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell.jack.mate, .cell.need .ring, .cell.from { animation: none; }
+}
+/* v0.31 a die on the wheel carries its money under the die, the same tag as in the tray; the cells show no sums any more.
+   #board raises the rule over the older heat / preview colours of .win. (v0.37: every paying cell shows its sum, .cMoney below) */
+#board .cell .win { right: 50%; bottom: 2px; translate: 50% var(--ny, 0px); padding: 0; border-radius: 999px; background: none;
+  font: calc(max(10px, calc(var(--cell) * .2)) * var(--tf, 1))/1.3 var(--font-ui); text-shadow: none; white-space: nowrap; }
+/* v0.84.1 (docs/ui-audit-e.md U3 / G5) --ny: ui.js nudgeMoney steps a money tag away from the hub when it would cover its
+   cell's number (the tilted board's lower cells) */
+#board .cell .val { translate: 0 var(--ny, 0px); }
+#board .cell.ghost .win { opacity: .7; }
+/* v0.31.1 the money tag "당첨 +90": a red 당첨 stamp joined to the money, so it reads as a prize and not as a price.
+   The same tag in the tray (.dieCard .c), on the wheel (.cell .win) and in the help's dice table. */
+.wTag { display: inline-flex; align-items: stretch; vertical-align: middle; border-radius: 999px; overflow: hidden; line-height: 1.35; white-space: nowrap;
+  font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1px rgba(255, 210, 90, .75), 0 1px 3px rgba(0, 0, 0, .55); }
+.wTag i { display: grid; place-items: center; padding: 0 .38em 0 .48em; font-style: normal; font-size: .74em; color: #fff;
+  background: linear-gradient(180deg, #ef4a63, #b81f3a); letter-spacing: -.02em; }
+.wTag b { padding: 0 .48em 0 .34em; color: #ffe27a; background: #1c1608; }
+.dieCard .c { padding: 0; background: none; box-shadow: none; }
+/* v0.31.2 the money counter's coin in front of the amount (🪙 90 instead of +90) */
+.wc { display: inline-block; margin-right: .14em; font-size: .92em; font-weight: 400; line-height: 1; text-shadow: none; vertical-align: -.06em; }
+#helpPop .hpPcs .wTag { justify-self: start; font-size: 13px; }
+/* v0.37 (admin: no 당첨시 on the wheel, each cell's gold as coin + number only): every paying cell shows what it pays when it
+   comes up, a dark pill with the gold coin and the number (the money half of the tray's tag). Under the die or the jackpot mark
+   (.win), in the middle of an empty cell (.val). A die in hand over a cell: cyan where a cell gains, red where it loses.
+   (v0.31.1's floating money on the cells a hovered die covers, .val.earn, is gone: the cells show it all the time.) */
+#board .cell .cMoney { display: inline-flex; align-items: center; padding: 0 .42em; border-radius: 999px; background: rgba(28, 22, 8, .9);
+  box-shadow: 0 0 0 1px rgba(255, 210, 90, .7), 0 1px 3px rgba(0, 0, 0, .55); color: #ffe27a; text-shadow: none; white-space: nowrap;
+  font: calc(max(10px, calc(var(--cell) * .2)) * var(--tf, 1))/1.35 var(--font-ui); font-variant-numeric: tabular-nums; }
+#board .cell.vup .cMoney { color: var(--cyan); }
+#board .cell.vdn .cMoney { color: #ff9b9b; }
+/* small wheels (phones): the stamp is too wide for a cell, the money alone stays under the die */
+@media (max-width: 600px) { #board .cell .wTag i { display: none; } #board .cell .wTag b { padding: 0 .4em; }
+  /* v0.31.2 "당첨시 🪙90" is wider than a phone tray card: the stamp goes on top, the money under it */
+  #shop .dieCard .c { font-size: 11px; } #shop .dieCard .wTag { flex-direction: column; border-radius: 6px; }
+  #shop .dieCard .wTag i { padding: 0 .3em; font-size: .8em; line-height: 1.3; } #shop .dieCard .wTag b { padding: 0 .35em; text-align: center; } }
+
+/* ---------- v0.32 the cells are the roulette (admin "A로 해줘"): the number wheel is gone, the ball runs over the cells.
+   #ballLayer lies over the whole board in board units (-50..50) and takes no clicks; the middle is the centre circle
+   in a wooden rim with a gold stud by each cell (ui.js buildWheel, rollBall). */
+#ballLayer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 9; }
+/* v0.45 (admin "공을 인식하기 어려움"): a darker, thicker edge; a dark shadow under the ball for the light wood and the lit
+   pocket; the light round it a little warmer for the dark wood */
+#ballLayer .ball { stroke: #141619; stroke-width: .4; }
+#ballLayer .ballHalo { fill: rgba(255, 248, 228, .3); }
+#ballLayer .ballShade { fill: rgba(0, 0, 0, .55); }
+.stud { fill: #e0b552; stroke: #5a4520; stroke-width: .8; }
+
+/* ---------- v0.32.1 the cells join into one roulette ring (admin "이전의 룰렛칸처럼 … 다 떨어져있어서 룰렛처럼 보이지 않아").
+   Each cell's .wedge is its pocket: a board-sized layer clipped to its slice of the ring (ui.js buildBoard, slicePoly). The
+   layer's own colour is the thin rim (two rims make the fret between pockets); .wf is the fill, cut in by the rim; .wn is the
+   number at the outer edge. The upright square cell keeps the die, the tags and the effects but no longer paints itself,
+   and it takes clicks only through its pocket (pointer-events), so a click lands on the pocket under the mouse. */
+.wedge { display: none; }
+body.ringMode #board > .cell { background: none; box-shadow: none; outline: none; z-index: auto; pointer-events: none; }
+body.ringMode #board > .cell::before, body.ringMode #board > .cell::after, body.ringMode #board > .cell > .th,
+body.ringMode #board > .cell > .num, body.ringMode #board > .cell > .ring { display: none; }
+body.ringMode #board > .cell.jack.mate, body.ringMode #board > .cell.kmate, body.ringMode #board > .cell.cand { animation: none; }
+body.ringMode #board > .cell.jack.jdrop { animation: none; }
+body.ringMode #board > .cell.jack.jdrop > .glyph { animation: jDrop .5s ease-out; }
+body.ringMode #board > .cell > .wedge { display: block; position: absolute; z-index: 0; pointer-events: auto; }
+#board .wedge { background: #1e130b; }
+#board .wf { position: absolute; inset: 0; background-color: var(--light); background-image: linear-gradient(135deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .1)); }
+#board .cell.dark .wf { background-color: var(--dark); }
+#board .wf::after { content: ""; position: absolute; inset: 0; }
+#board .cell.h1 .wf::after { background: rgba(var(--gold), .20); }
+#board .cell.h2 .wf::after { background: rgba(var(--gold), .40); }
+#board .cell.h3 .wf::after { background: rgba(255, 140, 30, .52); }
+#board .cell.h4 .wf::after { background: rgba(255, 74, 40, .62); }
+#board .cell.light.dnx .wf { background-image: linear-gradient(rgba(255, 236, 150, .5), rgba(255, 236, 150, .5)); }
+#board .cell.dark.dnx .wf { background-image: linear-gradient(rgba(120, 160, 255, .45), rgba(120, 160, 255, .45)); }
+#board .cell.jack .wf::after { background: radial-gradient(circle at 50% 50%, rgba(var(--gold), .05) 20%, rgba(var(--gold), .3) 48%); }
+/* the pocket's floor: a band at its inner edge in the old under-cell bar's colours (one, two, three or more dice) */
+#board .wcov { position: absolute; inset: 0; display: none; }
+#board .cell.cov .wcov { display: block; background: #8fd3ff; }
+#board .cell.cov.n2 .wcov { background: #5fe3c0; }
+#board .cell.cov.n3 .wcov { background: #ff7ad9; }
+.wn { position: absolute; translate: -50% -50%; font: calc(max(10px, calc(var(--cell) * .19)) * var(--tf, 1))/1 var(--font-ui); color: rgba(255, 246, 230, .85);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, .75); white-space: nowrap; pointer-events: none; }
+#board .cell.gold .wn { color: rgb(var(--gold)); }
+#board .cell.dnx .wn::before { content: "☀"; margin-right: 1px; color: #fff0a8; text-shadow: 0 0 5px #ffb300, 0 1px 1px #000; }
+#board .cell.dark.dnx .wn::before { content: "☾"; color: #d6e2ff; text-shadow: 0 0 5px #6f9cff, 0 1px 1px #000; }
+#board .cell.jack.occ .wn::after { content: " ♦"; color: rgb(var(--gold)); }
+/* the rim says what the pocket is or what is happening to it (later wins) */
+#board .cell.gold .wedge { background: rgb(var(--gold)); }
+#board .cell.jack .wedge { background: #9a7414; }
+#board .cell.vdn .wedge { background: #ff9b9b; }
+#board .cell.hv .wedge { background: #fff; }
+#board .cell.pv .wedge { background: var(--cyan); }
+#board .cell.jack.aim .wedge { background: rgb(var(--gold)); }
+#board .cell.jack.mate .wedge { background: #ff4a28; }
+#board .cell.sel .wedge { background: var(--cyan); }
+#board .cell.hit .wedge { background: var(--good); }
+/* the pocket under the running ball lights up; while the wheel turns its light fades as the ball leaves it */
+body.ringMode.busy #board .wedge { transition: background-color .3s ease-out; }
+body.ringMode.busy #board .wf { transition: filter .3s ease-out; }
+body.ringMode #board .cell.ballOn .wedge { background: #fff6d0; transition: none; }   /* on at once, off slowly */
+body.ringMode #board .cell.ballOn .wf { filter: brightness(1.45); transition: none; }
+/* the centre's square box overlaps the pockets' inner corners: only its own controls take clicks */
+body.ringMode #board > #wheelWrap { pointer-events: none; }
+body.ringMode #board > #wheelWrap > * { pointer-events: auto; }
+body.ringMode #board > #wheelWrap > #wheel, body.ringMode #board > #wheelWrap > #result { pointer-events: none; }
+
+/* ---------- v0.33 (admin "실제 룰렛처럼 룰렛판도 움직이게"): the ring of cells turns while the wheel spins.
+   Each cell (pocket, die, tags) turns round the board's centre (--ox / --oy, set in buildBoard) by --wrot (setRot).
+   Only while busy: at rest the cells keep no transform, and the turn always ends a whole turn round (home). */
+body.ringMode.busy #board > .cell { transform: rotate(var(--wrot, 0deg)); transform-origin: var(--ox, 50%) var(--oy, 50%); }
+
+/* ---------- v0.34 (admin "부채 연출 중에 공이 튀는 쪽을 클로즈업"): the close-up. ui.js zoomTo scales #board round the ball and
+   clips #boardWrap to the board's circle (inline clip-path); the dark fill shows past the table's edge. The board rises over the
+   stage's layer (#stg z 40: blackout, lights, fans) so it stays lit, but stays under the effects canvas (45) and the seals (47). */
+#boardWrap.cam { z-index: 41; background: #0b0805; }
+
+/* ---------- v0.38 (admin: a casino wheel is three rings from the outside in, the ball's track, the numbers, the pockets; "판 크기
+   그대로"): #bowl is the still wooden track round the ring (ui.js buildBowl), 7% of the board past its edge each side, under the
+   cells and the ball; it never turns and takes no click. In shares of its radius (the ring's edge is 87.7%): the ring's dark
+   edge, the darker inner slope with the eight gold diamonds, the polished groove the ball runs round (ui.js R_OUT, 93.5%),
+   a gold line and the dark lip. On the PC frame its top lies under the round bar and its bottom under the tray (no more room
+   above or below; the sides are free), and the close-up keeps the ring's circle as before. .wfr is the thin gold line in each
+   pocket between its number (the outer band) and its floor.
+   v0.39 (admin "위아래로 조금 더 가려져도 괜찮으니 트랙을 지금의 2배로"): the track is 14% of the board each side (about 80 px on
+   the PC; its top runs off the window and its bottom deeper under the tray). In shares of its radius now (the ring's edge is
+   78.1%): the dark slope with the diamonds to 84.7% (30% of the track), the groove to 96.1% (82%: the ball's centre roams
+   ui.js R_LO..R_HI across it), the gold line and the lip. .tail: the running ball's streak (ui.js setTail). */
+#bowl { position: absolute; border-radius: 50%; pointer-events: none; transition: box-shadow .35s;
+  background: radial-gradient(circle closest-side, transparent 0 77.5%, #0d0704 77.8%, #22130a 78.6%, #2e1b0d 82%, #3a2213 84%, #5c371d 84.9%, #87542e 86.5%,
+    #a8703f 89%, #c38a52 90.3%, #a8703f 91.8%, #8a5530 94%, #6a3f22 95.6%, #d9b65c 96.3%, #9a7630 97%, #22130a 97.6%, #0b0603 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .6); }
+#bowl::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 290deg, rgba(255, 238, 205, .18), transparent 16%, transparent 44%, rgba(255, 238, 205, .09) 58%, transparent 74%, rgba(255, 238, 205, .18));
+  -webkit-mask: radial-gradient(circle closest-side, transparent 84.5%, #000 85.2%); mask: radial-gradient(circle closest-side, transparent 84.5%, #000 85.2%); }
+#bowl .dia { position: absolute; width: 3%; height: 1.35%; translate: -50% -50%; clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(180deg, #fff3c0, #dcaa3e 55%, #86601a); }
+#ballLayer .tail { fill: none; stroke: #fff; stroke-linecap: round; stroke-linejoin: round; }
+#ballLayer .tail.t0 { opacity: .62; }   /* v0.45 was .5 · .28 · .12 */
+#ballLayer .tail.t1 { opacity: .36; }
+#ballLayer .tail.t2 { opacity: .16; }
+#ballLayer .tail.gold { stroke: #ffd23a; }
+#board.heat2 > #bowl { box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 30px 10px rgba(255, 196, 0, .6); }
+#board.heat3 > #bowl { box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 40px 14px rgba(255, 122, 89, .65); }
+#board.heat4 > #bowl { box-shadow: 0 6px 18px rgba(0, 0, 0, .6), 0 0 50px 18px rgba(211, 139, 255, .7); }
+#board .wfr { position: absolute; inset: 0; background: rgba(226, 186, 92, .8); }
+
+/* ---------- v0.36 (admin "모바일도 똑같은 가로 화면으로"): a touch screen is landscape only (index.html's head script).
+   Held upright (html.touchPort) a note covers the page and asks to turn it. Turned sideways (html.touchLand) the page is laid out
+   1180 px wide and shown smaller, so the tip, the help and the pop-ups (기록, 설정) zoom their insides by --pz (ui.js fitZoom:
+   0.8 / the page scale, 1..1.6); their own boxes stay unzoomed so ui.js still places them by their measured size. The frame's
+   text (--tf), its wider sides (--dx, --dt) and the boxes' zoom (ui.js fitOvTouch) are in a54.css and ui.js. */
+#turnNote { display: none; }
+html.touchPort #turnNote { position: fixed; inset: 0; z-index: 300; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+  background: radial-gradient(ellipse at 50% 40%, #1c2029, #0b0c10 75%); color: #f2f2f4; text-align: center; }
+html.touchPort #turnNote b { font-size: 20px; letter-spacing: .02em; }
+html.touchPort body { overflow: hidden; }
+.tnPhone { position: relative; display: block; width: 44px; height: 76px; border: 3px solid rgb(var(--gold)); border-radius: 10px; animation: tnTurn 2.4s ease-in-out infinite; }
+.tnPhone::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 12px; height: 3px; margin-left: -6px; border-radius: 2px; background: rgb(var(--gold)); }
+@keyframes tnTurn { 0%, 20% { transform: rotate(0deg); } 50%, 80% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .tnPhone { animation: none; transform: rotate(-90deg); } }
+html.touchLand #overlay { padding: 8px 12px; }
+html.touchDev kbd { display: none !important; }   /* no keys on a touch screen: no key hints (Enter, 1, 2, 3 ...) */
+html.touchLand #tip { max-width: calc(260px * var(--pz, 1)); }
+html.touchLand #tip > *, html.touchLand #helpPop > *, html.touchLand .popBody > * { zoom: var(--pz, 1); }
+html.touchLand #logPop .popBody { width: calc(380px * var(--pz, 1)); max-height: 82dvh; }
+html.touchLand .pop.drawer .popBody { width: min(calc(420px * var(--pz, 1)), 100vw); }
+
+/* ---------- v0.46 (admin "배경, 주사위, 룰렛 등은 스프라이트 스태킹 기법으로 입체적으로" -> test page -> "매끈(먹선)으로" ->
+   "A 단계적으로"): 입체 판, step 1. body.b3d is set by src/board3d.js while it draws (WebGL works and 설정 > 입체 판 is on).
+   The board is seen at 52 degrees: #board is squashed to sin 52 = .788 of its height (after ui.js zoomTo's close-up transform,
+   so the close-up stays in the board's plane). The cells' floors, numbers and the bowl lie on it; the words and marks stand up
+   (each scaled back round its own centre). Two canvases in #boardWrap draw what has depth: the bowl's wooden side under the
+   board, the dice and the ball over it; the flat dice and the flat ball go. */
+body.b3d { --b3s: .788; --b3u: 1.269; }   /* v0.63: board3d.js sets both on body from its TILT (33 degrees: .545, 1.836) */
+/* v0.85.0 A (T-1210-10, admin "룰렛말인데 솔직히 아직도 3D 인게 잘안느껴지고 있어") seen in perspective, as the canvases are
+   (board3d.js proj, wheel3d.js): #board is turned back --b3r (90 - TILT) under #boardWrap's perspective --b3P (board3d.js DIST
+   board units, a 30 degree view at 1280 x 720), from over the board's centre (--b3O). Near cells are bigger, far ones
+   smaller, and a click lands where the cell is seen. The close-up's transform (ui.js zoomTo) still comes before the turn */
+body.b3d #boardWrap { perspective: var(--b3P, none); perspective-origin: var(--b3O, 50% 50%); }
+body.b3d #board { position: relative; z-index: 1; rotate: x var(--b3r, 57deg); }
+body.b3d #board .cell > :is(.glyph, .win, .val, .jt, .jh, .cnt, .star),
+body.b3d #board > #wheelWrap > :is(#result, .hChip),
+body.b3d #board > #wheelWrap > #spinRow > #spinBtn > * { scale: 1 var(--b3u); }
+/* the jackpot chip over the 돌리기 button and the hit chance under it keep their distance from the centre once squashed */
+body.b3d .hChip.pot { top: 21.25cqw; }
+body.b3d .hChip.hit { bottom: 21.2cqw; }
+/* v0.63 for any squash (--b3s from board3d.js TILT): each chip's middle 19.5 cqw from the centre once squashed, as on the flat board */
+body.b3d .hChip.pot { top: calc(46cqw - 19.5cqw / var(--b3s, .788)); }
+body.b3d .hChip.hit { bottom: calc(46.3cqw - 19.6cqw / var(--b3s, .788)); }
+body.b3d #board .cell .glyph .die { visibility: hidden; }
+body.b3d #ballLayer :is(.ball, .ballHalo, .ballShade, .tail) { display: none; }   /* v0.87.12 the tail too: board3d.js draws its streak */
+body.b3d #bowl { box-shadow: none; }
+.b3cv { position: absolute; z-index: 0; pointer-events: none; }
+.b3cv[hidden] { display: none; }
+#b3Front { z-index: 2; }
+
+/* ---------- v0.47 입체 판, step 2 (admin "2단계 진행"): the room. board3d.js puts the canvas #b3Room first in <body> and
+   draws the card table and the props on it once per layout; a54.css gives it the frame's place, so the narrow layout shows
+   none. In the narrow layout the squashed bowl no longer needs the room the flat one had over and under it. */
+#b3Room { display: none; position: fixed; z-index: 0; pointer-events: none; }
+@media (max-width: 1179.98px) {
+  /* v0.63 the squash follows board3d.js TILT (--b3s): the box keeps its full height, so the gap the squash opens above and
+     under the board, past what .788 left, is taken back */
+  body.b3d.ringMode #board { margin-top: calc(var(--ringS) * (.02 - (.788 - var(--b3s, .788)) / 2));
+    margin-bottom: calc(var(--ringS) * (.07 - (.788 - var(--b3s, .788)) / 2)); }
+}
+
+/* ---------- v0.49 입체 판, step 3 (admin "축 높이기 진행"): the ring of pockets sits down in the bowl, the centre stands up.
+   board3d.js sets --b3dz / --b3hz (its SINK 3 and HUB 2.8 seen at 52 degrees, in board units) and draws the bowl's inner
+   wall and the centre's side behind; ui.js clipWedges cuts the near pockets under the lip. Moved with margin-top, not
+   translate: no new stacking context for the cells (their tags and hints stay over their neighbours), and the spin's rotate
+   (its origin is the board's centre in the cell's box) turns round the sunken ring's own centre. */
+/* v0.85.0 A the board's plane is the pocket floors' (board3d.js PLANE): the ring stays where it is laid out; only the centre
+   rises (--b3hz: the hub's top seen on that plane) */
+body.b3d.ringMode #board > #wheelWrap { margin-top: calc(var(--ringS) * var(--b3hz, 0) / -100); }
+/* the board's own green disc (under the ring of the flat board) would show in the gaps the moves open: the inner wall and the
+   hub's side on the back canvas show there instead */
+body.b3d.ringMode #board { background: none; }

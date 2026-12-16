@@ -1,0 +1,632 @@
+/* v0.26.0 desktop layout A5-4 (the admin's pick 2026-12-03 from proto/ui-mock/layouts-v2.html).
+   One 640 x 400 frame in the middle of the window, every piece fixed at its place in that frame:
+   - top centre (v0.26.1, was top left): the round bar, one row of ten dots over the board; top left (v0.26.1, was right): the
+     augment tiles; top right: the log and the settings, the cheat row under them;
+   - left: Odel's speech over Odel's bust; right: the player's speech over the player's bust;
+   - middle: the ring board with the wheel; the spin button is the wheel's hub (ui.js placeSide moves #spinRow into #wheelWrap),
+     with a ring gauge of the pile filled this round (--gp, ui.js renderSpinBtn); the last result over it, the hit chance under it;
+   - bottom between the busts: the tray. Top row: pile, stake and limit left, the chip tab in the middle, what is left right
+     (ui.js renderHud). Bottom row: remove / remove all stacked on the left, then the six pledge cards.
+   --u is one frame unit in px (the frame keeps 16:10 and fits the window), --fx/--fy the frame's top left corner.
+   Below 1180px wide nothing here applies: the narrow layout stays as it was.
+   v0.36 a touch screen turned sideways gets this layout too (index.html lays the page out 1180 px wide there). Three numbers, all
+   0 / 1 on a mouse screen, so the PC layout is unchanged (ui.js fitZoom sets them on html.touchLand):
+   - --dx: the phone's wide screen lets the frame grow sideways by --dx units each side; the left column (augments, Odel, his
+     speech, the drawer) stands on --fxL, the right column (tools, cheats, the player, their speech) on --fxR;
+   - --dt: the tray grows by --dt units each side (at most --dx, so it never reaches the busts);
+   - --tf: every font in the frame x --tf, so the text stays readable on a small screen.
+   100dvh (was 100vh): a phone's address bar is not counted, so the frame's foot is not under it. */
+@media (min-width: 1180px) {
+  :root { --u: min(calc(100dvh / 400), calc(100vw / 640)); --fx: calc(50vw - 320 * var(--u)); --fy: calc(50dvh - 200 * var(--u));
+    --fxL: calc(var(--fx) - var(--dx, 0) * var(--u)); --fxR: calc(var(--fx) + var(--dx, 0) * var(--u)); }
+
+  /* the old columns give their children to the frame: no boxes of their own, no zoom, no containment */
+  html body header#top, html body #stage, html body main#main, html body #boardCol, html body #side, html body #play, html body #wheelBox, html body #dock { display: contents; }
+  html body #side, html body #play, html body main#main { zoom: 1; contain: none; overflow: visible; }
+  html body #logo, html body #sideFold, html body #sideRail, html body #side > #shopDock, html body #shopSide, html body #relStrip,
+  html body #benchPanel, html body .lvHead, html body #boss { display: none; }
+
+  /* the frame: a dark table in the middle, the backdrop (and the side decorations) around it */
+  html body::before { content: ""; position: fixed; z-index: 0; left: var(--fxL); top: var(--fy); width: calc((640 + 2 * var(--dx, 0)) * var(--u)); height: calc(400 * var(--u));
+    pointer-events: none; background: radial-gradient(ellipse at 50% 38%, #1c2029 0%, var(--bg) 70%); box-shadow: 1px 0 0 var(--line), -1px 0 0 var(--line); }
+  html.framed body { background: #090a0d; }
+
+  /* ---- v0.26.1 top centre: the round bar (label, ten dots in one row, the goal) over the ring board, like a stage bar. The run's
+     character is not repeated here: the player's bust shows it (name, alias and tooltip) */
+  html body #rounds { position: fixed; z-index: 20; left: calc(var(--fx) + 320 * var(--u)); top: calc(var(--fy) + 2 * var(--u)); height: calc(14 * var(--u));
+    transform: translateX(-50%); display: flex; align-items: center; gap: calc(5 * var(--u)); padding: 0 calc(7 * var(--u)); white-space: nowrap;
+    border: 1px solid #3a404c; border-radius: calc(7 * var(--u)); background: linear-gradient(180deg, rgba(36, 40, 49, .94), rgba(20, 23, 29, .94));
+    box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .45); }
+  html body #rounds .rdChar { display: none; }
+  html body #rounds .rdLabel { font-size: calc(7.5 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #rounds .rdTrack { display: flex; align-items: center; gap: calc(3 * var(--u)); padding: 0; }
+  html body #rounds .rdTrack i { width: calc(10.5 * var(--u)); height: calc(10.5 * var(--u)); margin: 0; border-width: 1px; font-size: calc(6 * var(--u) * var(--tf, 1)); }
+  html body #rounds .rdTrack i + i::before { display: none; }
+  html body #rounds .rdTrack i.now { width: calc(10.5 * var(--u)); height: calc(10.5 * var(--u)); font-size: calc(6.5 * var(--u) * var(--tf, 1)); box-shadow: 0 0 calc(4 * var(--u)) rgba(var(--gold), .7); }
+  html body #rounds .rdTrack i.goal:not(.now) { border-width: 2px; }
+  html body #rounds .rdTrack i.boss::after { top: calc(-3 * var(--u)); right: calc(-3 * var(--u)); width: calc(6 * var(--u)); height: calc(6 * var(--u)); font-size: calc(4 * var(--u) * var(--tf, 1)); line-height: calc(6 * var(--u)); }
+  html body #rounds .rdGoal { font-size: calc(7 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #rounds .rdNum { font-size: calc(7.5 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #rounds .rdNum b { font-size: calc(10 * var(--u) * var(--tf, 1)); }
+  /* v0.54 (admin memo 1, idea 4 계약서) the round bar is the contract: parchment, ten boxes, a red stamp on each round paid
+     (ui.js renderRounds stamps it as the settle box opens), 🚪 출구 at the end. Gray box: the art comes later */
+  html body #rounds { border: 1px solid #8a7550; border-radius: calc(2 * var(--u)); background: linear-gradient(180deg, #f1e5c6, #d8c59b);
+    box-shadow: 0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, .5), inset 0 0 calc(4 * var(--u)) rgba(120, 90, 40, .35); }
+  html body #rounds .rdLabel { color: #5a4526; letter-spacing: .06em; }
+  html body #rounds .rdTrack i { border: 1px dashed #9a845c; border-radius: calc(1.5 * var(--u)); background: rgba(255, 255, 255, .28); color: #8a7550; }
+  html body #rounds .rdTrack i.goal:not(.now) { border-style: solid; border-width: 1px; }
+  html body #rounds .rdTrack i.now { border: 1px solid #b07d00; background: rgba(255, 206, 70, .6); color: #3a2a10; box-shadow: 0 0 calc(4 * var(--u)) rgba(255, 186, 40, .85); }
+  html body #rounds .rdTrack i.done { border: calc(1 * var(--u)) solid #c0282f; border-radius: 50%; background: rgba(200, 40, 50, .1); color: #c0282f; transform: rotate(-12deg); }
+  html body #rounds .rdTrack i.done.stampIn { animation: stampIn .5s .3s cubic-bezier(.3, 1.6, .5, 1) both; }
+  @keyframes stampIn { 0% { transform: rotate(-12deg) scale(2.6); opacity: 0; } 55% { transform: rotate(-12deg) scale(.88); opacity: 1; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
+  html body #rounds .rdGoal { color: #5a4526; }
+  html body #rounds .rdGoal.good { color: #1f7a3c; }
+  html body.ovSettle #rounds { z-index: 52; }   /* the settle box dims the room, the contract stays lit while it is stamped */
+
+  /* v0.54 (idea 10 촛불) the round's spins as candles on the table. A lit one flickers; the one a spin puts out lets go a wisp of
+     smoke. Gray box. v0.55 moved from the right (484.., 62..100) to the far left corner (112.., 46..84) for Odel's shelf of heads:
+     right of the card strip (four tiles a row end near 104), over the ledger and Odel's speech (a four-line one reaches up to 93),
+     clear of the wheel's rim */
+  html body #candles { position: fixed; z-index: 6; left: calc(var(--fx) + 112 * var(--u)); top: calc(var(--fy) + 46 * var(--u)); height: calc(38 * var(--u));
+    display: flex; align-items: flex-end; gap: calc(3.5 * var(--u)); }
+  html body #candles .cdl { position: relative; flex: none; width: calc(6 * var(--u)); height: calc(22 * var(--u)); border-radius: calc(1.5 * var(--u)) calc(1.5 * var(--u)) calc(.8 * var(--u)) calc(.8 * var(--u));
+    background: linear-gradient(90deg, #cfc3a4, #fff5d8 45%, #b9ad8f); box-shadow: 0 calc(1 * var(--u)) calc(2 * var(--u)) rgba(0, 0, 0, .55); }
+  html body #candles .cdl:nth-child(even) { height: calc(19 * var(--u)); }
+  html body #candles .cdl::before { content: ""; position: absolute; left: 50%; top: calc(-2.5 * var(--u)); width: calc(.8 * var(--u)); height: calc(3 * var(--u)); transform: translateX(-50%); background: #2a2016; border-radius: calc(.4 * var(--u)); }
+  html body #candles .cdl::after { content: ""; position: absolute; left: 50%; bottom: calc(-1.5 * var(--u)); width: calc(10 * var(--u)); height: calc(3 * var(--u)); transform: translateX(-50%); border-radius: 50%; background: #6b5a3a; box-shadow: inset 0 calc(-.6 * var(--u)) 0 rgba(0, 0, 0, .35); z-index: -1; }
+  html body #candles .cdl b { position: absolute; left: 50%; bottom: calc(100% + 1.5 * var(--u)); width: calc(5 * var(--u)); height: calc(9 * var(--u)); margin-left: calc(-2.5 * var(--u)); opacity: 0;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(ellipse at 50% 72%, #fffbe0 0 22%, #ffd257 42%, rgba(255, 128, 32, .9) 66%, transparent 70%);
+    filter: drop-shadow(0 0 calc(3 * var(--u)) rgba(255, 180, 60, .95)); transform-origin: 50% 90%; }
+  html body #candles .cdl.lit b { opacity: 1; animation: cdlFlick 1.3s ease-in-out infinite alternate; }
+  html body #candles .cdl:nth-child(2n).lit b { animation-duration: 1.1s; animation-delay: -.4s; }
+  @keyframes cdlFlick { 0% { transform: scale(1, 1) rotate(-2deg); } 50% { transform: scale(.92, 1.08) rotate(2deg); } 100% { transform: scale(1.04, .95) rotate(-1deg); } }
+  html body #candles .cdl s { position: absolute; left: 50%; bottom: calc(100% + 1 * var(--u)); width: calc(5 * var(--u)); height: calc(5 * var(--u)); margin-left: calc(-2.5 * var(--u)); border-radius: 50%;
+    background: rgba(200, 200, 200, .55); opacity: 0; pointer-events: none; }
+  html body #candles .cdl.out s { animation: cdlSmoke 1.1s ease-out forwards; }
+  @keyframes cdlSmoke { 0% { opacity: .8; transform: translateY(0) scale(.6); } 100% { opacity: 0; transform: translateY(calc(-16 * var(--u))) scale(2.2); } }
+  @media (prefers-reduced-motion: reduce) { html body #candles .cdl.lit b, html body #candles .cdl.out s, html body #rounds .rdTrack i.done.stampIn { animation: none; } }
+
+  /* v0.55 (admin "계약서칸으로는 눈에 잘안띄잖아 배경요소로 쓰는게 낫지않을까 배경어딘가에 선반이 있고 선반에 머리가 보이도록 머리는
+     유리병이나 어딘가에 포장되어있는상태로 실루엣만보이게 … 눈에보이는 위치에"; memo 1 ideas 1 and 5) Odel's display shelf on the
+     table's far right corner, over the player's stand (480..632, 24..88: under the tools, right of the wheel's rim, over the cup;
+     the candles moved left for it). The table fills the frame, so no wall shows behind it: the shelf stands on the table like
+     the other props. Past customers' heads in jars and cloth bundles, silhouettes only, with number tags; slot 1 stands empty
+     (the canon keeps it for Odel's own). The player's jar in the middle glows in the character's colour (the twins: two heads).
+     Game over: it goes dark and takes a number; the finish: the lid is off and it stands empty. No neck, no blood. Gray box */
+  html body #headShelf { display: block; position: fixed; z-index: 5; left: calc(var(--fx) + 480 * var(--u)); top: calc(var(--fy) + 24 * var(--u));
+    width: calc(152 * var(--u)); height: calc(64 * var(--u)); }
+  html body #headShelf.off { display: none; }
+  html body #headShelf i, html body #headShelf b, html body #headShelf s { position: absolute; display: block; text-decoration: none; }
+  html body #headShelf .hsStand { left: 0; right: 0; bottom: 0; height: calc(7 * var(--u)); border-radius: calc(1 * var(--u));
+    background: linear-gradient(180deg, #7a5a36 0 40%, #4a321c 40%, #2e1f12); box-shadow: 0 calc(2 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, .6); }
+  html body #headShelf .hsIt { left: calc(var(--x) * var(--u)); bottom: calc(6 * var(--u)); width: calc(26 * var(--u)); height: calc(32 * var(--u)); }
+  /* a jar: murky glass, a dark lid, a light streak, a head's silhouette floating in it */
+  html body #headShelf .hsJar { border: 1px solid rgba(220, 240, 230, .4); border-radius: calc(3 * var(--u)) calc(3 * var(--u)) calc(4 * var(--u)) calc(4 * var(--u));
+    background: radial-gradient(ellipse 70% 60% at 50% 58%, rgba(214, 240, 214, .62), rgba(130, 170, 140, .38) 58%, rgba(60, 90, 70, .55));
+    box-shadow: inset 0 calc(-6 * var(--u)) calc(6 * var(--u)) rgba(40, 60, 45, .45); }
+  html body #headShelf .hsJar::before { content: ""; position: absolute; left: -8%; right: -8%; top: calc(-3.5 * var(--u)); height: calc(4 * var(--u));
+    border-radius: calc(1 * var(--u)); background: linear-gradient(180deg, #6b5a3e, #33281a); box-shadow: 0 calc(.5 * var(--u)) 0 rgba(0, 0, 0, .4);
+    transition: transform .6s .4s cubic-bezier(.3, 1.4, .5, 1); }
+  html body #headShelf .hsJar::after { content: ""; position: absolute; left: 14%; top: 10%; width: 12%; bottom: 14%; border-radius: calc(2 * var(--u));
+    background: rgba(255, 255, 255, .2); z-index: 1; }
+  html body #headShelf .hsHead { left: 50%; bottom: calc(4 * var(--u)); width: calc(13 * var(--u)); height: calc(16 * var(--u)); margin-left: calc(-6.5 * var(--u));
+    border-radius: 48% 48% 44% 44% / 50% 50% 50% 50%; background: #0e0a0c; }
+  html body #headShelf .hsHead::before { content: ""; position: absolute; left: -11%; right: -11%; top: -8%; height: 52%; border-radius: 50% 50% 28% 28% / 72% 72% 28% 28%; background: #0e0a0c; }
+  /* a cloth bundle tied with string: the shape of a head under it */
+  html body #headShelf .hsWrap { height: calc(28 * var(--u)); border-radius: 46% 46% 36% 36% / 54% 54% 38% 38%;
+    background: radial-gradient(ellipse at 38% 30%, #e3d3ad, #b39d74 60%, #8a7652); box-shadow: inset calc(-2 * var(--u)) calc(-2 * var(--u)) 0 rgba(60, 40, 20, .25); }
+  html body #headShelf .hsWrap::before { content: ""; position: absolute; left: 4%; right: 4%; top: 58%; height: calc(.9 * var(--u)); border-radius: calc(.5 * var(--u)); background: #5a3e22; }
+  html body #headShelf .hsWrap::after { content: ""; position: absolute; left: 50%; top: calc(-2.5 * var(--u)); width: calc(4 * var(--u)); height: calc(4 * var(--u)); margin-left: calc(-2 * var(--u));
+    border-radius: 50% 50% 20% 20%; background: #b39d74; border: calc(.6 * var(--u)) solid #5a3e22; }
+  html body #headShelf .hsTag { right: calc(-2.5 * var(--u)); bottom: calc(2 * var(--u)); min-width: calc(5 * var(--u)); padding: calc(.5 * var(--u)) calc(.9 * var(--u)); z-index: 2;
+    transform: rotate(9deg); border-radius: calc(.7 * var(--u)); background: #efe2c0; color: #5a4526; text-align: center;
+    font-size: calc(4.6 * var(--u) * var(--tf, 1)); line-height: 1; box-shadow: 0 calc(.5 * var(--u)) calc(1 * var(--u)) rgba(0, 0, 0, .5); }
+  /* the player's: bigger, lit in the character's colour, the head drifting */
+  html body #headShelf .hsMe { width: calc(34 * var(--u)); height: calc(40 * var(--u)); filter: drop-shadow(0 0 calc(3 * var(--u)) var(--cc, #c9b)); }
+  html body #headShelf .hsMe .hsHead { width: calc(16 * var(--u)); height: calc(19 * var(--u)); margin-left: calc(-8 * var(--u)); box-shadow: 0 0 calc(2.5 * var(--u)) var(--cc, #c9b);
+    animation: hsBob 3.4s ease-in-out infinite alternate; }
+  html body #headShelf .hsMe.two .hsHead { width: calc(11.5 * var(--u)); height: calc(14 * var(--u)); margin-left: calc(-12.5 * var(--u)); }
+  html body #headShelf .hsMe.two .hsHead + .hsHead { margin-left: calc(1 * var(--u)); animation-delay: -1.7s; }
+  html body #headShelf .hsMe .hsTag { color: var(--cc, #5a4526); }
+  html body #headShelf.lost .hsMe { filter: none; }
+  html body #headShelf.lost .hsMe .hsHead { box-shadow: none; animation: none; }
+  html body #headShelf.lost .hsMe .hsTag { color: #5a4526; }
+  html body #headShelf.free .hsMe { filter: drop-shadow(0 0 calc(4 * var(--u)) rgba(255, 214, 110, .95)); }
+  html body #headShelf.free .hsMe .hsHead { display: none; }
+  html body #headShelf.free .hsMe::before { transform: translate(calc(-3 * var(--u)), calc(-5 * var(--u))) rotate(-24deg); }
+  @keyframes hsBob { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(calc(-1.4 * var(--u))) rotate(2deg); } }
+  @media (prefers-reduced-motion: reduce) { html body #headShelf .hsMe .hsHead { animation: none; } html body #headShelf .hsJar::before { transition: none; } }
+
+  /* ---- v0.56 the back wall and the dealer across the table (입체 판 only; the flat board keeps v0.55.1).
+     Admin: "2번안이 확실하게 더 좋아보이네" (docs/concept/bg-b-wall.jpg), then "지금 좌우에 배치한 캐릭터는 그대로 두고 / 맞은편에 배치할
+     오델은 얼굴이 보이지 않도록 가슴아래쪽으로 보이도록 그리고 팔과 손만보이게해보자 / 주사위를 굴릴 떄와 룰렛을 돌릴때 는 애니메이션효과를".
+     The table's far edge runs near 65 (board3d.js FAR, the ring 236 units at 202..438 above): over it the room's back wall, dark
+     wood panels with a lamp's glow. On the wall Odel's shelf of heads runs the whole width (it stood on the table's corner in
+     v0.55.1) with the candles at its left; the contract lies on the table's far edge in front of the dealer (66..80); the dealer
+     stands behind the table across from the player, cut at the chest by the frame's top (no face), the hands on the felt either
+     side of the bowl (near 190 and 450, 85). Odel's and the player's stands stay where they are. The dealer is drawn from v0.56.1 (below).
+     The wall itself is the frame's backdrop (body.b3d::before), set after the v0.47 room's below so it wins */
+  /* the shelf: a plank the whole width at 50..56; ui.js renderShelf places the jars where the wall shows (left of the dealer's
+     left arm, right of the right one, clear of the card tiles and the tools); z 0 keeps it behind the dealer */
+  html body.b3d #headShelf { z-index: 0; left: var(--fxL); top: calc(var(--fy) + 6 * var(--u)); width: calc((640 + 2 * var(--dx, 0)) * var(--u)); height: calc(50 * var(--u)); }
+  html body.b3d #headShelf .hsStand { left: 0; right: 0; height: calc(6 * var(--u)); border-radius: 0;
+    background: linear-gradient(180deg, rgba(255, 70, 82, .6) 0 calc(.5 * var(--u)), #2b282f calc(.5 * var(--u)) 42%, #18161b 42%, #0d0c0f); }   /* v0.61 D3: charcoal, the neon on its top edge */
+  html body.b3d #headShelf .hsIt { left: calc((var(--x) + var(--dx, 0)) * var(--u)); }
+  html body.b3d #candles { z-index: 1; left: calc(var(--fx) + 126 * var(--u)); top: calc(var(--fy) + 12 * var(--u)); }
+  html body.b3d #rounds { top: calc(var(--fy) + 66 * var(--u)); }
+  /* the dealer, frame units from the frame's left. v0.58 redrawn whole (art/dealer/v2, a19295a; the admin found the v0.56.1 pieces
+     of torso, sleeves and hands unnatural): seven 1920×720 poses at 6 px a unit, each covering 160..480 × 0..120, the torso in the
+     same place in all (cut at the chest by the frame's top and straight across at 66, where the table's edge runs), so a switch
+     moves only the arms. 1 rest (both hands on the felt beyond the rim, 223 · 417, 76); the throw 2 (the left fist up by the
+     shoulder, one die in it), 6 (swinging out, opening), 3 (open over the wheel's far edge, 287, 83); the push 4 (the right hand
+     on the rim's lower right, 400, 96), 7 (between), 5 (at the rim's top, 320, 78). The real bowl's top edge is near 80 there,
+     so the hands meet it within a few units. The breath scales the whole box round the chest's cut, so the poses switch inside it */
+  html body #dealer { display: none; }
+  /* v0.88.0 shown once the gate is open (src/later.js), so the title does not download the dealer's poses */
+  html.later body.b3d #dealer { display: block; position: fixed; z-index: 3; left: var(--fx); top: var(--fy); width: calc(640 * var(--u)); height: calc(140 * var(--u)); pointer-events: none;
+    transform-origin: 50% calc(66 * var(--u)); animation: dlBreath 3.6s ease-in-out infinite alternate; }
+  html body.b3d #dealer.off { display: none; }
+  html body.b3d #dealer .dlPose { position: absolute; display: block; left: calc(160 * var(--u)); top: 0; width: calc(320 * var(--u)); height: calc(120 * var(--u));
+    background: url("art/dealer/v2/pose1.webp?h=ba8fd02cbf") 0 0 / 100% 100% no-repeat; }
+  /* ui.js dealerAct: the right hand gives the wheel a push along its rim as the ball goes; the left hand winds back and throws the
+     round's dice toward the player's tray (rollIn). The poses switch outright (step-end: each holds until the next key). The throw
+     opens over the wheel at 40% (.36s) and holds while the dice leave one by one; ui.js dealerThrow takes that hand (pose 3) and
+     that time as the dice's starting point. The push's last pose (5) puts the hand under the contract band (66..80, over the
+     dealer), so it holds only briefly. Both hands are back on the felt at 78% (the push at 66%) */
+  /* v0.80.0 (admin "딜러도 대기중, 주사위 던질 때, 룰렛 돌릴 때 애니메이션이 더욱 자연스럽게"; art A-1209-01: poses 8..18, the same
+     torso, docs/art-gen-log.md, proto/stand/anim/plan.md B-2) every move starts from the resting hands and ends on them through
+     poses in between, so no hand jumps. The throw: 8 (the left hand lifts off the felt round the dice) 0, 2 80, 6 230, 3 360,
+     held open while the dice leave (actThrow); then ui.js puts on actBack 60 ms after the last die: 9 (drawn back, palm down),
+     10 (just over its rest) 90, 1 180. The push: 11 (the right hand lifts toward the rim) 0, 4 70, 7 250, 5 430, 12 (off the
+     rim's top, sliding right under the band) 540, 13 (just before its rest) 630, 1 720. Idle, now and then (ui.js dealerIdle):
+     tapping the felt, (14 0, 1 90, 15 180, 1 270) twice, 720; pulling the waistcoat straight, 10 0, 16 90, 18 310, 17 420,
+     18 1020, 16 1130, 10 1240, 1 1330 (v0.82.0 T-1210-05: the right hand took 110 ms from 16 to the waist at 18, too quick to
+     read; it now takes 220, the rest moved on by the same) */
+  html body.b3d #dealer.actThrow .dlPose { animation: dlThrow .36s step-end forwards; }
+  html body.b3d #dealer.actBack .dlPose { animation: dlBack .18s step-end forwards; }
+  html body.b3d #dealer.actSpin .dlPose { animation: dlSpin .72s step-end forwards; }
+  html body.b3d #dealer.actTap .dlPose { animation: dlTap .72s step-end forwards; }
+  html body.b3d #dealer.actCuff .dlPose { animation: dlCuff 1.33s step-end forwards; }
+  @keyframes dlThrow { 0% { background-image: url("art/dealer/v2/pose8.webp?h=6eeabeb08a"); } 22.22% { background-image: url("art/dealer/v2/pose2.webp?h=470a4491a3"); }
+    63.89% { background-image: url("art/dealer/v2/pose6.webp?h=1e84a9e968"); } 100% { background-image: url("art/dealer/v2/pose3.webp?h=dda81dba7d"); } }
+  @keyframes dlBack { 0% { background-image: url("art/dealer/v2/pose9.webp?h=587ba0486e"); } 50% { background-image: url("art/dealer/v2/pose10.webp?h=ec84b375c0"); }
+    100% { background-image: url("art/dealer/v2/pose1.webp?h=ba8fd02cbf"); } }
+  @keyframes dlSpin { 0% { background-image: url("art/dealer/v2/pose11.webp?h=b266337e00"); } 9.72% { background-image: url("art/dealer/v2/pose4.webp?h=8b2e2035b4"); }
+    34.72% { background-image: url("art/dealer/v2/pose7.webp?h=6efb344427"); } 59.72% { background-image: url("art/dealer/v2/pose5.webp?h=28f8a8acdb"); }
+    75% { background-image: url("art/dealer/v2/pose12.webp?h=b81536141c"); } 87.5% { background-image: url("art/dealer/v2/pose13.webp?h=c69c06de7b"); }
+    100% { background-image: url("art/dealer/v2/pose1.webp?h=ba8fd02cbf"); } }
+  @keyframes dlTap { 0%, 50% { background-image: url("art/dealer/v2/pose14.webp?h=13bb51adcb"); } 12.5%, 37.5%, 62.5%, 87.5%, 100% { background-image: url("art/dealer/v2/pose1.webp?h=ba8fd02cbf"); }
+    25%, 75% { background-image: url("art/dealer/v2/pose15.webp?h=5ff167b477"); } }
+  @keyframes dlCuff { 0%, 93.233% { background-image: url("art/dealer/v2/pose10.webp?h=ec84b375c0"); } 6.767%, 84.962% { background-image: url("art/dealer/v2/pose16.webp?h=5c96c24929"); }
+    23.308%, 76.692% { background-image: url("art/dealer/v2/pose18.webp?h=c490d702ad"); } 31.579% { background-image: url("art/dealer/v2/pose17.webp?h=2208fcb340"); }
+    100% { background-image: url("art/dealer/v2/pose1.webp?h=ba8fd02cbf"); } }
+  @keyframes dlBreath { 0% { transform: scaleY(1); } 100% { transform: scaleY(1.012); } }
+  @media (prefers-reduced-motion: reduce) { html body.b3d #dealer, html body.b3d #dealer[class*="act"] .dlPose { animation: none; } }
+
+  /* ---- top right: the log and the settings */
+  html body #tools { position: fixed; z-index: 30; right: calc(100vw - var(--fxR) - 632 * var(--u)); top: calc(var(--fy) + 12 * var(--u)); margin: 0; gap: calc(3 * var(--u)); }
+  html body #tools summary, html body #soundBtn { height: calc(18 * var(--u)); min-width: calc(18 * var(--u)); padding: 0 calc(5 * var(--u)); border-radius: calc(4 * var(--u)); font-size: calc(8 * var(--u) * var(--tf, 1)); }
+  /* v0.27.3 the ? is the last of the row, one square like the others */
+  html body #helpBtn { width: calc(18 * var(--u)); height: calc(18 * var(--u)); border-radius: calc(4 * var(--u)); font-size: calc(9 * var(--u) * var(--tf, 1)); }
+  html body #settings > summary { font-size: calc(10 * var(--u) * var(--tf, 1)); padding: 0 calc(4 * var(--u)); }
+  /* v0.27.2 an open pop-up (기록, 설정) stands over the busts and the speech (42), the boxes (50) and the help button */
+  html body #tools:has(details[open]) { z-index: 56; }
+
+  /* ---- v0.26.1 top left: the augment tiles (three in a row, the label after them); top right under the tools: the cheat row */
+  html body #hudStrips { position: fixed; z-index: 12; left: calc(var(--fxL) + 8 * var(--u)); top: calc(var(--fy) + 12 * var(--u)); width: calc(112 * var(--u));
+    height: auto; max-height: calc(80 * var(--u)); display: block; overflow: hidden; }
+  html body #hudStrips > #augStrip { flex-direction: row; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: calc(4 * var(--u)); max-height: calc(80 * var(--u));
+    padding: 0; border: 0; border-radius: 0; background: none; overflow: hidden; }
+  html body #augStrip .sTile { border-radius: calc(4 * var(--u)); }
+  html body #cheatRow { position: fixed; z-index: 13; left: calc(var(--fxR) + 506 * var(--u)); top: calc(var(--fy) + 36 * var(--u)); width: calc(126 * var(--u));
+    margin: 0; justify-content: flex-start; flex-wrap: wrap; }
+  html body #cheatRow > #cheatMore { left: auto; right: 0; top: calc(100% + 4px); bottom: auto; transform: none; }
+
+  /* ---- the busts and the speech: Odel left, the player right; speech grows upward from its foot, the tail points down */
+  html body #npcPort { position: fixed; z-index: 5; left: calc(var(--fxL) + 6 * var(--u)); top: calc(var(--fy) + 218 * var(--u)); width: calc(134 * var(--u)); height: calc(178 * var(--u)); }
+  html body #myPort { position: fixed; z-index: 5; left: calc(var(--fxR) + 500 * var(--u)); top: calc(var(--fy) + 244 * var(--u)); width: calc(134 * var(--u)); height: calc(152 * var(--u)); }
+  /* v0.27.2 frameless stands (style.css .port): the name label at the feet, the glyph until the art exists */
+  html body .port { --pnH: calc(13 * var(--u)); }
+  html body .port .pName b { padding: calc(.5 * var(--u)) calc(5 * var(--u)); font-size: calc(7.5 * var(--u) * var(--tf, 1)); }
+  html body .port .pGlyph { font-size: calc(62 * var(--u)); }
+  /* v0.36 the speech widens by 0.8 --dx into the wider frame (Odel's to the right, the player's to the left).
+     v0.42 (admin "말풍선 크기를 가려도 좋으니 대사가 잘리지 않도록") 124 units wide (was 112, still clear of the bowl) with no
+     height cap: a long line grows the box upward from its foot instead of being cut */
+  html body #npcSay, html body #mySay { position: fixed; z-index: 6; width: calc((124 + .8 * var(--dx, 0)) * var(--u)); min-height: 0; max-height: none; overflow: visible;
+    gap: calc(2 * var(--u)); padding: calc(4 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)); border-radius: calc(5 * var(--u)); }
+  html body #npcSay { left: calc(var(--fxL) + 8 * var(--u)); bottom: calc(100dvh - var(--fy) - 204 * var(--u)); }
+  html body #mySay { left: calc(var(--fxR) + (508 - .8 * var(--dx, 0)) * var(--u)); bottom: calc(100dvh - var(--fy) - 236 * var(--u)); }
+  /* v0.27.2 the name stands at the feet of the stand right under the speech: no second name in the bubble */
+  html body .talk .tName { display: none; }
+  html body .talk .tLine { font-size: calc(9 * var(--u) * var(--tf, 1)); line-height: 1.32; }
+  /* v0.26.1 the busts, the speech and the tray (with what sits on it) over the stage layer (#stg, z 40, stage.css): the corner fans
+     open behind them (stage.js keeps them off the board's ring), still under the effects canvas (45) and the boxes (50); the picked-card
+     chip over the tray. The tray's own z (41, and 42 for the remove column and the cards) is in its rules below */
+  /* v0.84.1 (docs/ui-audit-e.md B1 / U1) the speech one step over the busts: Quinny's TV aerial (and any tall head) no longer
+     crosses the words */
+  html body #npcPort, html body #myPort { z-index: 42; }
+  html body #npcSay, html body #mySay { z-index: 43; }
+  html body > #selPanel { z-index: 43; }
+  /* a box other than the picker: the speech and the busts stay over the dimmed page */
+  html body.ovTalk #npcPort, html body.ovTalk #myPort { z-index: 51; }
+  html body.ovTalk #npcSay, html body.ovTalk #mySay { z-index: 52; }
+
+  /* ---- the ring board in the middle: v0.26.1 288 units (was 302) at 176..464, 21..309, under the round bar (its 5px rim clears the
+     bar and the tray). ui.js fitZoom sizes the cells from the same 288 */
+  html body #boardWrap { position: fixed; z-index: 2; left: calc(var(--fx) + 176 * var(--u)); top: calc(var(--fy) + 21 * var(--u)); margin: 0; }
+  html body.ringMode #board { --ringS: calc(288 * var(--u)); margin: 0; }   /* v0.38 the bowl tucks under the round bar and the tray */
+  /* v0.46 입체 판: the board seen at 52 degrees is .788 as tall; 30 units up, its top tucks under the round bar again and the
+     bowl's wooden side (src/board3d.js) clears the tray. v0.49 by top (was translate: fx.js shakes the close-up with an inline
+     translate, which dropped the board 30 units for the shake).
+     v0.51 (admin "윗부분이 가려지는것보다 아랫부분이 가려지는게 자연스러울거같아") 40 units down (was 9 up): the bowl's top shows
+     whole under the round bar and the table's far edge comes into the frame; the bowl's front lip and wooden side go under the
+     tray instead (about 16 units), the pockets stay clear of it (pocket 7 ends near 285) */
+  html body.b3d #boardWrap { top: calc(var(--fy) + 31 * var(--u)); }
+  /* v0.56 (admin "2번안이 확실하게 더 좋아보이네" + "맞은편에 배치할 오델은 얼굴이 보이지 않도록 가슴아래쪽으로 … 팔과 손만") the room's
+     back wall shows over the table: the ring is 236 units (was 288) at 202..438, and its centre sits lower, so the bowl's top
+     comes down to about 75 and the table's far edge (board3d.js TABLE_FAR) to about 64; the wall, the shelf of heads and the
+     dealer's chest stand above it. The bowl's front lip still goes under the tray */
+  html body.b3d #boardWrap { left: calc(var(--fx) + 202 * var(--u)); top: calc(var(--fy) + 78 * var(--u)); }
+  html body.b3d.ringMode #board { --ringS: calc(236 * var(--u)); }
+  /* v0.63.0 (admin, docs/concept/bg-b-wall.jpg: "저그림의 구도로") seen from 33 degrees (board3d.js TILT) the bowl is .55 as tall
+     as wide (was .79): the ring grows to 260 units at 190..450 (the bowl 154..486, clear of the speech) and moves up, its centre
+     near 175, so the bowl's top stays near 77 under the dealer's hands and its near lip ends near the tray (280) */
+  html body.b3d #boardWrap { left: calc(var(--fx) + 190 * var(--u)); top: calc(var(--fy) + 45 * var(--u)); }
+  html body.b3d.ringMode #board { --ringS: calc(260 * var(--u)); }
+  /* v0.85.0 A (T-1210-10) seen in perspective the bowl's front reaches lower (near is bigger): the board 4 units up, so the
+     strip of the hub's words under it (#hubDock, below) clears the tray and its notices */
+  html body.b3d #boardWrap { top: calc(var(--fy) + 41 * var(--u)); }
+  /* v0.47 입체 판 2단계: the room canvas (src/board3d.js: the card table and the props) covers the frame; round the table the
+     frame's backdrop is a dim warm room */
+  html body.b3d #b3Room { display: block; left: var(--fxL); top: var(--fy); width: calc((640 + 2 * var(--dx, 0)) * var(--u)); height: calc(400 * var(--u)); }
+  html body.b3d::before { background: radial-gradient(ellipse 60% 70% at 50% 32%, #2a2026 0%, #16111a 58%, #0b090d 100%); }
+  /* v0.56 over the table's far edge (near 65) the room's back wall: dark wood panels, a seam every 26 units, two lamps' glow from
+     above and the shadow the shelf and the table's edge throw (the dealer and the shelf: the v0.56 block above) */
+  /* v0.61.0 (admin "D3로 화풍통일하자", proto/style-noir/D3_screen.jpg): a black wall of dark boards, one red neon tube across it
+     at 10 (behind the shelf's jars and the dealer), its glow on the wall and down to the shelf; no warm lamps */
+  html body.b3d::before { background:
+      linear-gradient(180deg, transparent calc(9.2 * var(--u)), rgba(255, 60, 72, .9) calc(9.7 * var(--u)), #ffb3b8 calc(10 * var(--u)), rgba(255, 60, 72, .9) calc(10.3 * var(--u)), transparent calc(10.8 * var(--u))) 50% 0 / 76% 100% no-repeat,
+      radial-gradient(ellipse 46% calc(7 * var(--u)) at 50% calc(10 * var(--u)), rgba(255, 30, 50, .5), transparent 80%),
+      radial-gradient(ellipse 62% calc(48 * var(--u)) at 50% calc(10 * var(--u)), rgba(190, 18, 40, .26), transparent 75%),
+      linear-gradient(180deg, transparent 0, transparent calc(54 * var(--u)), rgba(0, 0, 0, .55) calc(66 * var(--u)), transparent calc(67 * var(--u))),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, .45) 0 calc(.8 * var(--u)), rgba(255, 70, 80, .045) calc(.8 * var(--u)) calc(1.6 * var(--u)), transparent calc(1.6 * var(--u)) calc(26 * var(--u))),
+      linear-gradient(180deg, #1c1a20 0, #141217 calc(40 * var(--u)), #0d0c10 calc(66 * var(--u)), #09080b calc(70 * var(--u)), #09080b 100%); }
+  /* v0.65.0 D3-3 (the image session, art/d3/table/wall.webp?h=262a0043d1, G1): the wall is the picture, black lacquer boards each under its own
+     red neon tube, a dark skirting at its foot; its 256 px drawn 66 units tall (down to the table's far edge), repeated across
+     (a board 44 units). Over it, as v0.61, the neon's glow down to the shelf and the shadow the shelf and the table's edge throw */
+  html body.b3d::before { background:
+      radial-gradient(ellipse 62% calc(42 * var(--u)) at 50% calc(3 * var(--u)), rgba(190, 18, 40, .16), transparent 75%),
+      linear-gradient(180deg, transparent 0, transparent calc(54 * var(--u)), rgba(0, 0, 0, .5) calc(66 * var(--u)), transparent calc(67 * var(--u))),
+      url(art/d3/table/wall.webp?h=262a0043d1) 50% 0 / auto calc(66 * var(--u)) repeat-x,
+      #09080b; }
+  /* v0.70.0 (admin "테이블은 배경과의 일체화되어 구분되지 않아"): the wall a shade darker all down, darkest at its foot behind the
+     table's far rail, so the lit felt (src/board3d.js) stands off it */
+  html body.b3d::before { background:
+      radial-gradient(ellipse 62% calc(42 * var(--u)) at 50% calc(3 * var(--u)), rgba(190, 18, 40, .14), transparent 75%),
+      linear-gradient(180deg, rgba(5, 4, 7, .32) 0, rgba(5, 4, 7, .45) calc(42 * var(--u)), rgba(0, 0, 0, .8) calc(65 * var(--u)), transparent calc(66.5 * var(--u))),
+      url(art/d3/table/wall.webp?h=262a0043d1) 50% 0 / auto calc(66 * var(--u)) repeat-x,
+      #060508; }
+  /* v0.79.0 style E (docs/art-e-handoff.md 3-1 · 3-2): the wall is the picture alone (art/e/room/wall, 1016 x 256, its tube cut
+     between two clips so it runs on), the gradients and the red glow gone: its one neon line (row 202 of 256) lands at 46 units,
+     over the shelf's plank (50 .. 65); under the table (its rail's front ends at 552 px of 720, 306.7 units) the table's front
+     panel (art/e/room/front, 52 px: its brass band and dark boards) and from 604 px (335.6) the floor (art/e/room/floor) in the
+     shadow. They run the frame's width: the stands cover the table's rounded front corners */
+  html body.b3d::before { background:
+      url(art/e/room/front.webp?h=b91e86768b) 50% calc(306.7 * var(--u)) / auto calc(28.9 * var(--u)) repeat-x,
+      url(art/e/room/floor.webp?h=878e2c5557) 50% calc(335.6 * var(--u)) / auto calc(64.4 * var(--u)) repeat-x,
+      url(art/e/room/wall.webp?h=e532478080) 50% 0 / auto calc(58 * var(--u)) repeat-x,
+      #1a0e14; }
+  /* v0.50 탁자 앞 모서리 (the stands of v0.48 at the table's front corners): the pictures stop at mid-thigh, and that cut floated
+     in the dark under the table's front edge. Each stand now stands in front of a corner: its picture runs 10 units past the
+     frame's foot (the port ends 4 units above it), so the table's front edge crosses it at the waist (about half way down) and
+     its legs go on out of the frame. Those last 10 units are masked out and the 18 over them fade into the dark: a window taller
+     than 16:10 (dark under the frame) shows no cut line, and a hop (stand.css stHop lifts the picture 8%, 13 to 15 units)
+     brings it up only faintly, into the fade's lowest third.
+     v0.51 (admin "캐릭터의 크기를 현재의 2배로"; flat board too) the picture twice as big: Odel's 384 units tall (was 192), the
+     player's 332 (was 166), 268 wide, round the same centre line; the port's own box (its tooltip) keeps its size. The picture
+     runs 30 units past the frame's foot, masked out, and fades over the 24 above it: a hop now lifts it 27 to 31 units. It never
+     takes a click: it lies over the bowl's edge and the props, and must not stand between the pointer and the pockets.
+     v0.52 (admin "캐릭터가 너무 커졌네, 기존의 1.5배로") 1.5 times the v0.50 picture instead: Odel's 288 units tall, the player's
+     249, 201 wide. It runs 22 units past the frame's foot, masked out, and fades over the 21 above; a hop lifts it 20 to 23 */
+  html body .port.hasArt .pArt { left: calc(-33.5 * var(--u)); right: calc(-33.5 * var(--u)); bottom: calc(-26 * var(--u)); pointer-events: none;
+    -webkit-mask-image: linear-gradient(to top, transparent calc(22 * var(--u)), #000 calc(43 * var(--u)));
+    mask-image: linear-gradient(to top, transparent calc(22 * var(--u)), #000 calc(43 * var(--u))); }
+  html body #npcPort.hasArt .pArt { top: calc(-124 * var(--u)); }
+  html body #myPort.hasArt .pArt { top: calc(-111 * var(--u)); }
+  /* v0.86.2 (admin "캐릭터들이 폴짝거릴때 윗부분이 잘려보이는현상") the mask above clears all outside .pArt, and the picture filled
+     it to its top: a hop (stHop up 8% and 4% taller, about 35 units) or a talk took the head out of it. .pArt reaches 40 units
+     higher now (Odel's top was -84, the player's -71) and .pBody keeps the old box inside it, so the picture keeps its size and
+     place and has 40 units of room over its head */
+  html body .port.hasArt .pBody { top: calc(40 * var(--u)); }
+  /* v0.51 (admin "대사가 각각 좌우 끝쪽에 표시되어 시선이 분산되 말풍선이 중앙을 침범해도 괜찮으니 가운데쪽으로") the speech moves in
+     from the frame's sides to the top of the bowl, one each side of the middle under the round bar: Odel's ends 76 units left of
+     the centre, the player's starts 76 right of it, both from 30 down, growing downward; the tail points out at the speaker
+     (v0.52: the 1.5x stands' heads are lower, near 150 to 235, the speech stays up here, where it covers no pocket). Four lines
+     reach about 85: the bowl's rim only, no pocket. v0.53 moves it again, over the heads (below) */
+  /* v0.53 (admin "말풍선 위치를 자연스러운 위치로") each speech stands right over its speaker's head and reaches in toward the
+     middle: its outer end over the head (the tail, 12 units in from that end, points down at it), its foot just above the head
+     top (Odel's at 150, the player's at 188: stand.js FACE puts the heads 15 to 18% down the pictures; the twins' are lower),
+     growing upward. Odel's spans 70..194, the player's 456..580: clear of every pocket (11 starts at 202, 4 ends at 452). On a
+     phone both widen inward from their column (--fxL, --fxR), so the tails stay over the heads */
+  html body #npcSay { left: calc(var(--fxL) + 70 * var(--u)); top: auto; bottom: calc(100dvh - var(--fy) - 150 * var(--u)); }
+  /* v0.86.2 (the head: Odel's speech covered the right of his head) its corner lay 4 units on his head's top right at rest and
+     9 at the bob with a line (stTalk): 10 higher, clear of both at 1280 x 720 (a three-line one still under the shelf's hand;
+     the spin's stamp there shows only while no one speaks) */
+  html body #npcSay { bottom: calc(100dvh - var(--fy) - 140 * var(--u)); }
+  html body #mySay { left: calc(var(--fxR) + (580 - 124 - .8 * var(--dx, 0)) * var(--u)); top: auto; bottom: calc(100dvh - var(--fy) - 188 * var(--u)); }
+  /* v0.86.2 엘라's sign, the tallest head, starts at her picture's top: her speech's corner lay 14 units over it at rest and
+     25 at a hop's top. Hers stands 7 higher, as high as a three-line speech goes under the slate (1280 x 720: its top 246, the
+     slate's foot 246); the sign still meets the corner at a hop's top (the slate leaves 66 px over the sign, a three-line
+     speech is 80). The others clear theirs (checked at 1280 x 720) */
+  html body #mySay[data-c="rider"] { bottom: calc(100dvh - var(--fy) - 181 * var(--u)); }
+  /* v0.87.30 (T-1211-13) the tails are drawn by src/bubble.js, aimed at the speaker's head (bubble.css): none here. A box
+     open still moves each speech out beside it (ui.js talkBeside) */
+
+  /* ---- the hub: the spin button in the wheel's centre circle, its ring is the pile gauge */
+  html body #wheelWrap > #spinRow { position: absolute; z-index: 1; left: 50%; top: 50%; display: block; width: 52cqw; height: 52cqw; max-width: none; max-height: none;
+    margin: 0; padding: 1.7cqw; gap: 0; transform: translate(-50%, -50%); border-radius: 50%;
+    background: conic-gradient(#5fd38a calc(var(--gp, 0) * 1turn), rgba(255, 255, 255, .1) 0); box-shadow: 0 0 0 .4cqw #0c0f0e; }
+  html body #wheelWrap > #spinRow.full { background: conic-gradient(rgb(var(--gold)) 1turn, rgb(var(--gold)) 0); box-shadow: 0 0 0 .4cqw #0c0f0e, 0 0 2.4cqw rgba(var(--gold), .55); }
+  html body #wheelWrap > #spinRow > #spinBtn { width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .5cqw; padding: 4cqw 3cqw 0; border: 0; border-radius: 50%; background: radial-gradient(circle at 50% 42%, #2c3a33, #161c1b 72%);
+    box-shadow: inset 0 0 0 .5cqw rgba(95, 211, 138, .45), inset 0 -1cqw 2cqw rgba(0, 0, 0, .45); font-size: calc(5.6cqw * var(--tf, 1)); letter-spacing: .3cqw; color: #e6fff0; }
+  html body #wheelWrap > #spinRow > #spinBtn:hover:not(:disabled) { background: radial-gradient(circle at 50% 42%, #35483e, #1b2321 72%); }
+  html body #wheelWrap > #spinRow > #spinBtn:active:not(:disabled) { transform: scale(.98); box-shadow: inset 0 0 0 .5cqw rgba(95, 211, 138, .6); }
+  html body #wheelWrap > #spinRow > #spinBtn.no { background: radial-gradient(circle at 50% 42%, #3a2f2f, #1c1616 72%); box-shadow: inset 0 0 0 .5cqw rgba(232, 106, 106, .45); color: #f3d6d6; }
+  html body #wheelWrap > #spinRow > #spinBtn .sub { flex-direction: column; flex-wrap: nowrap; gap: .3cqw; max-width: 44cqw; font-size: calc(3.8cqw * var(--tf, 1)); line-height: 1.2; opacity: .9; }
+  /* v0.27.2 a result on show: the label and the pips step down under it (the result sits between the pot chip and the label) */
+  html body #wheelWrap.hasRes > #spinRow > #spinBtn { padding-top: 15cqw; font-size: calc(4.6cqw * var(--tf, 1)); }
+  html body #wheelWrap > #spinRow > #spinBtn .sub > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #wheelWrap > #spinRow > #spinBtn .sub kbd { display: none; }
+  html body #wheelWrap > #spinRow .spinPips { gap: .5cqw; margin-right: .6cqw; vertical-align: .1cqw; }
+  html body #wheelWrap > #spinRow .spinPips i { width: 1.7cqw; height: 1.7cqw; }
+  /* v0.40 the spins left (ui.js renderSpinBtn): a big gold number over thick gold dots, a dot pops off as a spin starts;
+     .last = one spin left (a red number, 마지막 pulsing), .zero = none left (dim) */
+  html body #wheelWrap > #spinRow > #spinBtn .sub > .spinLeft { display: flex; flex-direction: column; align-items: center; gap: .7cqw; overflow: visible; }
+  html body #wheelWrap > #spinRow .slNum { font-size: calc(9.5cqw * var(--tf, 1)); line-height: .92; letter-spacing: 0; color: #ffd23a;
+    text-shadow: 0 .35cqw 0 #6b4a00, 0 0 1.8cqw rgba(255, 196, 0, .45); font-variant-numeric: tabular-nums; }
+  html body #wheelWrap > #spinRow .slNum.bump { animation: slBump .5s ease-out; }
+  @keyframes slBump { 0% { transform: scale(1.4); } 100% { transform: scale(1); } }
+  html body #wheelWrap > #spinRow .spinPips.big { gap: 1.1cqw; margin: 0; vertical-align: 0; }
+  html body #wheelWrap > #spinRow .spinPips.big i { width: 3.3cqw; height: 3.3cqw; background: #2a302e; box-shadow: inset 0 0 0 .35cqw #4a5550; }
+  html body #wheelWrap > #spinRow .spinPips.big i.on { background: radial-gradient(circle at 38% 32%, #fff3b0, #ffd23a 52%, #c58f00); box-shadow: 0 0 1.1cqw rgba(255, 196, 0, .7); }
+  html body #wheelWrap > #spinRow .spinPips.big i.pop { animation: pipPop .52s ease-out; }
+  @keyframes pipPop { 0% { transform: scale(1.8); background: #fff3b0; box-shadow: 0 0 2.4cqw rgba(255, 220, 90, 1); } 100% { transform: scale(1); } }
+  html body #wheelWrap > #spinRow .spinLeft.last .slNum { color: #ff5a4e; text-shadow: 0 .35cqw 0 #5a0d08, 0 0 2cqw rgba(255, 70, 50, .65); }
+  html body #wheelWrap > #spinRow .slTag { font-style: normal; font-size: calc(4cqw * var(--tf, 1)); line-height: 1; letter-spacing: .3cqw; color: #ff8a7a;
+    animation: slTag 1s ease-in-out infinite; }
+  @keyframes slTag { 50% { opacity: .3; } }
+  html body #wheelWrap > #spinRow > #spinBtn.roka .slTag { color: #fff3b0; }
+  html body #wheelWrap > #spinRow .spinLeft.zero .slNum { color: #8a908d; text-shadow: none; }
+  html body #wheelWrap > #spinRow .slHint { font-size: calc(3.5cqw * var(--tf, 1)); line-height: 1.1; white-space: nowrap; }
+  /* with a result on show the number and its dots (or 마지막) sit side by side, a little smaller, clear of the hit-chance chip */
+  html body #wheelWrap.hasRes > #spinRow > #spinBtn .sub > .spinLeft { flex-direction: row; gap: 1.4cqw; }
+  html body #wheelWrap.hasRes > #spinRow .slNum { font-size: calc(7cqw * var(--tf, 1)); }
+  @media (prefers-reduced-motion: reduce) { html body #wheelWrap > #spinRow .slNum.bump, html body #wheelWrap > #spinRow .spinPips.big i.pop, html body #wheelWrap > #spinRow .slTag { animation: none; } }
+  /* the last result over the button: the number and the main line only (the rest is in the log and the tips).
+     v0.27.2 under the pot chip (34cqw) instead of behind it: the number and what it paid on one line, a check on the next */
+  html body #wheelWrap > #result { z-index: 2; top: 34.6cqw; width: 46%; transform: translate(-50%, 0); display: flex; flex-wrap: wrap; align-items: baseline;
+    justify-content: center; column-gap: 1.6cqw; row-gap: 0; }
+  html body #wheelWrap > #result .big { order: 0; font-size: calc(8.4cqw * var(--tf, 1)); line-height: 1; }
+  html body #wheelWrap > #result .winNum { order: 1; font-size: calc(5cqw * var(--tf, 1)); line-height: 1; }
+  html body #wheelWrap > #result > .bad:not(.small) { order: 1; font-size: calc(4.4cqw * var(--tf, 1)); line-height: 1; }
+  html body #wheelWrap > #result .ckNum { order: 2; flex: 0 0 100%; font-size: calc(3.4cqw * var(--tf, 1)); line-height: 1.15; white-space: nowrap; }
+  html body #wheelWrap > #result .rsm, html body #wheelWrap > #result .idle, html body #wheelWrap > #result > .muted { display: none; }
+
+  /* ---- v0.85.0 B (T-1210-10, admin "룰렛말인데 솔직히 아직도 3D 인게 잘안느껴지고 있어") the wheel model's hub carries a brass
+     turret (src/wheel3d.js POST): the hub's words stand on the table right under the bowl instead (ui.js placeHub, body.w3d),
+     one row centred at 320 between the bowl's front (about 283) and the tray's notices (300): the jackpot chip, the last result, the
+     spin button (the ball and the spins left, its dots or the hint) and the chance chip. No new words. The button and the
+     chips on the dark plate (art/e/ui/plate.webp?h=d1838160e5, as the chance chip was) */
+  /* v0.87.11 (A-1210-20, proto/d3/ui/hud/fb_1210/spin_row/spin_row.md 9; admin: the button bigger and centred, the chance over
+     it, the result's words fixed) the art lead's final, spin_fix + spin_fix_3b + spin_fix_hitC put together: a three-column grid
+     [ - | button | jackpot chip ] centred at 640 (1280 x 720), the button 202 x 48 units (364 x 86 px, 470..556) on big_button with
+     two lines ('돌리기' / the ball, the spins left and their dots, or the hint), and a brush band (17.8 units, 458..490) over its top
+     edge carrying the chance ('당첨률 67%', a whole number, ui.js renderBadges) or for the result's four seconds the result
+     ('3번 꽝' · '11번 +16' · '7번 잭팟! +45 +16'). The band takes no mouse (a click on it is the button's). The 멈추기 button is
+     gone. The font sizes the skin.css step block (:not(#_)) would override are set again there (#hubDock lines) */
+  html body #hubDock { position: fixed; z-index: 4; left: calc(var(--fx) + 147.2 * var(--u)); top: calc(var(--fy) + 261 * var(--u));
+    width: calc(344.4 * var(--u)); height: calc(48 * var(--u)); display: grid; grid-template-columns: 1fr calc(202 * var(--u)) 1fr; grid-template-rows: auto 1fr;
+    grid-template-areas: "hit btn res" "pot btn res"; column-gap: calc(5 * var(--u)); row-gap: calc(1.5 * var(--u)); align-items: start; justify-content: stretch;
+    pointer-events: none; container-type: inline-size; }
+  html body #hubDock[hidden] { display: none; }
+  html body #hubDock > * { position: static; inset: auto; transform: none; margin: 0; pointer-events: auto; }
+  html body #hubDock > .hChip[hidden] { display: none; }
+  /* the band: the chance, and the result in its place for four seconds */
+  html body #hubDock > #hitBadge, html body #hubDock > #result { grid-area: btn; justify-self: center; align-self: start; position: relative; z-index: 2;
+    box-sizing: border-box; width: max-content; height: calc(17.8 * var(--u)); max-width: none; margin: calc(-6.67 * var(--u)) 0 0; padding: 0 calc(14.5 * var(--u)) calc(.6 * var(--u));
+    display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: center; gap: calc(3.2 * var(--u)); white-space: nowrap; pointer-events: none;
+    border: 0 solid transparent; border-radius: 0; border-image: url(art/e/ui/brush_band.webp?h=ebaf966f7d) 0 64 fill / 0 calc(13 * var(--u)) stretch; background: none; box-shadow: none;
+    filter: drop-shadow(0 calc(1.2 * var(--u)) calc(2 * var(--u)) rgba(10, 4, 8, .6)); }
+  html body #hubDock > #hitBadge .lb { line-height: 1; color: #f0dcc0; text-shadow: 0 1px 0 #3a0710; }
+  html body #hubDock > #hitBadge b { line-height: 1; min-width: 0; color: #f6e8c4; text-shadow: 0 1px 0 #3a0710, 0 0 calc(2 * var(--u)) #3a0710; }
+  html body #hubDock > #hitBadge.zero b { color: #e2d3bd; }
+  html body #hubDock:has(> #result .big) > #hitBadge { visibility: hidden; }
+  html body #hubDock:has(> #result .big) > #potBadge { display: none; }
+  html body #hubDock > #result:empty, html body #hubDock > #result:not(:has(.big)) { display: none; }
+  html body #hubDock > #result :is(.winNum, .bad) { flex: 0 0 auto; }
+  html body #hubDock > #result .big { line-height: 1; color: #f6e8c4; }
+  html body #hubDock > #result .big::after { content: "번"; margin-left: .08em; font-size: .72em; }
+  html body #hubDock > #result .winNum { line-height: 1; color: #ffe27a;
+    text-shadow: .07em .07em 0 #140b04, -.07em -.07em 0 #140b04, .07em -.07em 0 #140b04, -.07em .07em 0 #140b04, 0 0 .3em rgba(255, 210, 90, .4); }
+  html body #hubDock > #result:has(> .bad) .big { color: #d9cdbb; }   /* a miss: quiet warm greys that still read on the red */
+  html body #hubDock > #result > .bad:not(.small) { line-height: 1; color: #cfc8bf; }
+  html body #hubDock > #result .ckNum { line-height: 1; white-space: nowrap; color: #ffb3a3; }
+  html body #hubDock > #result .rsm, html body #hubDock > #result .idle, html body #hubDock > #result > .muted { display: none; }
+  html body #hubDock > #result :is(.big, .bad, .ckNum) { text-shadow: .07em .07em 0 #140b04, -.07em -.07em 0 #140b04, .07em -.07em 0 #140b04, -.07em .07em 0 #140b04,
+    0 0 .22em rgba(10, 5, 2, .9); }
+  /* the jackpot chip (only when the jackpot cell is gone this round): right of the button, words only; resting while a result shows */
+  html body #hubDock > #potBadge { grid-area: res; justify-self: start; align-self: center; height: auto; padding: 0; border: 0; border-image: none; background: none;
+    box-shadow: none; display: flex; flex-direction: column; align-items: flex-start; gap: calc(1 * var(--u)); line-height: 1; color: #e9d7b6; }
+  html body #hubDock > #potBadge b { color: #ffe27a; }
+  /* v0.87.26 (T-1211-06, docs/art-ui-review-1211.md 4) hidden is hidden: the rule above (two ids) beat .hChip[hidden], so the
+     chip stayed once it had shown and said the jackpot twice. When it shows (no jackpot cell this round) a dark plate with a
+     gold rim, as the slate's small plates, so it does not float as loose grey words */
+  html body #hubDock > #potBadge[hidden] { display: none; }
+  html body #hubDock > #potBadge { padding: calc(2.4 * var(--u)) calc(4.4 * var(--u)); border: calc(.8 * var(--u)) solid #b8893a; border-radius: calc(2.2 * var(--u));
+    background: rgba(24, 12, 10, .92); box-shadow: inset 0 0 0 calc(.5 * var(--u)) rgba(0, 0, 0, .55), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .55); }
+  /* (it shows only with the cell gone, .gone: skin.css greys the whole chip; here the rim stays gold, the words quieter) */
+  html body #hubDock > #potBadge.gone { filter: none; color: #c4b49a; }
+  html body #hubDock > #potBadge.gone b { color: #e2c36a; }
+  /* the button */
+  html body #hubDock > #spinRow { grid-area: btn; display: flex; justify-content: center; width: calc(202 * var(--u)); height: calc(48 * var(--u)); max-width: none; padding: 0; gap: 0; }
+  html body #hubDock > #spinRow > #spinBtn { flex: 0 0 auto; width: 100%; height: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: calc(1.5 * var(--u)); padding: calc(7.5 * var(--u)) calc(12 * var(--u)) 0; border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+    border-image: url(art/e/ui/big_button.webp?h=b0e52534eb) 44 fill / calc(10 * var(--u)) stretch; font-size: calc(19 * var(--u)); line-height: 1; letter-spacing: .08em; color: #2a1510;
+    text-shadow: 0 1px 0 rgba(255, 244, 226, .55); filter: drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 196, 90, .5)); }
+  html body #hubDock > #spinRow > #spinBtn:hover:not(:disabled):not(.no) { filter: brightness(1.06) drop-shadow(0 0 calc(7 * var(--u)) rgba(255, 196, 90, .7)); }
+  html body #hubDock > #spinRow > #spinBtn:active:not(:disabled) { border-image-source: url(art/e/ui/big_button_down.webp?h=7fa63add30); transform: translateY(1px); }
+  html body #hubDock > #spinRow > #spinBtn:disabled { border-image-source: url(art/e/ui/big_button_down.webp?h=7fa63add30); filter: none; opacity: 1; color: #6b5040; }   /* spinning */
+  html body #hubDock > #spinRow > #spinBtn.no { border-image-source: url(art/e/ui/big_button_off.webp?h=a05c1dbee7); filter: none; color: #3a3032; }                    /* no dice */
+  html body #hubDock > #spinRow > #spinBtn .sub { display: flex; flex-direction: row; align-items: center; gap: calc(4 * var(--u)); max-width: none; opacity: 1; letter-spacing: 0; }
+  html body #hubDock > #spinRow > #spinBtn .sub > span { display: block; white-space: nowrap; }
+  html body #hubDock > #spinRow > #spinBtn .sub kbd { display: none; }
+  html body #hubDock > #spinRow > #spinBtn .sub > .spinLeft { display: flex; flex-direction: row; align-items: center; gap: calc(4 * var(--u)); }
+  html body #hubDock > #spinRow .slNum { line-height: 1; letter-spacing: 0; color: #8a1f14; text-shadow: none; font-variant-numeric: tabular-nums; }
+  html body #hubDock > #spinRow .slNum::before { content: ""; display: inline-block; width: .6em; height: .6em; margin-right: .14em; vertical-align: .06em;
+    background: url(art/e/dice/ball_icon.webp?h=419593acc6) center / contain no-repeat; }
+  html body #hubDock > #spinRow .slNum.bump { animation: slBump .5s ease-out; }
+  html body #hubDock > #spinRow .spinLeft.last .slNum { color: #c4161c; text-shadow: 0 0 calc(3 * var(--u)) rgba(255, 90, 78, .45); }
+  html body #hubDock > #spinRow .spinLeft.zero .slNum { color: #7d6a5e; text-shadow: none; }
+  html body #hubDock > #spinRow .spinLeft.zero .slNum::before { opacity: .4; filter: grayscale(1) brightness(.6); }
+  html body #hubDock > #spinRow .spinPips.big { display: inline-flex; gap: calc(3 * var(--u)); margin: 0; }
+  html body #hubDock > #spinRow .spinPips.big i { width: calc(7.5 * var(--u)); height: calc(7.5 * var(--u)); border-radius: 0; box-shadow: none;
+    background: url(art/e/dice/ball_icon.webp?h=419593acc6) center / 100% 100% no-repeat; opacity: .28; filter: grayscale(1) brightness(.45); }
+  html body #hubDock > #spinRow .spinPips.big i.on { opacity: 1; filter: drop-shadow(0 1px 0 rgba(20, 10, 14, .55)); }
+  html body #hubDock > #spinRow .spinPips.big i.pop { animation: pipPop .52s ease-out; }
+  html body #hubDock > #spinRow .slTag { font-style: normal; line-height: 1; color: #c4161c; animation: slTag 1s ease-in-out infinite; }
+  html body #hubDock > #spinRow .slHint { line-height: 1.1; white-space: nowrap; color: #3a3032; }
+  @media (prefers-reduced-motion: reduce) { html body #hubDock > #spinRow .slNum.bump, html body #hubDock > #spinRow .spinPips.big i.pop, html body #hubDock > #spinRow .slTag { animation: none; } }
+
+  /* ---- the tray between the busts (146..494, 314..398). v0.36 --dt wider each side on a phone: the remove column takes 0.4 of the
+     extra, the meter and the cards the rest */
+  html body #stat { position: fixed; z-index: 41; left: calc(var(--fx) + (146 - var(--dt, 0)) * var(--u)); top: calc(var(--fy) + 314 * var(--u)); width: calc((348 + 2 * var(--dt, 0)) * var(--u)); height: calc(84 * var(--u));
+    display: block; padding: 0; border: 1px solid #343a45; border-radius: calc(6 * var(--u)); background: linear-gradient(180deg, #23272f, #181b21); box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) rgba(0, 0, 0, .5); }
+  /* v0.27.5 the debt meter on the tray's top line, over the cards (208..490, 317..336): money, the bar to the debt, the debt */
+  html body #meter { position: fixed; z-index: 42; left: calc(var(--fx) + (208 - .6 * var(--dt, 0)) * var(--u)); top: calc(var(--fy) + 317 * var(--u)); width: calc((282 + 1.6 * var(--dt, 0)) * var(--u)); height: calc(19 * var(--u));
+    gap: calc(4 * var(--u)); }
+  html body .mMoney, html body .mDebt { height: 100%; gap: calc(2.5 * var(--u)); padding: 0 calc(5 * var(--u)); border-radius: calc(4 * var(--u)); line-height: 1; }
+  html body .mIc { font-size: calc(8.5 * var(--u) * var(--tf, 1)); }
+  html body .mMoney b, html body .mDebt b { font-size: calc(11 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body .mBar { height: calc(13 * var(--u)); border-radius: calc(6.5 * var(--u)); }
+  html body .mBar > span { padding: 0 calc(4 * var(--u)); font-size: calc(7.5 * var(--u) * var(--tf, 1)); line-height: calc(13 * var(--u)); }
+
+  /* v0.27 last places / remove / remove all, stacked left of the cards (150, 340, 54 x 54), one line each.
+     v0.27.5 the board's dots on top (317..336), level with the meter */
+  html body #lvBlock { position: fixed; z-index: 42; left: calc(var(--fx) + (150 - var(--dt, 0)) * var(--u)); top: calc(var(--fy) + 317 * var(--u)); width: calc((54 + .4 * var(--dt, 0)) * var(--u)); height: calc(77 * var(--u));
+    display: flex; flex-direction: column; gap: calc(3 * var(--u)); padding: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+  /* v0.41 the label 주사위 2/3 (6 units, 12 px on the PC) over the sockets, both in the same 19 units. On a phone the label grows
+     with --tf (9 units) and the pair spills about 1.5 units over and under the row, still inside the tray and clear of 빼기 */
+  html body #lvBlock .lvPips { display: flex; flex: none; flex-direction: column; align-items: center; justify-content: center; height: calc(19 * var(--u));
+    margin: 0 0 calc(1 * var(--u)); gap: calc(.8 * var(--u)); font-size: calc(6 * var(--u) * var(--tf, 1)); }
+  html body #lvBlock .lvPips .spLb { font-size: inherit; letter-spacing: .02em; }
+  html body #lvBlock .lvPips .spW { display: inline; }
+  /* v0.40 the die sockets: 15 units each (30 px on the PC), smaller past three so up to five fit the column.
+     v0.41 12 units (24 px) under the label */
+  html body #lvBlock .lvPips .pipRow { width: 100%; justify-content: center; gap: calc(2.5 * var(--u)); }
+  html body #lvBlock .lvPips .pipRow > i.sock { flex-basis: calc(12 * var(--u)); width: calc(12 * var(--u)); font-size: calc(12 * var(--u));
+    border-width: calc(.9 * var(--u)); }
+  html body #lvBlock .lvBtn { flex: none; flex-direction: row; height: calc(16 * var(--u)); max-height: none; gap: calc(2 * var(--u)); padding: 0 calc(2 * var(--u)); border-radius: calc(4 * var(--u)); font-size: calc(7 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #lvBlock .lvBtn small { font-size: calc(5.5 * var(--u) * var(--tf, 1)); }
+
+  /* the six pledge cards (208..490, 340..394): art spot, value top right, name band at the foot */
+  html body #main > #pieceRow { position: fixed; z-index: 42; left: calc(var(--fx) + (208 - .6 * var(--dt, 0)) * var(--u)); top: calc(var(--fy) + 340 * var(--u)); width: calc((282 + 1.6 * var(--dt, 0)) * var(--u)); height: calc(54 * var(--u));
+    display: block; margin: 0; padding: 0; border: 0; zoom: 1; contain: none; background: none; }
+  html body #pieceRow > #shop { display: grid; height: 100%; grid-auto-flow: column; grid-template-columns: none; grid-template-rows: minmax(0, 1fr); grid-auto-columns: minmax(0, 1fr); gap: calc(3 * var(--u)); }
+  html body #shop .card { display: block; position: relative; min-height: 0; height: 100%; padding: 0; overflow: hidden; text-align: left; border-width: 1px; border-radius: calc(4 * var(--u)); }
+  html body #shop .card:hover:not(:disabled) { transform: translateY(calc(-2 * var(--u))); }
+  html body #shop .card .g { position: absolute; left: calc(8 * var(--u)); top: calc(7 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u));
+    display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(0, 0, 0, .32); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font-size: calc(13 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #shop .card .c { position: absolute; right: calc(3 * var(--u)); top: calc(4 * var(--u)); margin: 0; padding: 0; font-size: calc(9 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #shop .card .nm { position: absolute; left: 0; right: 0; bottom: 0; height: calc(16.5 * var(--u)); max-width: none; display: flex; align-items: center; justify-content: center;
+    padding: 0 calc(2 * var(--u)); background: rgba(0, 0, 0, .38); font-size: calc(7.5 * var(--u) * var(--tf, 1)); line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body #shop .card .k { position: absolute; left: calc(2 * var(--u)); top: calc(1.5 * var(--u)); font-size: calc(5.5 * var(--u) * var(--tf, 1)); line-height: 1; }
+  html body #shop .card .own { position: absolute; left: calc(26 * var(--u)); top: calc(22 * var(--u)); right: auto; bottom: auto; min-width: calc(9 * var(--u)); padding: 0 calc(2 * var(--u));
+    border-radius: calc(4 * var(--u)); font-size: calc(6 * var(--u) * var(--tf, 1)); line-height: calc(9 * var(--u)); text-align: center; }
+  html body #shop .card .tr { display: none; }
+  /* v0.28 the dice tray: the die in the middle (its pips = the cells it covers), its pay in the foot band */
+  html body #shop .dieCard .die.g { left: 50%; top: calc(6 * var(--u)); width: calc(23 * var(--u)); height: calc(23 * var(--u)); transform: translateX(-50%);
+    display: grid; align-items: stretch; justify-items: stretch; padding: calc(3.2 * var(--u)); gap: calc(1.2 * var(--u)); border-radius: calc(5 * var(--u)); font-size: inherit;
+    background: linear-gradient(160deg, #fffaf0, #e6dcc6); box-shadow: inset 0 calc(-1.5 * var(--u)) 0 rgba(0, 0, 0, .28), 0 calc(1 * var(--u)) calc(3 * var(--u)) rgba(0, 0, 0, .7); }
+  html body #shop .dieCard .c { left: 0; right: 0; top: auto; bottom: 0; height: calc(15 * var(--u)); display: flex; align-items: center; justify-content: center;
+    background: rgba(0, 0, 0, .38); font-size: calc(9 * var(--u) * var(--tf, 1)); color: #ffe27a; }
+  html body #shop .dieCard .tr { display: none; }
+  /* v0.43 six dice or more (ui.js renderShop .dense, after 자리 하나 더): a card is narrower than "당첨시 🪙90" on one line (the
+     money was cut off), so the stamp goes over the money in a taller foot band, over a slightly smaller die (as on touch) */
+  html body #shop.dense .dieCard .die.g { top: calc(4 * var(--u)); width: calc(19 * var(--u)); height: calc(19 * var(--u)); padding: calc(2.6 * var(--u)); gap: calc(1 * var(--u)); }
+  html body #shop.dense .dieCard .c { height: calc(22 * var(--u)); }
+  html body #shop.dense .dieCard .wTag { flex-direction: column; border-radius: calc(4 * var(--u)); }
+  html body #shop.dense .dieCard .wTag i { padding: 0 .3em; font-size: .78em; line-height: 1.25; }
+  html body #shop.dense .dieCard .wTag b { padding: 0 .35em; line-height: 1.2; text-align: center; }
+  /* v0.54 소모처: 다시 굴리기 and 강화 stacked right of the dice (436..490, 340..394), the dice row 58 units narrower for them.
+     The price on a second line in gold; 강화 has the picked die's face before it */
+  /* a wider tray (touch, --dt) gives the block .3 of its growth, so the bigger text still fits */
+  html body #main > #pieceRow { width: calc((224 + 1.3 * var(--dt, 0)) * var(--u)); }
+  html body #sinkBlock { position: fixed; z-index: 42; left: calc(var(--fx) + (436 + .7 * var(--dt, 0)) * var(--u)); top: calc(var(--fy) + 340 * var(--u));
+    width: calc((54 + .3 * var(--dt, 0)) * var(--u)); height: calc(54 * var(--u)); display: flex; flex-direction: column; gap: calc(3 * var(--u)); }
+  html body #sinkBlock .skBtn { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(1.5 * var(--u));
+    padding: 0 calc(2 * var(--u)); border: 1px solid #8a6d2c; border-radius: calc(4 * var(--u)); background: linear-gradient(180deg, #3a3222, #262119); color: #f6e8c4;
+    font-size: calc(7 * var(--u) * var(--tf, 1)); line-height: 1; white-space: nowrap; }
+  html body #sinkBlock .skBtn:hover:not(:disabled) { border-color: #d6a945; background: linear-gradient(180deg, #4a3f28, #2e281c); }
+  html body #sinkBlock .skBtn:disabled { opacity: .55; }
+  html body #sinkBlock .skBtn .cost { font-size: calc(7 * var(--u) * var(--tf, 1)); }
+  html body #sinkBlock .skBtn .die { font-size: calc(8 * var(--u) * var(--tf, 1)); }
+  html body #shop.dense2 .dieCard .die.g { top: calc(4 * var(--u)); width: calc(16 * var(--u)); height: calc(16 * var(--u)); padding: calc(2.2 * var(--u)); gap: calc(.8 * var(--u)); }
+  html body #shop.dense2 .dieCard .c { font-size: calc(6.5 * var(--u) * var(--tf, 1)); }
+  html body #shop.dense2 .dieCard .wTag b { padding: 0; letter-spacing: -.02em; }
+  html body #shop.dense2 .dieCard .wTag .wc { font-size: .75em; }
+  html body #shop.dense2 .card .k { display: none; }
+  html body #shop .dieCard .upM { right: calc(2.5 * var(--u)); top: calc(2 * var(--u)); font-size: calc(6 * var(--u) * var(--tf, 1)); }
+  html body #shop .dieCard.upA .die.g { animation-name: dieUpC; }
+  @keyframes dieUpC { 0% { transform: translateX(-50%) scale(1); } 40% { transform: translateX(-50%) scale(1.3); filter: brightness(1.6) drop-shadow(0 0 6px #ffd23a); } 100% { transform: translateX(-50%) scale(1); } }
+
+  /* ---- the info drawer: v0.27.2 opens in the left column under the augment tiles (over Odel's speech and bust), never over the
+     ring's cells (it covered 12, 1 and 2 under the round bar). ui.js applyDrawer sets its top under #hudStrips and its height */
+  html body #sideDrawer { position: fixed; z-index: 44; grid-area: auto; left: calc(var(--fxL) + 4 * var(--u)); right: auto; width: calc(168 * var(--u));
+    top: calc(var(--fy) + 60 * var(--u)); max-height: calc(336 * var(--u)); padding: calc(3 * var(--u)); }
+  html body #drawerIn { width: calc(160 * var(--u) / var(--z, 1)); }
+
+  /* ---- the toast: v0.27.2 one short line on the seam between the board and the tray (it covered cell 7 above it).
+     v0.87.11 (A-1210-20 9-5) the bigger spin button covers that seam: the toast takes the brush band's place (462..486 at 1280),
+     narrower, and the band rests while it shows */
+  html body:has(#toast.on) #hubDock > :is(#hitBadge, #result) { visibility: hidden; }
+  html body #toast { bottom: calc(100dvh - var(--fy) - 270 * var(--u)); height: calc(13 * var(--u)); line-height: calc(13 * var(--u)); max-width: calc(140 * var(--u));
+    padding: 0 calc(9 * var(--u)); border-radius: calc(6.5 * var(--u)); font-size: calc(7.5 * var(--u) * var(--tf, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* the picked piece is told at the cursor (the tip) and lit on the bag and the ring: no chip over the tray */
+  html body > #selPanel { display: none !important; }
+
+  /* ---- v0.36 a touch screen turned sideways (html.touchLand, index.html): bigger things to press, room for the bigger text */
+  html.touchLand body #tools { gap: calc(4 * var(--u)); }
+  html.touchLand body #tools summary, html.touchLand body #soundBtn { height: calc(25 * var(--u)); min-width: calc(25 * var(--u)); }
+  html.touchLand body #helpBtn { width: calc(25 * var(--u)); height: calc(25 * var(--u)); }
+  html.touchLand body #cheatRow { top: calc(var(--fy) + 42 * var(--u)); }
+  html.touchLand body #rounds { height: calc(17 * var(--u)); }
+  html.touchLand body #rounds .rdTrack i, html.touchLand body #rounds .rdTrack i.now { width: calc(13 * var(--u)); height: calc(13 * var(--u)); }
+  html.touchLand body #hudStrips { width: calc((112 + .8 * var(--dx, 0)) * var(--u)); }
+  html.touchLand body #toast { height: calc(17 * var(--u)); line-height: calc(17 * var(--u)); max-width: calc(380 * var(--u)); }
+  /* the dice cards: "당첨시 🪙90" at the bigger size is wider than a card, so the stamp goes on top and the money under it (as on
+     the old phone layout), in a taller foot band over a slightly smaller die */
+  html.touchLand body #shop .dieCard .die.g { top: calc(3 * var(--u)); width: calc(19 * var(--u)); height: calc(19 * var(--u)); padding: calc(2.6 * var(--u)); gap: calc(1 * var(--u)); }
+  html.touchLand body #shop .dieCard .c { height: calc(31 * var(--u)); font-size: calc(8 * var(--u) * var(--tf, 1)); }
+  html.touchLand body #shop .dieCard .wTag { flex-direction: column; border-radius: calc(4 * var(--u)); }
+  html.touchLand body #shop .dieCard .wTag i { padding: 0 .3em; font-size: .78em; line-height: 1.25; }
+  html.touchLand body #shop .dieCard .wTag b { padding: 0 .35em; line-height: 1.2; text-align: center; }
+  /* the hint under 돌리기 keeps nearly its PC size: it is a long line in a small circle */
+  html.touchLand body #wheelWrap > #spinRow > #spinBtn .sub { font-size: calc(3.8cqw * min(var(--tf, 1), 1.15)); }
+  /* v0.40 the spins left keep about their PC size in the circle too */
+  html.touchLand body #wheelWrap > #spinRow .slNum { font-size: calc(9.5cqw * min(var(--tf, 1), 1.15)); }
+  html.touchLand body #wheelWrap.hasRes > #spinRow .slNum { font-size: calc(7cqw * min(var(--tf, 1), 1.15)); }
+  html.touchLand body #wheelWrap > #spinRow .slTag { font-size: calc(4cqw * min(var(--tf, 1), 1.15)); }
+  html.touchLand body #wheelWrap > #spinRow .slHint { font-size: calc(3.5cqw * min(var(--tf, 1), 1.15)); }
+  /* v0.43 on a phone the hub's one line (주사위를 칸에 놓아, 게임 오버 · 새 게임 …) was about 6px: it grows and wraps to two lines
+     inside the circle instead of shrinking to fit one; the twins' name chips and 당첨시 over a die grow a little too */
+  html.touchLand body #wheelWrap > #spinRow .slHint { max-width: 40cqw; font-size: calc(6.4cqw * min(var(--tf, 1), 1)); line-height: 1.12;
+    white-space: normal; word-break: keep-all; text-wrap: balance; text-align: center; }
+  /* no die yet, or the run / round is over (게임 오버 · 새 게임, 카드 고르기): 당첨률 gives way to the hub's line */
+  html.touchLand body #wheelWrap:has(> #spinRow > #spinBtn.no) > #hitBadge,
+  html.touchLand body #wheelWrap:has(> #spinRow > #spinBtn .sub > span:not(.spinLeft)) > #hitBadge { visibility: hidden; }
+  html.touchLand body #wheelWrap > #spinRow > #spinBtn .sub > span:not(.spinLeft) { font-size: calc(6.2cqw * min(var(--tf, 1), 1)); line-height: 1.12;
+    white-space: normal; word-break: keep-all; text-wrap: balance; text-align: center; overflow: visible; text-overflow: clip; }
+  html.touchLand body .vRow > .who { font-size: .9em; }
+  html.touchLand body #shop .dieCard .wTag i { font-size: .92em; }
+}

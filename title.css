@@ -1,0 +1,234 @@
+/* v0.86.0 (T-1210-08, docs/title-select-plan.md 2 ~ 4, docs/art-e-handoff.md 9) the title and the character select screen,
+   full screen over the table (ui.js buildTitle · buildSelect · setScr), and the dark between screens (#scrVeil).
+   Both are laid out on a 1280 x 720 box (.scrBox) scaled to the page (ui.js scrFit: --sk); outside it the backdrop goes on,
+   darker. Light and dark only: no shapes. Layers over the table: the screens 57, the settings over them 58, the veil 59;
+   the toast (60), the help (60), the tip (70) and the die zoom (75) stay over them. */
+
+/* ---- the screens and their box */
+.scr { position: fixed; inset: 0; z-index: 57; overflow: hidden; background: #0b0709; font-family: var(--font-ui); color: #f6e8c4;
+  user-select: none; -webkit-user-select: none; }
+.scr[hidden] { display: none; }
+.scr::before { content: ""; position: absolute; inset: -40px; background: var(--fill, none) center / cover no-repeat; filter: brightness(.35) blur(14px); }
+.scrBox { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--sk, 1)); }
+.scrBox > i, .scrBox > span[aria-hidden] { position: absolute; display: block; pointer-events: none; }
+.scrVer { position: absolute; right: 18px; top: 10px; font-size: 11px; letter-spacing: .04em; color: rgba(246, 232, 196, .32); pointer-events: none; }
+
+/* the table's own top row and cheats are not there on these screens: only an open pop-up of the settings (opened from the
+   title menu) stands over them (a54.css puts #tools at 30 / 56) */
+body.scrOn header#top { z-index: 58; visibility: hidden; }
+html body.scrOn #tools { z-index: 58 !important; visibility: hidden; }
+body.scrOn header#top .popBody, html body.scrOn #tools .popBody { visibility: visible; }
+body.scrOn #shopCellBar, body.scrOn #cheatRow { visibility: hidden; }
+body.scrOn #s_title { display: none; }   /* 타이틀로: only from the table */
+#s_title { grid-column: 1 / -1; justify-self: center; min-width: 210px; margin-top: 2px; }
+#s_title.again { color: #ffd38a; border-color: #b07332; }
+
+/* ---- the veil between screens: all dark (dim), dark round a light (hole: --vx --vy, radius --vr), lit from the top (--vd) */
+@property --vr { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --vd { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+#scrVeil { position: fixed; inset: 0; z-index: 59; pointer-events: none; opacity: 0; visibility: hidden; background: #050304;
+  transition-property: opacity, --vr, --vd; transition-timing-function: ease-in-out; transition-duration: 0ms; }
+#scrVeil.on { visibility: visible; pointer-events: auto; }
+#scrVeil.hole { background: radial-gradient(circle at var(--vx, 65%) var(--vy, 42%), transparent var(--vr), #050304 calc(var(--vr) * 1.35 + 2px)); }
+#scrVeil.top { background: linear-gradient(to bottom, transparent calc(var(--vd) - 40%), #050304 var(--vd)); }
+/* the title's lamp blinks once and the room goes dark (0.35 s) */
+#scrVeil.flick { animation: scrFlick .35s linear forwards; }
+@keyframes scrFlick { 0% { opacity: 0; } 22% { opacity: .5; } 38% { opacity: .12; } 55% { opacity: .62; } 100% { opacity: 1; } }
+
+/* ---- the title (handoff 9-1): bg, Odel, table, the lamp's beam and dust, front (clicks go through), logo, name, menu */
+/* v0.86.1 the places come from data.js SCREEN.title (ui.js buildTitle): --hx --hy the head's middle and top, --mx --my the
+   menu's, --rx --ry the 기록 window's left top, --bx --by the lamp; --fill the bg */
+#titleScr { --fill: url(art/e/title/bg.webp?h=8bcba664ad); }
+#titleScr .tBg, #titleScr .tTable, #titleScr .tFront { inset: 0; background: var(--art) center / 100% 100% no-repeat; }
+#titleScr .tOdel { aspect-ratio: 2 / 3; background: var(--art) 50% 100% / contain no-repeat; }
+/* v0.87.8 the wheel's spokes turn (handoff 9-1 '도는 층', its 1920 values x 2/3): bg_still (bg without the spokes) at the
+   back; a box that does not turn, cut to the felt's ellipse and casting the spokes' red side and shadow downwards (on the
+   spokes themselves the shadow would turn with them); the spokes in it, turned then pressed flat, a turn in 30 s (they are
+   30 degrees apart, so any turn joins); the hub over them. Less motion: bg alone, as it was */
+#titleScr .tBg.spun { background-image: var(--still); }
+#titleScr .tSpokes { left: 533.73px; top: 218.8px; width: 570.67px; height: 570.67px; clip-path: ellipse(282.07px 160px at 50% 50%);
+  filter: drop-shadow(0 3.33px 0 #571624) drop-shadow(0 4.67px 0 rgba(20, 10, 16, .85)); }
+#titleScr .tSpokes > i { position: absolute; inset: 0; background: var(--art) center / 100% 100% no-repeat; transform: scaleY(.5672);
+  animation: tSpin 30s linear infinite; }
+@keyframes tSpin { to { transform: scaleY(.5672) rotate(360deg); } }
+#titleScr .tHub { left: 698px; top: 416px; width: 250.67px; height: 161.33px; background: var(--art) center / 100% 100% no-repeat; }
+body.stStill #titleScr .tBg.spun { background-image: var(--art); }
+body.stStill #titleScr .tSpokes, body.stStill #titleScr .tHub { display: none; }
+/* the lamp at (986, 204): a weak cone (the wall in the art has its own), now and then a little dimmer (0.9 ~ 1.0) */
+#titleScr .tBeam { left: var(--bx, 986px); top: var(--by, 204px); width: 520px; height: 560px; margin-left: -260px; transform-origin: 50% 0;
+  background: radial-gradient(ellipse 48% 100% at 50% 0, rgba(255, 214, 160, .13), rgba(255, 214, 160, .05) 55%, transparent 80%);
+  clip-path: polygon(44% 0, 56% 0, 100% 100%, 0 100%); mix-blend-mode: screen; animation: tLamp 7.3s steps(1, end) infinite; }
+@keyframes tLamp { 0%, 61%, 64%, 66%, 100% { opacity: 1; } 62% { opacity: .9; } 65% { opacity: .93; } 88% { opacity: .95; } 89% { opacity: 1; } }
+#titleScr .tMotes { left: calc(var(--bx, 986px) - 140px); top: calc(var(--by, 204px) + 46px); width: 280px; height: 420px; }
+#titleScr .tMotes b { position: absolute; left: calc(14% + var(--i) * 11%); top: calc(88% - var(--i) * 9%); width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(255, 226, 170, .55); box-shadow: 0 0 4px rgba(255, 214, 150, .5); opacity: 0;
+  animation: tMote calc(9s + var(--i) * 1.3s) linear calc(var(--i) * -1.9s) infinite; }
+#titleScr .tMotes b:nth-child(2n) { width: 2px; height: 2px; }
+@keyframes tMote { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: .8; } 50% { transform: translate(18px, -120px); }
+  85% { opacity: .6; } 100% { opacity: 0; transform: translate(-6px, -240px); } }
+#titleScr .tFront { pointer-events: none; }
+#titleScr .tHead { position: absolute; left: calc(var(--hx, 235px) - 160px); width: 320px; top: var(--hy, 40px); display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+#titleScr .tLogo { width: 160px; height: 160px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .7)); }
+/* v0.87.80 the logo W3 (A-1216-02): the brush word at left 87, top 32, 296 wide (its picture is twice that); the wheel box centred (392, 143),
+   300 square, below the menu and the word; it turns clockwise in 60 s, its rim glint the other way in 12 s; none of it turns with less motion */
+#titleScr .tHead .tLogo, #titleScr .tHead .tName { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); opacity: 0; }
+#titleScr .tLogoImg { position: absolute; left: 87px; top: 32px; width: 296px; height: auto; z-index: 3; pointer-events: none; }
+#titleScr .tWheel { position: absolute; left: 242px; top: -7px; width: 300px; height: 300px; z-index: 0; pointer-events: none; }
+#titleScr .tWheel img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#titleScr .tWheel .tWr { animation: tWheelCw 60s linear infinite; }
+#titleScr .tWheel .tWg { animation: tWheelCcw 12s linear infinite; }
+@keyframes tWheelCw { to { transform: rotate(360deg); } }
+@keyframes tWheelCcw { to { transform: rotate(-360deg); } }
+#titleScr .tName { margin: 12px 0 0; font-size: 46px; line-height: 50px; font-weight: 400; letter-spacing: .04em; color: #ffd38a;
+  text-shadow: 0 2px 0 #2a1418, 0 0 18px rgba(255, 120, 80, .35); white-space: nowrap; }
+/* v0.86.4 title draft 4, handoff 9-1: the menu stays in the dark strip left of Odel's hand. */
+#titleScr .tMenu { position: absolute; left: calc(var(--mx, 235px) - 150px); width: 300px; height: 220px; top: var(--my, 288px); }
+#titleScr .tBtn { position: absolute; left: 70px; top: 68px; box-sizing: border-box; width: 160px; height: 40px; padding: 0 12px; margin: 0; font: inherit; font-size: 19px; line-height: 1;
+  color: #2a1418; text-shadow: none; cursor: pointer; border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none;
+  border-image: url(art/e/ui/button.webp?h=d20664c6bd) 42 fill / 12px stretch; transition: filter .15s; }
+#titleScr .tBtn:nth-child(3) { top: 114px; }
+#titleScr .tBtn:nth-child(4) { top: 160px; }
+#titleScr .tBtn.tGo { left: 30px; top: 0; width: 240px; height: 60px; font-size: 27px;
+  background: linear-gradient(#f9cda0, #f9cda0) center / calc(100% - 20px) calc(100% - 20px) no-repeat,
+    linear-gradient(#a56122, #a56122) center / calc(100% - 6px) calc(100% - 6px) no-repeat;
+  border-image: url(art/e/ui/big_button.webp?h=b0e52534eb) 53 fill / 22px stretch; }
+#titleScr .tBtn:hover, #titleScr .tBtn:focus-visible { background-color: transparent; filter: brightness(1.14) drop-shadow(0 0 6px rgba(255, 196, 120, .45)); outline: none; }
+#titleScr .tBtn.tGo:hover, #titleScr .tBtn.tGo:focus-visible { filter: brightness(1.12) drop-shadow(0 0 8px rgba(255, 196, 120, .5)); }
+#titleScr .tBtn:active { border-image-source: url(art/e/ui/button_down.webp?h=3dc64b6e04); filter: none; }
+#titleScr .tBtn.tGo:active { border-image-source: url(art/e/ui/big_button_down.webp?h=7fa63add30); }
+/* 기록: three numbers in a small window under the menu */
+#titleScr .tRec { position: absolute; left: var(--rx, 800px); top: var(--ry, 330px); width: 250px; padding: 12px 16px 14px; border-radius: 12px;
+  background: rgba(20, 10, 14, .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .6); }
+#titleScr .tRec h2 { margin: 0 0 8px; font-size: 18px; font-weight: 400; color: #ffd38a; }
+#titleScr .tRec dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; margin: 0; font-size: 15px; }
+#titleScr .tRec dt { color: #c8b89c; }
+#titleScr .tRec dd { margin: 0; text-align: right; color: #f6e8c4; }
+
+/* ---- the select screen (title-select-plan 3, handoff 9-2 ~ 9-6) */
+#selScr .sBg { inset: 0; background: #120b0e var(--art, none) center / 100% 100% no-repeat; }
+#selScr.isRand .sBg { filter: brightness(.3); }
+/* the big picture: 744 x 1116 (the hd 1024 x 1536 at .727), its left top per character (ui.js selPut, data.js SCREEN.sel.at).
+   A stand of its own: none of the table stands' place rules (.pArt) */
+html body #selPort { position: absolute; width: 744px; height: 1116px; inset: auto; cursor: default; pointer-events: none; transition: filter .3s ease-out; }
+html body #selPort[hidden] { display: none; }
+/* v0.86.2 none of the table stands' mask (a54.css: it cut the head on a hop) nor their headroom: the screen's foot is the fade */
+html body #selPort .pArt { inset: 0; -webkit-mask-image: none; mask-image: none; }
+html body #selPort .pBody { top: 0; }
+html body #selPort .pImg { inset: 0; left: 0; top: 0; width: 100%; height: 100%; aspect-ratio: auto; transform: none; background-size: 100% 100%;
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .55)); }
+/* the random face: the five in black with a thin light at the edge, one after another */
+#selScr .sSil { position: absolute; width: 744px; height: 1116px; pointer-events: none; background: var(--art) 50% 100% / contain no-repeat;
+  filter: brightness(0) drop-shadow(0 0 1px rgba(255, 214, 160, .9)) drop-shadow(0 0 10px rgba(255, 120, 90, .35)); }
+#selScr .sSil[hidden] { display: none; }
+/* the spotlight from over the character's head (x 830): outside it the room is at about 70% */
+#selScr .sSpot { inset: 0; transition: opacity .3s ease-out;
+  background: conic-gradient(from 180deg at 830px -80px, transparent -17deg, rgba(255, 224, 178, .055) -6deg 6deg, transparent 17deg),
+    radial-gradient(ellipse 330px 560px at 830px 360px, transparent 50%, rgba(5, 3, 4, .3) 100%); }
+#selScr .sFoot { left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(to bottom, transparent, rgba(5, 3, 4, .55) 45%, rgba(5, 3, 4, .85)); }
+#selScr .sDim { inset: 0; background: #050304; opacity: 0; transition: opacity .25s ease-out; }
+/* a change of face: out to dark (0.15 s), the new backdrop lights (0.25 s) with the stand still dark, then its spotlight (0.3 s) */
+#selScr.chOut .sDim { opacity: 1; transition: opacity .15s ease-in; }
+#selScr.chOut .sInfo > * { opacity: 0; transition: opacity .15s ease-in; }
+#selScr .sInfo > * { transition: opacity .25s ease-out; }
+#selScr.chDark #selPort, #selScr.chDark .sSil { filter: brightness(.12); transition: none; }
+#selScr.chDark .sSpot { opacity: 0; transition: none; }
+
+/* the setting's line, over the info panel */
+#selScr .sLore { position: absolute; left: 140px; top: 168px; width: 520px; margin: 0; font-size: 16px; line-height: 1.35; color: rgba(232, 214, 186, .62); }
+/* the info panel: soft ink, no border (140, 215) 460 x 265; the name over a brush band, the role, the line, the start dice */
+#selScr .sInfo { position: absolute; left: 140px; top: 215px; width: 460px; height: 265px; box-sizing: border-box; padding: 22px 28px 20px;
+  border-radius: 12px; background: rgba(20, 10, 14, .7); display: flex; flex-direction: column; }
+/* v0.87.26 (T-1211-06, docs/art-ui-review-1211.md 5) the panel as wide as its words (300, to x 440): at 460 it covered half of
+   the key box on the wall behind (x 535). A longer line takes two lines */
+#selScr .sInfo { width: 300px; }
+#selScr .sText { word-break: keep-all; }
+#selScr .sName { align-self: flex-start; margin: 0 0 6px -14px; padding: 5px 30px 7px; font-size: 46px; line-height: 1.05; font-weight: 400;
+  color: #ffd38a; text-shadow: 0 2px 0 #2a1418; white-space: nowrap;
+  border: 0 solid transparent; border-image: url(art/e/ui/brush_band.webp?h=ebaf966f7d) 0 64 fill / 0 26px stretch; }   /* (skin.css L26: ends 64 wide) */
+#selScr .sRole { margin: 4px 0 0; font-size: 17px; color: rgba(214, 178, 120, .8); }
+#selScr .sText { margin: 4px 0 0; font-size: 22px; line-height: 1.3; color: #f6e8c4; }
+#selScr .sDeck { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: auto; }
+#selScr .sdk { display: inline-flex; align-items: center; gap: 7px; font-size: 18px; color: #ffd38a; cursor: help; }
+#selScr .sdk .die { font-size: 34px; flex: none; }
+#selScr .sdk b { font-weight: 400; }
+#selScr .sdk .sdN { color: #f6e8c4; }
+/* v0.87.93 (T-1216-03, the admin's pick A) the panel grows downward in place (no new frame): the persona in two small rows, the ability,
+   the six dice by kind with the pips they can roll, one faint line at the foot. Wider (340, to x 480) and the words smaller */
+#selScr .sInfo { left: 156px; top: 204px; width: 340px; height: auto; min-height: 265px; padding: 12px 20px 11px; }
+#selScr .sLore { left: 156px; }
+#selScr .sName { font-size: 42px; margin-bottom: 2px; }
+#selScr .sText { font-size: 19px; }
+#selScr .sPers { margin: 7px 0 0; font-size: 13px; line-height: 1.4; color: rgba(232, 214, 186, .68); word-break: keep-all; }
+#selScr .sPers span { display: block; }
+#selScr .sSub { display: block; margin: 0 0 3px; font-size: 12px; line-height: 1.2; letter-spacing: .04em; color: rgba(214, 178, 120, .7); }
+#selScr .sAb { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(214, 178, 120, .22); word-break: keep-all; }
+#selScr .sAb b { display: block; font-size: 17px; line-height: 1.25; font-weight: 700; color: #ffd38a; }
+#selScr .sAb span { display: block; font-size: 14px; line-height: 1.3; color: #f6e8c4; }
+#selScr .sAb em { display: block; font-size: 13px; line-height: 1.3; font-style: normal; color: rgba(246, 232, 196, .7); }
+#selScr .sDeck { display: block; margin-top: 0; }
+#selScr .sInfo > .sSub { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(214, 178, 120, .22); }
+#selScr .sdk { display: flex; width: 100%; box-sizing: border-box; gap: 5px; margin-top: 2px; font-size: 14px; white-space: nowrap; }
+#selScr .sdk .die { font-size: 28px; }
+#selScr .sdk b { min-width: 2.1em; }
+#selScr .sdk .sdN { min-width: 1.7em; }
+#selScr .sdF { display: inline-flex; gap: 2px; }
+#selScr .sdF i { display: inline-block; width: 18px; height: 18px; line-height: 16px; box-sizing: border-box; text-align: center; font-style: normal; font-size: 13px;
+  border-radius: 3px; background: var(--b); color: var(--p); box-shadow: inset 0 0 0 1px var(--r); }
+#selScr .sdT { font-style: normal; font-size: 12px; color: rgba(246, 232, 196, .8); }
+#selScr .sHint { margin: 7px 0 0; font-size: 12px; line-height: 1.3; color: rgba(232, 214, 186, .42); }
+#selScr .sDeck.blank { display: flex; gap: 8px; margin-top: auto; }
+#selScr .sBlank { display: block; width: 34px; height: 34px; background: var(--art) center / contain no-repeat; opacity: .8; }
+#selScr .sDiff { position: absolute; left: 405px; top: 495px; width: 435px; height: 75px; }
+
+/* the portraits: 62 x 88 six, 10 apart, 18 over the bottom, in the middle; the face shown in a brass rim, the rest darker */
+#selScr .sFaces { position: absolute; left: 0; right: 0; bottom: 18px; display: flex; justify-content: center; gap: 10px; }
+#selScr .sFace { position: relative; box-sizing: border-box; width: 62px; height: 88px; padding: 0; margin: 0; border: 0; border-radius: 6px; cursor: pointer; overflow: hidden;
+  background: color-mix(in srgb, var(--cc2, #2a1a20) 60%, #000); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .6); filter: brightness(.45); transition: filter .15s; }
+#selScr .sFace > i { position: absolute; inset: 0; background: var(--face) 50% 100% / 100% 100% no-repeat; }
+/* a portrait not drawn yet: the head of the stand picture */
+#selScr .sFace.crop > i { background-size: 240% auto; background-position: 50% 2%; }
+#selScr .sFace.rand { background: #1a1013; }
+#selScr .sFace.rand > i { inset: 22px 13px; background-size: contain; background-position: center; opacity: .85; }
+#selScr .sFace:hover, #selScr .sFace:focus-visible { filter: brightness(.7); outline: none; }
+#selScr .sFace.on { filter: none; box-shadow: inset 0 0 0 3px #b07332, 0 0 10px rgba(255, 180, 100, .35); }
+
+/* 뒤로 · 출발: tabs on the screen's edges (the open side has no rim), 150 x 72 at y 519 */
+#selScr .sTab { position: absolute; top: 519px; width: 150px; height: 72px; box-sizing: border-box; padding: 0; margin: 0; font: inherit; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #2a1418; text-shadow: none;
+  border: 0 solid transparent; border-radius: 0; background: none; box-shadow: none; transition: filter .15s; }
+#selScr .sTab b { font-size: 26px; line-height: 1; font-weight: 400; }
+#selScr .sTab small { font-size: 12px; line-height: 1; opacity: 1; color: #6a4c40; }
+#selScr .sBack { left: 0; padding-right: 8px; border-image: url(art/e/ui/big_tab_l.webp?h=ed7e9b164e) 53 53 53 0 fill / 22px 22px 22px 0 stretch; }
+#selScr .sGo { right: 0; padding-left: 8px; border-image: url(art/e/ui/big_tab_r.webp?h=f9589144fe) 53 0 53 53 fill / 22px 0 22px 22px stretch; }
+#selScr .sTab:hover, #selScr .sTab:focus-visible { background: none; filter: brightness(1.14) drop-shadow(0 0 8px rgba(255, 196, 120, .45)); outline: none; }
+#selScr .sBack:active { border-image-source: url(art/e/ui/big_tab_l_down.webp?h=8fdd85047b); filter: none; }
+#selScr .sGo:active { border-image-source: url(art/e/ui/big_tab_r_down.webp?h=20e7026b5a); filter: none; }
+
+/* v0.86.1 a bubble: Odel on the title, the face shown on the select screen. The table's style E bubble (skin.css L25) in
+   px; its left top, widest width and tail (data-tail l r t b, --ta along that side) from data.js SCREEN (ui.js sayAt) */
+.scrSay { position: absolute; z-index: 3; box-sizing: border-box; width: max-content; min-width: 120px; margin: 0; padding: 11px 18px 13px;
+  font-size: 16.2px; line-height: 1.32; color: #2a2427; text-shadow: none; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance;
+  pointer-events: none; border: 0 solid transparent; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+  opacity: 0; visibility: hidden; transform: scale(.94);
+  transition: opacity .18s ease-out, transform .24s cubic-bezier(.2, .9, .3, 1.4), visibility 0s linear .18s; }
+.scrSay.on { opacity: 1; visibility: visible; transform: none; transition: opacity .18s ease-out, transform .24s cubic-bezier(.2, .9, .3, 1.4), visibility 0s; }
+/* v0.87.30 (T-1211-13) the paper, the ink and the tail (out of its data-tail side at --ta) are drawn by src/bubble.js
+   (bubble.css), as the table's */
+.scrSay .sen { display: contents; }
+.scrSay { padding: 8px 11px 9px; }
+/* The title's 223px bubble keeps even the old three-line pick text on three lines. */
+#titleSay { font-size: 16px; padding-left: 11px; padding-right: 11px; }
+
+/* less motion, or 회전·당첨 연출 off: no lamp, no dust, no fades inside the select screen */
+body.stStill #titleScr .tBeam, body.stStill #titleScr .tMotes b { animation: none; }
+body.stStill #titleScr .tMotes { display: none; }
+body.stStill .scrSay { transform: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  #titleScr .tWheel .tWr, #titleScr .tWheel .tWg { animation: none; }
+  #titleScr .tBeam, #titleScr .tMotes b, #scrVeil.flick { animation: none; }
+  #titleScr .tMotes { display: none; }
+  #titleScr .tBg.spun { background-image: var(--art); }
+  #titleScr .tSpokes, #titleScr .tHub { display: none; }
+  .scrSay { transform: none; transition: opacity .18s ease-out, visibility 0s linear .18s; }
+  .scrSay.on { transition: opacity .18s ease-out, visibility 0s; }
+}

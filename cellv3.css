@@ -1,0 +1,96 @@
+/* v0.87.7 (T-1210-13, docs/cell-readability-plan.md 3판) the cell-reading draft: only with index.html?cellv=3 (ui.js CV3 loads
+   this file; tools/cell-review.html). The game without it is unchanged.
+   v0.87.21 the new wheel (body.cv5) is the game's: index.html loads this file always; ?cellv=0 is the old wheel, untouched.
+   - the old money tags, jackpot pill, overlap marks and the cells' own numbers go: each cell's plate on the rim says its
+     kind, its money and its number (#cv3, ui.js cv3Place);
+   - the hub tells what is pointed at (#cv3Hub).
+   Its class names start with c3 (the game's sheets style .ring, .on, .gold … elsewhere). */
+body.cv3 #board .cell > .win, body.cv3 #board .cell > .val, body.cv3 #board .jt, body.cv3 #board .jh,
+body.cv3 #board .cell .star, body.cv3 #board .wn { visibility: hidden !important; }
+/* v0.87.21 the game's wheel (cv5) keeps the first round's '덮으면 잭팟!' over the jackpot cell (ui.js hintOn) */
+body.cv5 #board .cell.jack.hint > .jh { visibility: visible !important; }
+/* v0.87.41 (T-1211-20) the hint off the jackpot cell (ui.js jhPlace): from the point --jhx / --jhy of the cell's box, above
+   it (o: over the number ring, i: on the hub over the pocket's inner edge) or beside it toward the centre (r, l); its tail
+   points at the cell */
+body.cv5 #board .cell.jack.hint:is(.jm-o, .jm-i, .jm-r, .jm-l) > .jh { left: calc(50% + var(--jhx, 0%)); top: calc(50% + var(--jhy, 0%)); right: auto; bottom: auto; }
+body.cv5 #board .cell.jack.hint:is(.jm-o, .jm-i) > .jh { transform: translate(-50%, -100%); }
+body.cv5 #board .cell.jack.hint.jm-r > .jh { transform: translate(-100%, -50%); }
+body.cv5 #board .cell.jack.hint.jm-l > .jh { transform: translate(0, -50%); }
+body.cv5 #board .cell.jack.hint:is(.jm-o, .jm-i) > .jh::after { left: 50%; right: auto; top: 100%; bottom: auto; margin: 0 0 0 -5px; border-color: #ffc400 transparent transparent; }
+body.cv5 #board .cell.jack.hint.jm-r > .jh::after { left: 100%; right: auto; top: 50%; bottom: auto; margin: -5px 0 0; border-color: transparent transparent transparent #ffc400; }
+body.cv5 #board .cell.jack.hint.jm-l > .jh::after { left: auto; right: 100%; top: 50%; bottom: auto; margin: -5px 0 0; border-color: transparent #ffc400 transparent transparent; }
+
+#cv3 { position: absolute; overflow: visible; pointer-events: none; z-index: 2; }
+#cv3 text { font-family: var(--font-ui); text-anchor: middle; dominant-baseline: central; }
+
+/* the plates: the kind is the plate (colour and stuff) and its small sign */
+#cv3 .c3pl { pointer-events: auto; cursor: pointer; }
+#cv3 .c3bd { fill: url(#cv3gPlain); stroke: rgba(255, 222, 170, .34); stroke-width: .16; }
+#cv3 .c3k-gold .c3bd { fill: url(#cv3gGold); stroke: rgba(255, 232, 160, .7); }
+#cv3 .c3k-coin .c3bd { fill: url(#cv3gCoin); }
+#cv3 .c3k-re .c3bd { fill: url(#cv3gRe); stroke: rgba(190, 212, 255, .45); }
+#cv3 .c3k-sj .c3bd { fill: url(#cv3gSj); }
+#cv3 .c3k-jack .c3bd { fill: url(#cv3gJack); stroke: rgba(255, 196, 120, .55); stroke-width: .22; }
+#cv3 .c3lt { opacity: 0; pointer-events: none; }
+#cv3 .c3on .c3lt { opacity: 1; }                                   /* covered: lit from inside */
+#cv3 .c3off { filter: brightness(.42) saturate(.35); }             /* nothing to win there: sunk like its floor */
+
+/* the money: one big number in the middle, lit gold; a gold cell's brighter; a 동전 칸's copper; the jackpot's red-gold,
+   faint while nothing covers it. The cell's number: small and faint at the outer edge */
+#cv3 .c3am { fill: #ffe6ad; paint-order: stroke; stroke: #2a1206; stroke-width: .42; filter: url(#cv3Glow); pointer-events: none; }
+#cv3 .c3k-gold.c3on .c3am { fill: #fff8de; filter: url(#cv3GlowHi); }
+#cv3 .c3k-coin .c3am { fill: #ffd6ad; }
+#cv3 .c3k-jack.c3on .c3am { fill: #ffe6de; filter: url(#cv3GlowRed); }
+#cv3 .c3aim .c3am { fill: #ecc6c6; opacity: .5; filter: none; }
+#cv3 .c3no { fill: #f3dcc8; opacity: .42; pointer-events: none; }
+#cv3 .c3sg { pointer-events: none; }
+
+/* the hub */
+#cv3Hub { pointer-events: none; }
+#cv3Hub[data-pos=top] .c3R, #cv3Hub[data-pos=ring] .c3T { display: none; }
+#cv3Hub .c3big { fill: #ffeabb; paint-order: stroke; stroke: #1c0a06; stroke-width: .5; filter: url(#cv3Glow); }
+#cv3Hub .c3sub { fill: #f6dcb4; paint-order: stroke; stroke: #1c0a06; stroke-width: .3; letter-spacing: .04em; }
+#cv3Hub.c3aim .c3big, #cv3Hub.c3aim .c3sub { opacity: .55; }
+
+/* v0.87.16 (T-1210-17, ?cellv=5, docs/cell-readability-plan.md 5-2) the new wheel's two plates a cell on the flat ring
+   (ui.js cv5Place): the payout band by the pockets plain and dark for every cell, lit from inside when covered, sunk with its
+   floor where nothing is to be won (the number ring stays); the number ring by the ball's track in the cell's kind (the
+   plate's colour and its sign), its number brighter than 3판's */
+body.cv5 #cv3 .c3pl .c3bd { fill: url(#cv3gPlain); stroke: rgba(255, 222, 170, .22); stroke-width: .12; }
+body.cv5 #cv3 .c3off { filter: none; }
+body.cv5 #cv3 .c3off .c3bd { filter: brightness(.45) saturate(.4); }
+body.cv5 #cv3 .c3rg { fill: #0f0809; stroke: rgba(255, 222, 170, .3); stroke-width: .12; }
+body.cv5 #cv3 .c3k-gold .c3rg { fill: url(#cv3gGold); stroke: rgba(255, 232, 160, .7); }
+body.cv5 #cv3 .c3k-coin .c3rg { fill: url(#cv3gCoin); }
+body.cv5 #cv3 .c3k-re .c3rg { fill: url(#cv3gRe); stroke: rgba(190, 212, 255, .45); }
+body.cv5 #cv3 .c3k-sj .c3rg { fill: url(#cv3gSj); }
+body.cv5 #cv3 .c3k-jack .c3rg { fill: url(#cv3gJack); stroke: rgba(255, 196, 120, .55); }
+body.cv5 #cv3 .c3no { fill: #e9d9d2; opacity: .8; paint-order: stroke; stroke: #160a0c; stroke-width: .22; }
+body.cv5 #cv3 .c3k-gold .c3no { fill: #2a1406; stroke: rgba(255, 240, 200, .5); }
+#cv3Hub[data-pos=front] .c3R { display: none; }
+/* v0.87.20 (2판) the words painted on the plates (ui.js cv5Paint): their units are board units now, so their outlines are
+   drawn in those */
+body.cv5 #cv3 .c3am { stroke-width: .9; }
+body.cv5 #cv3 .c3no { stroke-width: .5; }
+/* v0.87.21 the coin before the money (ui.js cv5Place .c3ic) lit and dimmed as the money is */
+body.cv5 #cv3 .c3ic { pointer-events: none; filter: url(#cv3Glow); }
+body.cv5 #cv3 .c3k-gold.c3on .c3ic { filter: url(#cv3GlowHi); }
+body.cv5 #cv3 .c3k-jack.c3on .c3ic { filter: url(#cv3GlowRed); }
+body.cv5 #cv3 .c3aim .c3ic { opacity: .5; filter: none; }
+/* v0.87.44 (T-1211-23, the win show B) a light over each plate's number ring (.c3rl) and band (.c3bl), in the plate's shape:
+   stage.js runs it round the ring while the ball runs and lights the hit cell (its opacity and colour inline); a dimmed plate
+   (inline opacity) fades */
+body.cv5 #cv3 .c3pl { transition: opacity .3s; }
+body.cv5 #cv3 .c3rl, body.cv5 #cv3 .c3bl { opacity: 0; pointer-events: none; mix-blend-mode: screen; filter: url(#cv3GlowL); }
+body.cv5 #cv3 .c3rl { fill: #ffd36e; }
+body.cv5 #cv3 .c3bl { fill: #ffb648; }
+/* v0.87.20 (2판) the bigger wheel (ui.js CV5_SHIFT) is about 30 units taller on the screen; at 1280 x 720 (a54.css frame
+   units, --u) the room makes way: the table's far edge (board3d.js farFU, from ui.js) and the dealer 10 units up (the torso's
+   cut stays on that edge, the hands on the bowl's far rim), the board 12 up, the spin button 4 down (its size as drawn,
+   202 x 48), so the ball's track still shows over the button; the blackboard 34 right, off the bowl's right side */
+@media (min-width: 1180px) {
+  html body.cv5.b3d #boardWrap { top: calc(var(--fy) + 29 * var(--u)); }
+  html body.cv5.b3d #dealer { top: calc(var(--fy) - 10 * var(--u)); }
+  html body.cv5 #hubDock { top: calc(var(--fy) + 265 * var(--u)); }
+  html body.cv5 #slate { left: calc(var(--fxR) + 504 * var(--u)); }
+}
